@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 서재 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#FAF5EA; --cloth:#7A4A2E; --cloth-edge:#5A3420; --ink:#2B2724; --ink-soft:#4A433D; --ink-muted:#7A6048; --foil:#EAD9B0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E9E2D3; font-family:"Gowun Dodum",sans-serif; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px 0 40px; }
+  .phone { width:390px; height:820px; border-radius:28px; overflow:hidden; position:relative; background:#2A1A10;
+           box-shadow:0 20px 50px -20px rgba(43,39,36,.45), 0 0 0 8px #2B2724; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  header { position:absolute; left:0; right:0; top:0; z-index:3; display:flex; justify-content:space-between; align-items:center; padding:14px 20px;
+           transition:background .5s, color .5s; color:#FBEFD8; }
+  .phone[data-mode="maze"] header { background:var(--paper); color:var(--ink); }
+  .logo { font-family:"Gowun Batang",serif; font-weight:700; font-size:24px; }
+  .links { font-size:14px; display:flex; gap:14px; opacity:.9; }
+
+  /* ---------- home over the study ---------- */
+  .home { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; transition:opacity .5s ease; }
+  .home[data-gone] { opacity:0; pointer-events:none; }
+  .title { margin-top:70px; text-align:center; color:#FFF3DE; text-shadow:0 2px 12px rgba(40,18,6,.75); }
+  .title h1 { margin:0; font-family:"Gowun Batang",serif; font-size:44px; letter-spacing:6px; }
+  .title p { margin:6px 0 0; font-size:15px; letter-spacing:.5px; }
+  .title .lib { margin-top:8px; font-size:12px; color:var(--foil); letter-spacing:1px; } .title .lib b { font-family:"Gowun Batang",serif; font-size:15px; }
+  .count { margin-top:10px; display:inline-flex; gap:6px; align-items:baseline; padding:5px 14px; border-radius:9999px;
+           background:rgba(43,25,12,.45); border:1px solid rgba(234,217,176,.45); color:var(--foil); font-size:12px; }
+  .count b { font-family:"Gowun Batang",serif; font-size:17px; }
+  /* in the room: everything is pinned to a thing in the scene (projected each frame) */
+  .pin { position:absolute; left:0; top:0; will-change:transform; }
+  /* the wooden sign hung in the doorway — the start */
+  .sign { width:232px; transform-origin:50% 0; animation:sway 4.5s ease-in-out infinite alternate; }
+  .sign .cords { position:relative; height:30px; }
+  .sign .cords::before, .sign .cords::after { content:""; position:absolute; top:0; height:30px; width:2px; background:#3A2214; }
+  .sign .cords::before { left:26px; } .sign .cords::after { right:26px; }
+  .go { position:relative; display:block; width:100%; min-height:74px; border:0; border-radius:10px; cursor:pointer; color:#F7E7C4; padding:10px 8px 12px;
+        font-family:"Gowun Batang",serif; font-weight:700; font-size:21px; letter-spacing:1px; text-shadow:0 1px 0 rgba(0,0,0,.35);
+        background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#8A5634, #6B3F24);
+        box-shadow:inset 0 0 0 2px #4A2A16, inset 0 0 0 5px #8A5634, inset 0 0 0 6px rgba(234,217,176,.35), 0 16px 22px -10px rgba(20,8,2,.75); }
+  .go small { display:block; font-family:"Gowun Dodum"; font-weight:400; font-size:11.5px; letter-spacing:0; opacity:.85; margin-top:4px; }
+  .go::before, .go::after { content:""; position:absolute; top:-4px; width:9px; height:9px; border-radius:50%; background:#C9A35C; box-shadow:0 1px 0 #4A2A16; }
+  .go::before { left:21px; } .go::after { right:21px; }
+  .go:active { transform:translateY(1px); }
+  @keyframes sway { from { transform:rotate(-1.4deg); } to { transform:rotate(1.4deg); } }
+  /* small paper tags on a string, hung on the mailbox, the owl and the tree */
+  .tag { display:flex; flex-direction:column; align-items:center; background:none; border:0; padding:0; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .tag::before { content:""; width:1.5px; height:22px; background:rgba(250,240,220,.8); }
+  .tag span { position:relative; display:block; min-width:92px; min-height:44px; padding:7px 10px 6px; border-radius:4px 4px 6px 6px;
+              background:#FBF4E4; box-shadow:0 6px 12px -6px rgba(20,8,2,.7); text-align:center; font-size:11px; color:var(--ink-muted); line-height:1.35; }
+  .tag span::before { content:""; position:absolute; top:4px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#E9DCC2; box-shadow:inset 0 0 0 1px #C9B48E; }
+  .tag b { display:block; margin-top:6px; font-family:"Gowun Batang",serif; font-size:13px; color:var(--ink); }
+  .tag i { position:absolute; top:-4px; right:-4px; width:9px; height:9px; border-radius:50%; background:#C0392B; box-shadow:0 0 0 2px #FBF4E4; }
+  .tag.up { flex-direction:column-reverse; } .tag.up::before { height:16px; }
+  /* the plaque over the fireplace: the library count in brass */
+  .plaque { padding:3px 10px; border-radius:3px; background:linear-gradient(#D8B46A, #A9823B); color:#3A2214; font-size:10.5px; box-shadow:0 2px 4px rgba(0,0,0,.4); white-space:nowrap; }
+  .plaque b { font-family:"Gowun Batang",serif; font-size:13px; }
+  /* ---------- the maze over the same scene ---------- */
+  .maze { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; pointer-events:none; opacity:0; transition:opacity .45s ease; }
+  .maze[data-on] { opacity:1; pointer-events:auto; }
+  .q { padding:66px 18px 40px; text-align:center; background:linear-gradient(var(--paper) 62%, rgba(250,245,234,0)); }
+  .q h2 { font-family:"Gowun Batang",serif; font-size:21px; margin:0; }
+  .back { position:absolute; left:12px; bottom:250px; min-height:40px; padding:0 14px; border-radius:9999px; border:0;
+          background:rgba(250,245,234,.88); font:inherit; font-size:14px; color:var(--ink-muted); cursor:pointer; }
+  .hud { margin-top:auto; padding:40px 16px 18px; display:flex; flex-direction:column; gap:10px; background:linear-gradient(rgba(250,245,234,0), var(--paper) 30%); }
+  .row { display:flex; gap:10px; }
+  .choice { flex:1; min-height:76px; border:0; border-radius:14px; cursor:pointer; padding:10px 12px; text-align:left;
+            background:#FBF7EE; box-shadow:inset 0 0 0 1.5px #DDD0B4, 0 6px 14px -10px rgba(43,39,36,.5);
+            font-family:"Gowun Batang",serif; font-weight:700; font-size:16px; line-height:1.35; color:var(--ink); word-break:keep-all; }
+  .choice small { display:block; font-family:"Gowun Dodum"; font-weight:400; font-size:12px; color:var(--ink-muted); margin-bottom:3px; }
+  .choice.r { text-align:right; }
+  .hud.busy .choice, .hud.busy .pill { opacity:.35; pointer-events:none; }
+  .pill { align-self:center; min-height:44px; padding:0 30px; border-radius:9999px; border:1.5px dashed var(--cloth);
+          background:rgba(255,255,255,.55); font:inherit; font-size:15px; color:var(--ink-soft); cursor:pointer; }
+  .open { align-self:center; min-height:52px; padding:0 40px; border:0; border-radius:12px; background:var(--ink); color:var(--paper); font:inherit; font-size:16px; cursor:pointer; display:none; }
+  .fade { position:absolute; inset:0; background:var(--paper); opacity:0; pointer-events:none; transition:opacity .35s; z-index:4; }
+  .restart { font-size:13px; color:var(--ink-muted); text-decoration:underline; border:0; background:none; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="phone" data-mode="home">
+  <canvas id="c"></canvas>
+  <header><span class="logo">갈피</span><span class="links"><span>로그인</span></span></header>
+  <div class="home" id="home">
+    <div class="title">
+      <h1>갈피</h1>
+      <p>읽을 책, 갈피가 안 잡힐 때</p>
+      <p class="lib">갈피의 서재 · <b>2,003</b>권</p>
+    </div>
+    <div class="pin" data-at="door"><div class="sign"><div class="cords"></div><button class="go" id="go">갈피 잡으러 가기<small>질문 몇 개면 나에게 맞는 책을 만나요</small></button></div></div>
+    <div class="pin" data-at="owl"><button class="tag up"><span><i></i><b>갈피 소식통</b>이번 주에 바뀐 것</span></button></div>
+    <div class="pin" data-at="mail"><button class="tag"><span><b>갈피 우체통</b>써 보고 느낀 점</span></button></div>
+    <div class="pin" data-at="tree"><button class="tag"><span><b>책갈피 구경</b>운영자의 책갈피함</span></button></div>
+  </div>
+  <div class="maze" id="maze">
+    <div class="q"><h2 id="q"></h2></div>
+    <button class="back" id="back">← 이전 질문</button>
+    <div class="hud" id="hud">
+      <div class="row">
+        <button class="choice" id="L"><small>← 왼쪽 길</small><span></span></button>
+        <button class="choice r" id="R"><small>오른쪽 길 →</small><span></span></button>
+      </div>
+      <button class="pill" id="S">갈피를 못 잡겠어요</button>
+      <button class="open" id="open">눌러서 펼치기</button>
+    </div>
+  </div>
+  <div class="fade" id="fade"></div>
+</div>
+<button class="restart" id="restart">처음(서재)부터 다시 보기</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const MAP = {"start": "start", "nodes": {"start": {"question": "오늘은 어느 쪽으로 걸어 볼까요?", "a": {"label": "평소 끌리는 쪽으로", "next": "branch"}, "b": {"label": "오늘은 낯선 쪽으로 도전", "next": "branch"}, "unsureNext": "branch"}, "branch": {"question": "지금 더 끌리는 건 어느 쪽이에요?", "a": {"label": "읽는 시간 자체를 즐기기", "next": "story-intro"}, "b": {"label": "지금 필요한 걸 채우기", "next": "learn-intro"}, "unsureNext": "mix-len"}, "mix-len": {"question": "오늘은 어떤 책이 손에 잡힐까요?", "a": {"label": "가볍게 얇은 책", "next": "draw"}, "b": {"label": "든든하게 두꺼운 책", "next": "draw"}, "unsureNext": "draw"}, "story-intro": {"question": "읽고 싶은 이야기가 떠올라요?", "a": {"label": "떠오르는 게 있어요", "next": "story-shelf"}, "b": {"label": "기분 따라 갈래요", "next": "story-gain"}, "unsureNext": "story-gain"}, "story-shelf": {"question": "어떤 책장 앞에 서 볼까요?", "a": {"label": "소설 속으로", "next": "story-fiction"}, "b": {"label": "진짜 세상 이야기", "next": "story-nonfiction"}, "unsureNext": "story-gain"}, "story-fiction": {"question": "소설이라면 어느 쪽이에요?", "a": {"label": "현실에 발 딛은 소설", "next": "story-real"}, "b": {"label": "장르의 짜릿함", "next": "story-genre"}, "unsureNext": "story-temp"}, "story-real": {"question": "어떤 이야기에 마음이 가요?", "a": {"label": "설레는 사랑 이야기", "next": "story-temp"}, "b": {"label": "삶을 그린 소설", "next": "story-novel"}, "unsureNext": "story-temp"}, "story-novel": {"question": "어디서 온 이야기가 좋아요?", "a": {"label": "우리 곁의 한국 소설", "next": "story-temp"}, "b": {"label": "바다 건너 외국 소설", "next": "story-temp"}, "unsureNext": "story-temp"}, "story-genre": {"question": "어떤 짜릿함이 끌려요?", "a": {"label": "여기 없는 딴 세상", "next": "story-temp"}, "b": {"label": "숨죽이는 긴장감", "next": "story-thrill"}, "unsureNext": "story-temp"}, "story-thrill": {"question": "무엇에 더 숨죽여요?", "a": {"label": "범인을 쫓는 추리", "next": "story-temp"}, "b": {"label": "등골 서늘한 괴담", "next": "story-temp"}, "unsureNext": "story-temp"}, "story-nonfiction": {"question": "진짜 세상의 어떤 글이 좋아요?", "a": {"label": "마음을 건드리는 글", "next": "story-heart"}, "b": {"label": "세상을 알아 가는 글", "next": "story-know"}, "unsureNext": "story-temp"}, "story-heart": {"question": "어떤 글에 기대고 싶어요?", "a": {"label": "짧고 깊은 시 한 편", "next": "story-temp"}, "b": {"label": "천천히 읽는 산문", "next": "story-prose"}, "unsureNext": "story-temp"}, "story-prose": {"question": "누구의 걸음을 따라갈까요?", "a": {"label": "누군가의 하루, 에세이", "next": "story-temp"}, "b": {"label": "그림·여행 따라 걷기", "next": "story-temp"}, "unsureNext": "story-temp"}, "story-know": {"question": "무엇을 알아 가고 싶어요?", "a": {"label": "우주와 생명의 원리", "next": "story-temp"}, "b": {"label": "사람과 사회 이야기", "next": "story-people"}, "unsureNext": "story-temp"}, "story-people": {"question": "어느 쪽 이야기가 더 궁금해요?", "a": {"label": "생각하는 법, 인문", "next": "story-temp"}, "b": {"label": "지난 일과 지금 일", "next": "story-time"}, "unsureNext": "story-temp"}, "story-time": {"question": "어느 시간이 더 궁금해요?", "a": {"label": "지나간 시간, 역사", "next": "story-temp"}, "b": {"label": "오늘의 사회", "next": "story-temp"}, "unsureNext": "story-temp"}, "story-gain": {"question": "다 읽고 난 나는 어떤 모습일까요?", "a": {"label": "뭔가 하나 알게 된 나", "next": "story-world"}, "b": {"label": "마음이 조금 달라진 나", "next": "story-world"}, "unsureNext": "story-world"}, "story-world": {"question": "책 속 세상은 어디가 좋아요?", "a": {"label": "옆집 이야기 같은 현실", "next": "story-temp"}, "b": {"label": "여기 없는 딴 세상", "next": "story-temp"}, "unsureNext": "story-temp"}, "story-temp": {"question": "책을 덮은 뒤 무엇이 남으면 좋겠어요?", "a": {"label": "몽글몽글 따뜻함", "next": "story-pull"}, "b": {"label": "한동안 멍한 여운", "next": "story-pull"}, "unsureNext": "story-pull"}, "story-pull": {"question": "딱 하나만 가질 수 있다면요?", "a": {"label": "밑줄 긋고 싶은 문장", "next": "story-len"}, "b": {"label": "다음 장이 궁금한 밤", "next": "story-len"}, "unsureNext": "story-len"}, "story-len": {"question": "오늘 가방에 넣을 책은요?", "a": {"label": "쏙 들어가는 얇은 책", "next": "draw"}, "b": {"label": "든든하게 두꺼운 책", "next": "draw"}, "unsureNext": "draw"}, "learn-intro": {"question": "배우고 싶은 게 떠올라요?", "a": {"label": "떠오르는 게 있어요", "next": "learn-area"}, "b": {"label": "기분 따라 갈래요", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-area": {"question": "어떤 걸 배우고 싶어요?", "a": {"label": "일을 더 잘하기", "next": "learn-work"}, "b": {"label": "나를 더 잘 돌보기", "next": "learn-life"}, "unsureNext": "learn-way"}, "learn-work": {"question": "일에서 무엇을 키우고 싶어요?", "a": {"label": "숫자·도구 다루기", "next": "learn-tools"}, "b": {"label": "일하는 방식과 사람", "next": "learn-craft-people"}, "unsureNext": "learn-way"}, "learn-craft-people": {"question": "일하는 방식의 어느 쪽을 키울까요?", "a": {"label": "나를 다듬기", "next": "learn-craft"}, "b": {"label": "함께 움직이기", "next": "learn-reach"}, "unsureNext": "learn-way"}, "learn-reach": {"question": "누구와 어떻게 움직이고 싶어요?", "a": {"label": "알리고 팔기", "next": "learn-market"}, "b": {"label": "사람을 이끌기", "next": "learn-lead"}, "unsureNext": "learn-way"}, "learn-tools": {"question": "어떤 도구가 더 끌려요?", "a": {"label": "데이터 읽고 분석", "next": "learn-data-field"}, "b": {"label": "AI로 일하기", "next": "learn-ai-field"}, "unsureNext": "learn-way"}, "learn-craft": {"question": "어느 쪽을 다듬고 싶어요?", "a": {"label": "시간과 일하는 법", "next": "learn-time"}, "b": {"label": "커리어와 글", "next": "learn-career-field"}, "unsureNext": "learn-way"}, "learn-time": {"question": "시간과 일, 어디가 궁금해요?", "a": {"label": "일 잘하는 법 콕", "next": "learn-way"}, "b": {"label": "시간·기록 두루", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-life": {"question": "무엇을 돌보고 싶어요?", "a": {"label": "마음과 관계", "next": "learn-mind-field"}, "b": {"label": "하루와 살림", "next": "learn-daily-body"}, "unsureNext": "learn-way"}, "learn-daily-body": {"question": "하루의 어느 쪽을 돌볼까요?", "a": {"label": "몸과 생활", "next": "learn-body"}, "b": {"label": "습관과 돈", "next": "learn-daily"}, "unsureNext": "learn-way"}, "learn-body": {"question": "무엇부터 챙길까요?", "a": {"label": "몸 움직이기", "next": "learn-health"}, "b": {"label": "밥과 살림", "next": "learn-home"}, "unsureNext": "learn-way"}, "learn-daily": {"question": "어느 쪽을 바꾸고 싶어요?", "a": {"label": "습관과 집중", "next": "learn-habit"}, "b": {"label": "돈과 경제", "next": "learn-money-field"}, "unsureNext": "learn-way"}, "learn-data-field": {"question": "데이터의 어느 쪽이 끌려요?", "a": {"label": "데이터 꺼내는 도구", "next": "learn-data-tool"}, "b": {"label": "숫자를 읽는 눈", "next": "learn-data-read"}, "unsureNext": "learn-way"}, "learn-data-tool": {"question": "어떤 쪽이 더 끌려요?", "a": {"label": "DB에서 꺼내기", "next": "learn-way"}, "b": {"label": "표·코드로 분석", "next": "learn-data-sheet"}, "unsureNext": "learn-way"}, "learn-data-sheet": {"question": "무엇으로 분석해 볼까요?", "a": {"label": "표로 (엑셀)", "next": "learn-way"}, "b": {"label": "코드로 (파이썬)", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-data-read": {"question": "숫자를 어떻게 읽고 싶어요?", "a": {"label": "데이터로 말하기", "next": "learn-way"}, "b": {"label": "통계로 따져 보기", "next": "learn-stats"}, "unsureNext": "learn-way"}, "learn-stats": {"question": "통계, 어디부터 볼까요?", "a": {"label": "기초부터 다지기", "next": "learn-stats-base"}, "b": {"label": "분석 기법 익히기", "next": "learn-stats-method"}, "unsureNext": "learn-way"}, "learn-stats-base": {"question": "어느 쪽이 더 궁금해요?", "a": {"label": "평균·분포 읽기", "next": "learn-way"}, "b": {"label": "확률로 생각하기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-stats-method": {"question": "어떤 질문에 답하고 싶어요?", "a": {"label": "관계를 찾는 회귀", "next": "learn-way"}, "b": {"label": "차이를 따지는 검정", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-ai-field": {"question": "AI와 어떻게 만나고 싶어요?", "a": {"label": "AI 똑똑하게 쓰기", "next": "learn-ai"}, "b": {"label": "AI로 업무 줄이기", "next": "learn-auto"}, "unsureNext": "learn-way"}, "learn-ai": {"question": "AI로 무엇을 하고 싶어요?", "a": {"label": "AI와 잘 대화하기", "next": "learn-ai-chat"}, "b": {"label": "만들고 파고들기", "next": "learn-ai-make"}, "unsureNext": "learn-way"}, "learn-ai-chat": {"question": "어느 쪽이 더 끌려요?", "a": {"label": "AI 하나 깊게 쓰기", "next": "learn-ai-tool"}, "b": {"label": "어떤 AI든 잘 묻기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-ai-tool": {"question": "어떤 AI와 친해질까요?", "a": {"label": "챗GPT", "next": "learn-way"}, "b": {"label": "다른 AI도 궁금해요", "next": "learn-ai-other"}, "unsureNext": "learn-way"}, "learn-ai-other": {"question": "둘 중 누구와 먼저요?", "a": {"label": "클로드", "next": "learn-way"}, "b": {"label": "제미나이", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-ai-make": {"question": "AI의 어느 쪽이 궁금해요?", "a": {"label": "직접 만들어 보기", "next": "learn-ai-create"}, "b": {"label": "AI 속 원리 알기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-ai-create": {"question": "무엇을 만들어 볼까요?", "a": {"label": "프로그램과 AI 일꾼", "next": "learn-ai-build"}, "b": {"label": "그림·영상 만들기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-ai-build": {"question": "어느 쪽이 더 끌려요?", "a": {"label": "말로 앱 만들기", "next": "learn-way"}, "b": {"label": "일 맡길 AI 에이전트", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-auto": {"question": "무엇으로 일을 줄여 볼까요?", "a": {"label": "AI에게 일 맡기기", "next": "learn-auto-ai"}, "b": {"label": "코드로 반복 줄이기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-auto-ai": {"question": "어떤 AI로 일할까요?", "a": {"label": "오피스 속 코파일럿", "next": "learn-way"}, "b": {"label": "여러 AI 두루 쓰기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-career-field": {"question": "어느 쪽을 다듬고 싶어요?", "a": {"label": "일터에서 내 자리", "next": "learn-career"}, "b": {"label": "글 잘 쓰기", "next": "learn-writing"}, "unsureNext": "learn-way"}, "learn-career": {"question": "지금 커리어 고민은요?", "a": {"label": "들어가고 나오기", "next": "learn-career-move"}, "b": {"label": "지금 자리에서 크기", "next": "learn-career-grow"}, "unsureNext": "learn-way"}, "learn-career-move": {"question": "어느 문 앞에 서 있어요?", "a": {"label": "합격하는 자소서·면접", "next": "learn-way"}, "b": {"label": "이직·퇴사 고민", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-career-grow": {"question": "무엇을 키우고 싶어요?", "a": {"label": "회사 생활 잘하기", "next": "learn-way"}, "b": {"label": "내 길 그리기", "next": "learn-career-path"}, "unsureNext": "learn-way"}, "learn-career-path": {"question": "어느 쪽이 더 끌려요?", "a": {"label": "커리어 지도 그리기", "next": "learn-way"}, "b": {"label": "나를 알리기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-writing": {"question": "어떤 글을 쓰고 싶어요?", "a": {"label": "일하는 글", "next": "learn-writing-work"}, "b": {"label": "나를 쓰는 글", "next": "learn-writing-self"}, "unsureNext": "learn-way"}, "learn-writing-work": {"question": "어디부터 다질까요?", "a": {"label": "읽고 쓰는 기본기", "next": "learn-way"}, "b": {"label": "바로 써먹는 글", "next": "learn-writing-use"}, "unsureNext": "learn-way"}, "learn-writing-use": {"question": "어떤 글이 필요해요?", "a": {"label": "보고서·메일", "next": "learn-way"}, "b": {"label": "마음을 끄는 카피", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-writing-self": {"question": "어디에 쓰고 싶어요?", "a": {"label": "책 한 권 내기", "next": "learn-way"}, "b": {"label": "일기·편지에", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-habit": {"question": "어느 쪽이 더 끌려요?", "a": {"label": "습관·집중 고치기", "next": "learn-habit-fix"}, "b": {"label": "뇌가 움직이는 원리", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-habit-fix": {"question": "무엇부터 고칠까요?", "a": {"label": "좋은 습관 들이기", "next": "learn-way"}, "b": {"label": "한 가지에 몰입", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-money-field": {"question": "돈의 어느 쪽이 궁금해요?", "a": {"label": "내 돈 굴리기", "next": "learn-money"}, "b": {"label": "경제 흐름 읽기", "next": "learn-econ"}, "unsureNext": "learn-way"}, "learn-money": {"question": "지금 돈 고민은요?", "a": {"label": "투자 시작하기", "next": "learn-invest"}, "b": {"label": "모으고 지키기", "next": "learn-save"}, "unsureNext": "learn-way"}, "learn-invest": {"question": "어디에 투자해 볼까요?", "a": {"label": "내 집 마련", "next": "learn-way"}, "b": {"label": "주식 시장", "next": "learn-stock"}, "unsureNext": "learn-way"}, "learn-stock": {"question": "어떻게 사 볼까요?", "a": {"label": "종목 골라 사기", "next": "learn-way"}, "b": {"label": "묶어서 사기 (ETF)", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-save": {"question": "무엇부터 챙길까요?", "a": {"label": "돈 대하는 마음", "next": "learn-way"}, "b": {"label": "모으고 대비하기", "next": "learn-save-plan"}, "unsureNext": "learn-way"}, "learn-save-plan": {"question": "언제를 준비할까요?", "a": {"label": "월급 관리 첫걸음", "next": "learn-way"}, "b": {"label": "노후 미리 준비", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-econ": {"question": "경제의 어느 쪽이 궁금해요?", "a": {"label": "지금의 경제 뉴스", "next": "learn-econ-now"}, "b": {"label": "경제의 큰 원리", "next": "learn-econ-deep"}, "unsureNext": "learn-way"}, "learn-econ-now": {"question": "언제의 이야기가 궁금해요?", "a": {"label": "다가올 트렌드", "next": "learn-way"}, "b": {"label": "오늘의 경제 뉴스", "next": "learn-econ-news"}, "unsureNext": "learn-way"}, "learn-econ-news": {"question": "어느 쪽을 읽고 싶어요?", "a": {"label": "금리·환율의 원리", "next": "learn-way"}, "b": {"label": "경제 이슈 따라잡기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-econ-deep": {"question": "어느 쪽이 더 끌려요?", "a": {"label": "사람의 선택 심리", "next": "learn-way"}, "b": {"label": "돈과 자본의 역사", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-mind-field": {"question": "누구를 돌보고 싶어요?", "a": {"label": "내 마음 돌보기", "next": "learn-mind"}, "b": {"label": "사람 사이 다루기", "next": "learn-talk"}, "unsureNext": "learn-way"}, "learn-mind": {"question": "요즘 마음은 어때요?", "a": {"label": "무거운 마음 덜기", "next": "learn-mind-heavy"}, "b": {"label": "단단한 나 만들기", "next": "learn-mind-solid"}, "unsureNext": "learn-way"}, "learn-mind-heavy": {"question": "어느 쪽에 더 가까워요?", "a": {"label": "지쳐서 방전됐어요", "next": "learn-way"}, "b": {"label": "불안하고 가라앉아요", "next": "learn-mind-low"}, "unsureNext": "learn-way"}, "learn-mind-low": {"question": "어느 쪽이 더 커요?", "a": {"label": "걱정이 많아요", "next": "learn-way"}, "b": {"label": "자꾸 가라앉아요", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-mind-solid": {"question": "무엇을 키우고 싶어요?", "a": {"label": "나를 믿는 힘", "next": "learn-way"}, "b": {"label": "감정과 함께하기", "next": "learn-mind-calm"}, "unsureNext": "learn-way"}, "learn-mind-calm": {"question": "어떻게 다독일까요?", "a": {"label": "감정 다스리기", "next": "learn-way"}, "b": {"label": "명상·마음챙김", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-talk": {"question": "사람 사이에서 무엇이 필요해요?", "a": {"label": "말 잘하기", "next": "learn-talk-say"}, "b": {"label": "관계 지키기", "next": "learn-talk-keep"}, "unsureNext": "learn-way"}, "learn-talk-say": {"question": "어디서 말할 때요?", "a": {"label": "여럿 앞에서 발표", "next": "learn-way"}, "b": {"label": "일대일 대화", "next": "learn-talk-one"}, "unsureNext": "learn-way"}, "learn-talk-one": {"question": "어떤 대화가 필요해요?", "a": {"label": "편한 말투·대화법", "next": "learn-way"}, "b": {"label": "설득하고 협상하기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-talk-keep": {"question": "어떤 관계가 고민이에요?", "a": {"label": "좋은 사람 곁에", "next": "learn-way"}, "b": {"label": "불편한 사람과", "next": "learn-talk-hard"}, "unsureNext": "learn-way"}, "learn-talk-hard": {"question": "어떻게 대해 볼까요?", "a": {"label": "적당히 거리 두기", "next": "learn-way"}, "b": {"label": "무례에 맞서기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-market": {"question": "알리고 파는 일, 어디부터 볼까요?", "a": {"label": "브랜드와 콘텐츠 만들기", "next": "learn-market-make"}, "b": {"label": "고객 마음 읽기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-market-make": {"question": "무엇을 만들어 볼까요?", "a": {"label": "기억되는 브랜드", "next": "learn-way"}, "b": {"label": "사람을 모으는 콘텐츠", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-lead": {"question": "이끄는 일, 어디가 궁금해요?", "a": {"label": "팀과 사람 이끌기", "next": "learn-lead-team"}, "b": {"label": "일하기 좋은 조직 문화", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-lead-team": {"question": "어느 쪽이 더 필요해요?", "a": {"label": "팀을 이끄는 법", "next": "learn-way"}, "b": {"label": "피드백과 코칭", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-health": {"question": "몸의 어느 쪽을 챙길까요?", "a": {"label": "운동하고 단련하기", "next": "learn-health-move"}, "b": {"label": "잘 자고 회복하기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-health-move": {"question": "어떻게 움직여 볼까요?", "a": {"label": "운동을 습관으로", "next": "learn-way"}, "b": {"label": "달리기·근력 키우기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-home": {"question": "집의 어느 쪽을 꾸려 볼까요?", "a": {"label": "부엌에서 집밥", "next": "learn-way"}, "b": {"label": "집 안 돌보기", "next": "learn-home-care"}, "unsureNext": "learn-way"}, "learn-home-care": {"question": "무엇부터 해 볼까요?", "a": {"label": "비우고 정리하기", "next": "learn-way"}, "b": {"label": "살림 요령 익히기", "next": "learn-way"}, "unsureNext": "learn-way"}, "learn-way": {"question": "어떻게 배우는 게 좋아요?", "a": {"label": "원리부터 차근차근", "next": "learn-len"}, "b": {"label": "실제로 써먹는 쪽", "next": "learn-way-use"}, "unsureNext": "learn-len"}, "learn-way-use": {"question": "써먹는다면 어떻게요?", "a": {"label": "바로 따라 해 보기", "next": "learn-len"}, "b": {"label": "남의 사례로 배우기", "next": "learn-len"}, "unsureNext": "learn-len"}, "learn-len": {"question": "오늘은 얼마나 읽고 싶어요?", "a": {"label": "가볍게 읽히는 얇은 책", "next": "draw"}, "b": {"label": "두툼한 책 한 권", "next": "draw"}, "unsureNext": "draw"}}};
+let ids = [MAP.start];
+const isEnd = (s) => ids[s] === "draw";
+const qOf = (s) => { const n = MAP.nodes[ids[s]]; return [n.question, n.a.label, n.b.label]; };
+const done = () => isEnd(step);
+const ART = ["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMjQgNTAgTDI3IDI0IFEyOCAyMCAzMiAyMiBMNDYgMzYgWiBNNzYgNTAgTDczIDI0IFE3MiAyMCA2OCAyMiBMNTQgMzYgWiIgZmlsbD0iI0Q5OEM1NSIvPjxwYXRoIGQ9Ik0zMCA0MiBMMzEgMjkgTDQwIDM3IFogTTcwIDQyIEw2OSAyOSBMNjAgMzcgWiIgZmlsbD0iI0ZCRjRFOCIvPjxwYXRoIGQ9Ik0yMiA1MiBRNTAgMjYgNzggNTIgUTc0IDc2IDUwIDg2IFEyNiA3NiAyMiA1MiBaIiBmaWxsPSIjRDk4QzU1Ii8+PHBhdGggZD0iTTIzIDU3IFEzNyA2MSA1MCA4NiBRMjkgODAgMjMgNTcgWiBNNzcgNTcgUTYzIDYxIDUwIDg2IFE3MSA4MCA3NyA1NyBaIiBmaWxsPSIjRkJGNEU4Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI1OCIgcj0iMi42IiBmaWxsPSIjMkIyNzI0Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI1OCIgcj0iMi42IiBmaWxsPSIjMkIyNzI0Ii8+PGVsbGlwc2UgY3g9IjUwIiBjeT0iODAiIHJ4PSIzLjIiIHJ5PSIyLjMiIGZpbGw9IiMyQjI3MjQiLz48L3N2Zz4NCg==","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMzAgNDIgTDMyIDMwIEw0MiAzOCBaIE03MCA0MiBMNjggMzAgTDU4IDM4IFoiIGZpbGw9IiNBNzg3NkIiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjYzIiByPSIyNiIgZmlsbD0iI0E3ODc2QiIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iNTgiIHI9IjkiIGZpbGw9IiNGNUVFREQiLz48Y2lyY2xlIGN4PSI2MSIgY3k9IjU4IiByPSI5IiBmaWxsPSIjRjVFRUREIi8+PGNpcmNsZSBjeD0iMzkiIGN5PSI1OCIgcj0iMy40IiBmaWxsPSIjMkIyNzI0Ii8+PGNpcmNsZSBjeD0iNjEiIGN5PSI1OCIgcj0iMy40IiBmaWxsPSIjMkIyNzI0Ii8+PHBhdGggZD0iTTQ3LjUgNjYgSDUyLjUgTDUwIDcwLjUgWiIgZmlsbD0iI0UzOUE0RSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjgwIiByeD0iMTIiIHJ5PSI1IiBmaWxsPSIjRjVFRUREIiBvcGFjaXR5PSIuNSIvPjwvc3ZnPg0K","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZWxsaXBzZSBjeD0iNDAiIGN5PSIyNiIgcng9IjcuNSIgcnk9IjIwIiBmaWxsPSIjRjZGMEU0Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMjYiIHJ4PSI3LjUiIHJ5PSIyMCIgZmlsbD0iI0Y2RjBFNCIvPjxlbGxpcHNlIGN4PSI0MCIgY3k9IjI3IiByeD0iMy40IiByeT0iMTQiIGZpbGw9IiNFQkI3QUEiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSIyNyIgcng9IjMuNCIgcnk9IjE0IiBmaWxsPSIjRUJCN0FBIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI2MyIgcj0iMjUiIGZpbGw9IiNGNkYwRTQiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjYxIiByPSIyLjUiIGZpbGw9IiMyQjI3MjQiLz48Y2lyY2xlIGN4PSI1OSIgY3k9IjYxIiByPSIyLjUiIGZpbGw9IiMyQjI3MjQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI2NyIgcng9IjIuMiIgcnk9IjEuNSIgZmlsbD0iI0VCQjdBQSIvPjxlbGxpcHNlIGN4PSIzNCIgY3k9IjY4IiByeD0iNC4yIiByeT0iMi41IiBmaWxsPSIjRUJCN0FBIiBvcGFjaXR5PSIuOCIvPjxlbGxpcHNlIGN4PSI2NiIgY3k9IjY4IiByeD0iNC4yIiByeT0iMi41IiBmaWxsPSIjRUJCN0FBIiBvcGFjaXR5PSIuOCIvPjwvc3ZnPg0K","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMTggNjQgUTE4IDQwIDQ2IDQwIFE3NiA0MCA3OCA2MCBRODAgNzggNTIgODIgUTIwIDg0IDE4IDY0IFoiIGZpbGw9IiM4NkFBQ0IiLz48cGF0aCBkPSJNNzYgNjIgUTg4IDUyIDkyIDU2IFE4OCA2NCA4MCA2OCBaIiBmaWxsPSIjODZBQUNCIi8+PHBhdGggZD0iTTI0IDcwIFE0OCA4NCA3NCA3MCBRNjYgODAgNTAgODEgUTMyIDgwIDI0IDcwIFoiIGZpbGw9IiNEQ0U4RjIiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjU4IiByPSIyLjYiIGZpbGw9IiMyQjI3MjQiLz48ZWxsaXBzZSBjeD0iMzAiIGN5PSI2NSIgcng9IjQiIHJ5PSIyLjQiIGZpbGw9IiNFNkI5QTYiIG9wYWNpdHk9Ii43Ii8+PGVsbGlwc2UgY3g9IjQ0IiBjeT0iMzAiIHJ4PSIyLjQiIHJ5PSI2IiBmaWxsPSIjRENFOEYyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjUgNDQgMzApIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iMzAiIHJ4PSIyLjQiIHJ5PSI2IiBmaWxsPSIjRENFOEYyIiB0cmFuc2Zvcm09InJvdGF0ZSgyNSA1MiAzMCkiLz48L3N2Zz4NCg==","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSIyOSIgY3k9IjQwIiByPSIxMSIgZmlsbD0iI0M0OUE3NCIvPjxjaXJjbGUgY3g9IjcxIiBjeT0iNDAiIHI9IjExIiBmaWxsPSIjQzQ5QTc0Ii8+PGNpcmNsZSBjeD0iMjkiIGN5PSI0MCIgcj0iNS41IiBmaWxsPSIjRTlEMkI2Ii8+PGNpcmNsZSBjeD0iNzEiIGN5PSI0MCIgcj0iNS41IiBmaWxsPSIjRTlEMkI2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI2MiIgcj0iMjciIGZpbGw9IiNDNDlBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI3MSIgcng9IjExLjUiIHJ5PSI4LjUiIGZpbGw9IiNFOUQyQjYiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjU4IiByPSIyLjYiIGZpbGw9IiMyQjI3MjQiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjU4IiByPSIyLjYiIGZpbGw9IiMyQjI3MjQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI2Ny41IiByeD0iMy40IiByeT0iMi40IiBmaWxsPSIjMkIyNzI0Ii8+PC9zdmc+DQo=","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMjYgNTIgTDI5IDI0IFEzMSAyMCAzNSAyMyBMNDggMzYgWiBNNzQgNTIgTDcxIDI0IFE2OSAyMCA2NSAyMyBMNTIgMzYgWiIgZmlsbD0iI0VGRTNDRiIvPjxwYXRoIGQ9Ik0zMSA0NCBMMzIgMjkgTDQyIDM4IFogTTY5IDQ0IEw2OCAyOSBMNTggMzggWiIgZmlsbD0iI0U2QjlBNiIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjYxIiByeD0iMjciIHJ5PSIyNCIgZmlsbD0iI0VGRTNDRiIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNjAiIHI9IjIuNiIgZmlsbD0iIzJCMjcyNCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjIuNiIgZmlsbD0iIzJCMjcyNCIvPjxwYXRoIGQ9Ik00Ny41IDY2IEg1Mi41IEw1MCA2OC44IFoiIGZpbGw9IiNFNkI5QTYiLz48ZWxsaXBzZSBjeD0iMzMiIGN5PSI2OCIgcng9IjQuNSIgcnk9IjIuNiIgZmlsbD0iI0U2QjlBNiIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iNjciIGN5PSI2OCIgcng9IjQuNSIgcnk9IjIuNiIgZmlsbD0iI0U2QjlBNiIgb3BhY2l0eT0iLjciLz48L3N2Zz4NCg=="];
+const SPINES = ["#A94C60","#7E5595","#44548F","#3E474C","#4A7456","#A0593F","#7D6337","#2B7178","#B8912F","#8E3A3A","#5E6A2B","#6B2F5B","#9E6232","#3A6684"];
+/* ---------- textures drawn on canvas ---------- */
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function shelfTexture() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 512; const g = c.getContext("2d");
+  g.fillStyle = "#4A2C1A"; g.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 4; r++) {
+    const y0 = r * 128 + 10, h = 104; let x = 4;
+    g.fillStyle = "#3A2214"; g.fillRect(0, y0, 512, h);
+    while (x < 508) {
+      const w = 9 + rnd() * 14, top = y0 + 8 + rnd() * 26;
+      g.fillStyle = SPINES[Math.floor(rnd() * SPINES.length)]; g.fillRect(x, top, w, y0 + h - top);
+      g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(x + 2, top + 10, w - 4, 3); g.fillRect(x + 2, y0 + h - 18, w - 4, 2);
+      g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + w - 2, top, 2, y0 + h - top);
+      x += w + 1 + (rnd() < .08 ? 18 : 0);
+    }
+    g.fillStyle = "#6B4027"; g.fillRect(0, y0 + h, 512, 14);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+function floorTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d");
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#A9835A" : "#A07A52"; g.fillRect(0, i * 32, 256, 32); g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(0, i * 32, 256, 2); g.fillRect((i * 97) % 256, i * 32, 2, 32); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function signTexture(text, sub) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 300; const g = c.getContext("2d");
+  g.fillStyle = "#FBF7EE"; g.beginPath(); g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(512, 270); g.lineTo(256, 230); g.lineTo(0, 270); g.closePath(); g.fill();
+  g.strokeStyle = "#A0593F"; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(30, 215); g.lineTo(482, 215); g.stroke();
+  g.fillStyle = "#7A6048"; g.font = "28px 'Gowun Dodum'"; g.textAlign = "center"; g.fillText(sub, 256, 52);
+  g.fillStyle = "#2B2724"; g.font = "bold 46px 'Gowun Batang'";
+  const words = text.split(" "), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (g.measureText(t).width > 440 && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  lines.slice(0, 2).forEach((l, i) => g.fillText(l, 256, (lines.length > 1 ? 112 : 140) + i * 58));
+  return new THREE.CanvasTexture(c);
+}
+function frameTexture(src) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 320; const g = c.getContext("2d");
+  g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, 256, 320); g.strokeStyle = "#B8912F"; g.lineWidth = 10; g.strokeRect(5, 5, 246, 310);
+  g.fillStyle = "#EFE4CF"; g.beginPath(); g.moveTo(30, 290); g.lineTo(30, 130); g.arc(128, 130, 98, Math.PI, 0); g.lineTo(226, 290); g.fill();
+  const t = new THREE.CanvasTexture(c);
+  const img = new Image(); img.onload = () => { g.drawImage(img, 38, 70, 180, 180); t.needsUpdate = true; }; img.src = src;
+  return t;
+}
+
+/* ---------- scene ---------- */
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#8A6440");
+scene.fog = new THREE.Fog("#8A6440", 5, 17);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 60);
+scene.add(new THREE.HemisphereLight("#FFF1D6", "#6B4A30", 0.72));
+const SHELF = shelfTexture(), FLOOR = floorTexture();
+const W = 2.2, HGT = 2.8, LEN = 6;   // corridor width, height, length to the next fork
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // heading 0: -z (forward), 1: +x (right), 2: +z, 3: -x
+
+function plane(w, h, mat) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); }
+const shelfMat = (len) => { const t = SHELF.clone(); t.needsUpdate = true; t.repeat.set(len / 2.4, 1); return new THREE.MeshLambertMaterial({ map: t }); };
+const floorMat = (len) => { const t = FLOOR.clone(); t.needsUpdate = true; t.repeat.set(1, len / 2); return new THREE.MeshLambertMaterial({ map: t }); };
+const ceilMat = new THREE.MeshLambertMaterial({ color: "#6B4027" });
+
+/** A corridor from (x, z) along heading h, `len` long: two shelf walls, floor, ceiling, a framed animal or two. */
+function corridor(x, z, h, len, artIndex) {
+  const [dx, dz] = DIRS[h], g = new THREE.Group();
+  const mid = [x + dx * len / 2, z + dz * len / 2], yaw = -h * Math.PI / 2;
+  g.position.set(mid[0], 0, mid[1]); g.rotation.y = yaw;
+  const L = plane(len, HGT, shelfMat(len)); L.position.set(-W / 2, HGT / 2, 0); L.rotation.y = Math.PI / 2; g.add(L);
+  const R = plane(len, HGT, shelfMat(len)); R.position.set(W / 2, HGT / 2, 0); R.rotation.y = -Math.PI / 2; g.add(R);
+  const F = plane(W, len, floorMat(len)); F.rotation.x = -Math.PI / 2; g.add(F);
+  const C = plane(W, len, ceilMat); C.position.y = HGT; C.rotation.x = Math.PI / 2; g.add(C);
+  const rug = plane(0.8, len, new THREE.MeshLambertMaterial({ color: "#9C4F42" })); rug.rotation.x = -Math.PI / 2; rug.position.y = 0.01; g.add(rug);
+  [[-1, -len / 4], [1, len / 5]].forEach(([side, zz], k) => {
+    const f = plane(0.5, 0.62, new THREE.MeshLambertMaterial({ map: frameTexture(ART[(artIndex + k) % ART.length]) }));
+    f.position.set(side * (W / 2 - 0.02), 1.55, zz); f.rotation.y = -side * Math.PI / 2; g.add(f);
+  });
+  scene.add(g); return g;
+}
+/** A crossing at (x, z): corner pillars, floor, a lantern, and signs over the left / right / straight ways. */
+function crossing(x, z, h, q) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -h * Math.PI / 2;
+  const F = plane(W, W, floorMat(W)); F.rotation.x = -Math.PI / 2; g.add(F);
+  const C = plane(W, W, ceilMat); C.position.y = HGT; C.rotation.x = Math.PI / 2; g.add(C);
+  const pillar = new THREE.MeshLambertMaterial({ color: "#5A3420" });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, HGT, 0.18), pillar); p.position.set(a * W / 2, HGT / 2, b * W / 2); g.add(p);
+  });
+  const lamp = new THREE.PointLight("#FFD58A", 1.1, 7); lamp.position.set(0, 2.3, 0); g.add(lamp);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: "#FFE3A0" })); bulb.position.set(0, 2.45, 0); g.add(bulb);
+  if (q) {
+    const sign = (text, sub, px, rotY) => {
+      const s = plane(1.0, 0.59, new THREE.MeshBasicMaterial({ map: signTexture(text, sub), transparent: true }));
+      s.position.set(px[0], 1.85, px[1]); s.rotation.y = rotY; g.add(s);
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.45), pillar); cord.position.set(px[0], 2.38, px[1]); g.add(cord);
+    };
+    sign(q[1], "← 왼쪽 길", [-0.62, 0.35], 0.5);
+    sign(q[2], "오른쪽 길 →", [0.62, 0.35], -0.5);
+  }
+  scene.add(g); return g;
+}
+/** The end of the maze: a warm room, a window with snow, a desk and the closed book. */
+function room(x, z, h) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -h * Math.PI / 2;
+  const F = plane(4, 4, floorMat(4)); F.rotation.x = -Math.PI / 2; g.add(F);
+  const back = plane(4, HGT, new THREE.MeshLambertMaterial({ color: "#EFE4CF" })); back.position.set(0, HGT / 2, -1.6); g.add(back);
+  [[-2, Math.PI / 2], [2, -Math.PI / 2]].forEach(([x, r]) => { const w = plane(4, HGT, shelfMat(4)); w.position.set(x, HGT / 2, 0.4); w.rotation.y = r; g.add(w); });
+  const ce = plane(4, 4, ceilMat); ce.position.set(0, HGT, 0.4); ce.rotation.x = Math.PI / 2; g.add(ce);
+  const win = plane(1.1, 1.2, new THREE.MeshBasicMaterial({ color: "#B9CCDA" })); win.position.set(0, 1.75, -1.58); g.add(win);
+  for (let i = 0; i < 40; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 4), new THREE.MeshBasicMaterial({ color: "#fff" })); f.position.set(-0.5 + Math.random(), 1.2 + Math.random() * 1.1, -1.57); f.userData.snow = true; g.add(f); }
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.6), new THREE.MeshLambertMaterial({ color: "#5A3420" })); desk.position.set(0, 0.8, -0.9); g.add(desk);
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.46), new THREE.MeshLambertMaterial({ color: "#7A4A2E" })); book.position.set(0, 0.88, -0.9); book.rotation.y = 0.25; book.userData.book = true; g.add(book);
+  const glow = new THREE.PointLight("#FFD58A", 1.4, 4); glow.position.set(0, 1.5, -0.6); g.add(glow);
+  scene.add(g); return g;
+}
+
+/* ---------- the winter study (home) ---------- */
+const Z0 = 2.6, RD = 7.2, RW = 6.4, RH = 3.3;   // front wall z (the doorway into the maze), room depth, width, height
+const fx = { flames: [], fire: null, twinkle: [], snow: [], owl: null };
+/** Where each in-room button hangs (world points; projected to the screen every frame). */
+const FPX = -1.5, FPW = 1.45, DOOR_W = 1.3, TX = 1.3, MAIL = [-0.52, 2.6 + 3.1];
+const ANCHORS = { door: [0, 1.95, 2.62], mantel: [FPX, 1.37, 2.6 + 0.88], owl: [FPX + 0.38, 2.0, 2.6 + 0.66], mail: [MAIL[0], 0.86, MAIL[1]], tree: [TX - 0.3, 1.05, 2.6 + 1.5] };
+function box(w, h, d, mat) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); }
+const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
+function brickTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#6E3B2C"; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 16; r++) for (let k = -1; k < 5; k++) {
+    g.fillStyle = ["#9A4E3A", "#8A4433", "#A65A43", "#7F3E2F"][(r * 7 + k * 3) & 3];
+    g.fillRect(k * 64 + (r % 2) * 32 + 2, r * 16 + 2, 60, 12);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function study() {
+  const g = new THREE.Group();
+  const zc = Z0 + RD / 2;
+  const F = plane(RW, RD, floorMat(RD)); F.rotation.x = -Math.PI / 2; F.position.set(0, 0, zc); g.add(F);
+  const C = plane(RW, RD, lam("#4A2C1A")); C.rotation.x = Math.PI / 2; C.position.set(0, RH, zc); g.add(C);
+  for (let i = 0; i < 5; i++) { const b = box(RW, 0.16, 0.22, lam("#3A2214")); b.position.set(0, RH - 0.1, Z0 + 0.8 + i * 1.5); g.add(b); }
+  // side and back walls: bookshelves
+  [[-RW / 2, Math.PI / 2], [RW / 2, -Math.PI / 2]].forEach(([x, r]) => { const w = plane(RD, RH, shelfMat(RD)); w.position.set(x, RH / 2, zc); w.rotation.y = r; g.add(w); });
+  const back = plane(RW, RH, shelfMat(RW)); back.position.set(0, RH / 2, Z0 + RD); back.rotation.y = Math.PI; g.add(back);
+  // front wall: shelves left and right of the doorway, a lintel, the door frame with a garland and lights
+  const DW = DOOR_W, DH = 2.3;
+  const side = (RW - DW) / 2;
+  [[-(DW / 2 + side / 2)], [DW / 2 + side / 2]].forEach(([x]) => { const p = plane(side, RH, shelfMat(side)); p.position.set(x, RH / 2, Z0); g.add(p); });
+  const lintel = plane(DW, RH - DH, lam("#5A3420")); lintel.position.set(0, DH + (RH - DH) / 2, Z0); g.add(lintel);
+  [-1, 1].forEach((s) => { const post = box(0.14, DH, 0.2, lam("#5A3420")); post.position.set(s * (DW / 2 + 0.07), DH / 2, Z0 + 0.05); g.add(post); });
+  const head = box(DW + 0.42, 0.16, 0.24, lam("#5A3420")); head.position.set(0, DH + 0.08, Z0 + 0.06); g.add(head);
+  for (let i = 0; i <= 22; i++) {   // garland over the doorway, with warm lights
+    const t = i / 22, x = -DW / 2 - 0.25 + t * (DW + 0.5), y = DH + 0.18 - Math.sin(t * Math.PI) * 0.22;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), lam(i % 2 ? "#2F5E3A" : "#3D7148")); leaf.position.set(x, y, Z0 + 0.16); g.add(leaf);
+    if (i % 2 === 0) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), glow("#FFD9A0")); b.position.set(x, y - 0.08, Z0 + 0.24); g.add(b); fx.twinkle.push(b); }
+  }
+  // the round window above the door, snow outside
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 8, 32), lam("#5A3420")); ring.position.set(0, DH + 0.62, Z0 + 0.02); g.add(ring);
+  const sky = new THREE.Mesh(new THREE.CircleGeometry(0.33, 32), glow("#AFC4D6")); sky.position.set(0, DH + 0.62, Z0 + 0.01); g.add(sky);
+  for (let i = 0; i < 16; i++) { const f = new THREE.Mesh(new THREE.CircleGeometry(0.012, 6), glow("#FFFFFF")); f.position.set(-0.24 + Math.random() * 0.48, DH + 0.35 + Math.random() * 0.55, Z0 + 0.015); f.userData.top = DH + 0.9; f.userData.bottom = DH + 0.32; g.add(f); fx.snow.push(f); }
+  // fireplace on the front wall, left of the door
+  const brick = brickTexture();
+  const fpx = FPX, fpw = FPW;
+  const chim = box(fpw, RH, 0.5, new THREE.MeshLambertMaterial({ map: brick })); chim.position.set(fpx, RH / 2, Z0 + 0.25); g.add(chim);
+  const mouth = box(1.0, 0.8, 0.3, glow("#1A0E08")); mouth.position.set(fpx, 0.48, Z0 + 0.38); g.add(mouth);
+  const hearth = box(fpw + 0.3, 0.12, 0.5, lam("#4A2C1A")); hearth.position.set(fpx, 0.06, Z0 + 0.65); g.add(hearth);
+  const mantel = box(fpw + 0.3, 0.12, 0.62, lam("#5A3420")); mantel.position.set(fpx, 1.3, Z0 + 0.55); g.add(mantel);
+  [[-0.18, 0.06], [0.16, 0.1]].forEach(([dx, rot]) => { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 10), lam("#5A3420")); log.rotation.z = Math.PI / 2; log.rotation.y = rot; log.position.set(fpx + dx * 0.3, 0.2, Z0 + 0.48); g.add(log); });
+  [["#FF8A2B", 0.3, 0.5, -0.12], ["#FFB347", 0.24, 0.42, 0.12], ["#FFE08A", 0.14, 0.3, 0.0], ["#FF7A1F", 0.18, 0.36, 0.28], ["#FF9A3C", 0.16, 0.32, -0.3]].forEach(([c, r, h, dx]) => {
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9 }));
+    fl.position.set(fpx + dx, 0.2 + h / 2, Z0 + 0.46); fl.userData.h = h; g.add(fl); fx.flames.push(fl);
+  });
+  fx.fire = new THREE.PointLight("#FF9A4A", 2.2, 7, 1.6); fx.fire.position.set(fpx, 0.7, Z0 + 1.1); g.add(fx.fire);
+  // on the mantel: candles, a little stack of books, the leather 갈피 book
+  [-0.65, 0.68].forEach((dx) => { const cdl = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), lam("#F3E6CC")); cdl.position.set(fpx + dx, 1.47, Z0 + 0.6); g.add(cdl);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), glow("#FFD27A")); flame.position.set(fpx + dx, 1.62, Z0 + 0.6); g.add(flame); fx.twinkle.push(flame); });
+  ["#8E3A3A", "#44548F", "#4A7456"].forEach((c, i) => { const b = box(0.32, 0.06, 0.22, lam(c)); b.position.set(fpx - 0.35, 1.39 + i * 0.06, Z0 + 0.62); b.rotation.y = i * 0.2; g.add(b); });
+  const gbook = box(0.3, 0.42, 0.06, lam("#7A4A2E")); gbook.position.set(fpx - 0.02, 1.57, Z0 + 0.4); gbook.rotation.y = -0.15; g.add(gbook);
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.07, 8, 24), lam("#2F5E3A")); wreath.position.set(fpx, 2.1, Z0 + 0.51); g.add(wreath);
+  const bow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), lam("#B3263A")); bow.position.set(fpx, 1.86, Z0 + 0.56); g.add(bow);
+  // the tree, right of the door, with bookmarks for ornaments
+  const tx = TX, tz = Z0 + 0.95;
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.34, 14), lam("#8E3A3A")); pot.position.set(tx, 0.17, tz); g.add(pot);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.4, 8), lam("#5A3420")); trunk.position.set(tx, 0.45, tz); g.add(trunk);
+  [[0.66, 0.9, 0.95], [0.53, 0.8, 1.5], [0.39, 0.7, 2.0], [0.24, 0.55, 2.42]].forEach(([r, h, y], i) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), lam(i % 2 ? "#2F5E3A" : "#356B43")); cone.position.set(tx, y, tz); g.add(cone);
+  });
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), glow("#FFD35A")); star.position.set(tx, 2.78, tz); g.add(star); fx.twinkle.push(star);
+  for (let i = 0; i < 38; i++) {
+    const y = 0.75 + (i / 38) * 1.75, rad = 0.63 * (1 - (y - 0.6) / 2.2) + 0.03, a = i * 2.39;
+    const p = [tx + Math.cos(a) * rad, y, tz + Math.sin(a) * rad];
+    if (Math.sin(a) < -0.2) continue;   // only the side facing the room
+    if (i % 3 === 0) {   // a little bookmark hanging
+      const bm = plane(0.07, 0.15, lam(["#FBF7EE", "#F3E3C3"][i % 2])); bm.position.set(...p); bm.position.z += 0.02; bm.lookAt(tx + Math.cos(a) * 3, y, tz + Math.sin(a) * 3); g.add(bm);
+      const top = plane(0.07, 0.04, lam(SPINES[i % SPINES.length])); top.position.copy(bm.position); top.position.y += 0.055; top.quaternion.copy(bm.quaternion); top.translateZ(0.002); g.add(top);
+    } else if (i % 3 === 1) {
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), lam(["#B3263A", "#D4A23A", "#EFE4CF"][i % 3])); o.position.set(...p); g.add(o);
+    } else {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), glow("#FFE3A0")); l.position.set(...p); g.add(l); fx.twinkle.push(l);
+    }
+  }
+  const treeLight = new THREE.PointLight("#FFC98A", 0.9, 4, 1.6); treeLight.position.set(tx - 0.4, 1.4, tz + 0.7); g.add(treeLight);
+  [["#B3263A", 0.3], ["#3A6684", 0.24], ["#D4A23A", 0.2]].forEach(([c, s], i) => { const p = box(s, s * 0.8, s, lam(c)); p.position.set(tx - 0.45 + i * 0.36, s * 0.4, tz + 0.55 + (i % 2) * 0.2); p.rotation.y = i * 0.5; g.add(p);
+    const rib = box(s + 0.01, 0.03, 0.04, lam("#F3E6CC")); rib.position.copy(p.position); rib.position.y += s * 0.4; rib.rotation.y = p.rotation.y; g.add(rib); });
+  // a round rug and an armchair by the fire
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(0.8, 40), lam("#7E3B33")); rug.rotation.x = -Math.PI / 2; rug.position.set(-0.2, 0.012, Z0 + 1.9); g.add(rug);
+  const rug2 = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.69, 40), lam("#B8912F")); rug2.rotation.x = -Math.PI / 2; rug2.position.set(-0.2, 0.014, Z0 + 1.9); g.add(rug2);
+  const chair = new THREE.Group(); const velvet = lam("#6B2F3A");
+  const seat = box(0.9, 0.42, 0.85, velvet); seat.position.y = 0.21; chair.add(seat);
+  const backr = box(0.9, 0.85, 0.2, velvet); backr.position.set(0, 0.62, 0.35); chair.add(backr);
+  [-1, 1].forEach((s) => { const arm = box(0.16, 0.6, 0.85, velvet); arm.position.set(s * 0.45, 0.42, 0); chair.add(arm); });
+  chair.position.set(-1.95, 0, Z0 + 2.9); chair.rotation.y = -2.5; g.add(chair);
+  const blanket = box(0.6, 0.05, 0.5, lam("#D9C49A")); blanket.position.set(-1.9, 0.45, Z0 + 2.85); blanket.rotation.y = -2.2; g.add(blanket);
+  // the mailbox (우체통) on the floor by the chair, the owl (소식통) on the mantel
+  const mail = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 10), lam("#3A2214")); post.position.y = 0.37; mail.add(post);
+  const mbox = box(0.42, 0.34, 0.3, lam("#B3263A")); mbox.position.y = 0.88; mail.add(mbox);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.42, 16, 1, false, 0, Math.PI), lam("#B3263A")); roof.rotation.z = Math.PI / 2; roof.position.y = 1.05; mail.add(roof);
+  const slot = box(0.22, 0.03, 0.01, glow("#2A1208")); slot.position.set(0, 0.95, 0.152); mail.add(slot);
+  const letter = box(0.2, 0.12, 0.005, lam("#FBF4E4")); letter.position.set(0.02, 1.0, 0.155); letter.rotation.z = 0.1; mail.add(letter);
+  mail.position.set(MAIL[0], 0, MAIL[1]); mail.rotation.y = 0.35; g.add(mail);
+  const owl = new THREE.Group(); const fur = lam("#8A6440"), pale = lam("#E8D6B0");
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), fur); body.scale.set(1, 1.2, 0.9); owl.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), pale); belly.position.set(0, -0.02, 0.07); belly.scale.set(1, 1.2, 0.6); owl.add(belly);
+  const headM = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), fur); headM.position.y = 0.18; owl.add(headM);
+  [-1, 1].forEach((s) => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), pale); eye.position.set(s * 0.045, 0.2, 0.085); owl.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), glow("#2A1208")); pupil.position.set(s * 0.045, 0.2, 0.115); owl.add(pupil);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 6), fur); ear.position.set(s * 0.07, 0.3, 0); owl.add(ear); });
+  owl.scale.setScalar(1.5); owl.position.set(fpx + 0.38, 1.56, Z0 + 0.66); g.add(owl); fx.owl = owl;
+  const ambient = new THREE.PointLight("#FFD58A", 0.6, 9, 1.6); ambient.position.set(0, 2.6, Z0 + 4.5); g.add(ambient);
+  scene.add(g); return g;
+}
+
+/* ---------- walking ---------- */
+const STUB = 3, CONT = 3, STOPD = W / 2 + 2.6;   // a little further back than the boxed view: the view is the whole screen
+let heading, step, built, busy = false, cross;
+const q = document.getElementById("q"), hud = document.getElementById("hud");
+const btnL = document.getElementById("L"), btnR = document.getElementById("R"), btnS = document.getElementById("S");
+const open = document.getElementById("open"), backBtn = document.getElementById("back"), fade = document.getElementById("fade");
+const phone = document.querySelector(".phone"), homeEl = document.getElementById("home"), mazeEl = document.getElementById("maze");
+let history = [];
+const yawOf = (h) => -h * Math.PI / 2;
+const EYE = 1.5;
+function setCam(x, z, yaw, bob = 0, pitch = -0.03, y = EYE) { camera.position.set(x, y + bob, z); camera.rotation.set(pitch, yaw, 0, "YXZ"); }
+const at = (p, h, d) => [p[0] + DIRS[h][0] * d, p[1] + DIRS[h][1] * d];
+function place(c, h, s) {
+  if (!isEnd(s)) {
+    built.push(crossing(c[0], c[1], h, qOf(s)));
+    [-1, 0, 1].forEach((t, k) => { const d = (h + t + 4) % 4, st = at(c, d, W / 2); built.push(corridor(st[0], st[1], d, STUB, s * 3 + k + 2)); });
+  } else built.push(room(c[0], c[1], h));
+}
+function standBefore(c, h) { return at(c, (h + 2) % 4, !isEnd(step) ? STOPD : 1.5); }
+const DUR = { into: 700, turn: 560, walk: 1800, last: 2300 };
+function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function animate(dur, fn) { return new Promise((res) => { const t0 = performance.now(); const tick = (now) => { const t = Math.min(1, (now - t0) / dur); fn(t); t < 1 ? requestAnimationFrame(tick) : res(); }; requestAnimationFrame(tick); }); }
+async function walk(a, b, yaw, dur) {
+  const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  await animate(dur, (t) => { const e = ease(t); setCam(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, yaw, Math.sin(dist * e * 4.2) * 0.04 * Math.sin(Math.PI * t)); });
+}
+async function turn(p, from, to, dur) { await animate(dur, (t) => setCam(p[0], p[1], from + (to - from) * ease(t))); }
+function show() {
+  const end = isEnd(step), cur = end ? null : qOf(step);
+  q.textContent = end ? "길 끝에서 책 한 권을 찾았어요" : cur[0];
+  btnL.querySelector("span").textContent = end ? "" : cur[1];
+  btnR.querySelector("span").textContent = end ? "" : cur[2];
+  document.querySelector(".row").style.display = btnS.style.display = end ? "none" : "";
+  open.style.display = end ? "block" : "none";
+}
+const lock = (on) => { busy = on; hud.classList.toggle("busy", on); };
+async function choose(t) {
+  if (busy || isEnd(step)) return; lock(true);
+  const node = MAP.nodes[ids[step]], choice = t < 0 ? "a" : t > 0 ? "b" : null;
+  ids = [...ids.slice(0, step + 1), choice ? node[choice].next : node.unsureNext];
+  history.push({ cross: [...cross], heading, step, n: built.length });
+  await walk([camera.position.x, camera.position.z], cross, yawOf(heading), DUR.into);
+  const nh = (heading + t + 4) % 4;
+  const from = at(cross, nh, W / 2 + STUB);
+  built.push(corridor(from[0], from[1], nh, CONT, step * 3 + 9));
+  const next = at(cross, nh, W / 2 + STUB + CONT + W / 2);
+  place(next, nh, step + 1);
+  if (t) await turn(cross, yawOf(heading), yawOf(heading) - t * Math.PI / 2, DUR.turn);
+  heading = nh; step += 1; show();
+  await walk(cross, standBefore(next, heading), yawOf(heading), done() ? DUR.last : DUR.walk);
+  cross = next; lock(false);
+}
+async function goBack() {
+  if (busy) return;
+  if (!history.length) { home(); return; }
+  busy = true; fade.style.opacity = 1; await new Promise((r) => setTimeout(r, 350));
+  const h = history.pop(); built.splice(h.n).forEach((g) => scene.remove(g));
+  cross = h.cross; heading = h.heading; step = h.step;
+  const p = standBefore(cross, heading); setCam(p[0], p[1], yawOf(heading)); show();
+  fade.style.opacity = 0; busy = false;
+}
+/** The home: in the study, looking at the fireplace, the doorway and the tree; the room breathes a little. */
+const HOME = [0, Z0 + 5.3];
+let idle = true;
+function home() {
+  if (built) built.forEach((g) => scene.remove(g));
+  built = []; step = 0; heading = 0; history = []; ids = [MAP.start];
+  built.push(corridor(0, Z0 - 0.02, 0, 7.6 - 0.02, 0));
+  cross = [0, -5 - W / 2]; place(cross, 0, 0); show();
+  phone.dataset.mode = "home"; homeEl.removeAttribute("data-gone"); mazeEl.removeAttribute("data-on");
+  idle = true; lock(true);
+}
+async function go() {
+  if (!idle) return; idle = false;
+  homeEl.setAttribute("data-gone", "");
+  const from = [camera.position.x, camera.position.z], y0 = camera.position.y, p0 = camera.rotation.x, yaw0 = camera.rotation.y;
+  const stand = standBefore(cross, 0), dist = Math.hypot(stand[0] - from[0], stand[1] - from[1]);
+  // straighten up and walk through the doorway, down the first corridor to the first crossing
+  await animate(4200, (t) => { const e = ease(t);
+    setCam(from[0] + (stand[0] - from[0]) * e, from[1] + (stand[1] - from[1]) * e, yaw0 * (1 - Math.min(1, t * 2.5)),
+      Math.sin(dist * e * 4.2) * 0.04 * Math.sin(Math.PI * t), p0 + (-0.03 - p0) * Math.min(1, t * 2), y0 + (EYE - y0) * Math.min(1, t * 2)); });
+  phone.dataset.mode = "maze"; mazeEl.setAttribute("data-on", ""); lock(false);
+}
+btnL.onclick = () => choose(-1); btnR.onclick = () => choose(1); btnS.onclick = () => choose(0);
+backBtn.onclick = goBack; document.getElementById("go").onclick = go;
+document.getElementById("restart").onclick = () => { home(); setCam(HOME[0], HOME[1], 0, 0, -0.06, 1.55); };
+open.onclick = () => alert("여기서 지금처럼 책이 펼쳐지고 책갈피가 나와요");
+
+const wrap = document.querySelector(".phone");
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 80; camera.updateProjectionMatrix(); }
+function loop(now) {
+  resize();
+  const s = now / 1000;
+  fx.flames.forEach((f, i) => { const k = 0.85 + 0.25 * Math.sin(s * (7 + i) + i) * Math.sin(s * 3.3 + i * 2); f.scale.set(1, k, 1); f.position.y = 0.2 + f.userData.h * k / 2; });
+  if (fx.fire) fx.fire.intensity = 2.0 + 0.5 * Math.sin(s * 9) * Math.sin(s * 4.7);
+  fx.twinkle.forEach((b, i) => { const v = 0.7 + 0.3 * Math.sin(s * 2.2 + i * 1.7); b.material.color.setRGB(1, 0.85 * v + 0.1, 0.55 * v); });
+  fx.snow.forEach((f) => { f.position.y -= 0.0025; if (f.position.y < f.userData.bottom) f.position.y = f.userData.top; });
+  scene.traverse((o) => { if (o.userData.snow) { o.position.y -= 0.004; if (o.position.y < 1.17) o.position.y = 2.3; } if (o.userData.book) o.rotation.y = 0.25 + Math.sin(now / 900) * 0.05; });
+  if (idle) setCam(HOME[0] + Math.sin(s * 0.25) * 0.06, HOME[1], Math.sin(s * 0.2) * 0.03, 0, -0.1, 1.5);   // a slow breath while at home
+  if (fx.owl) fx.owl.rotation.y = Math.sin(s * 0.6) * 0.35;   // the owl looks about
+  camera.updateMatrixWorld();
+  const cw = canvas.clientWidth, ch = canvas.clientHeight, v = new THREE.Vector3();
+  document.querySelectorAll(".pin").forEach((el) => {
+    const a = ANCHORS[el.dataset.at]; v.set(a[0], a[1], a[2]).project(camera);
+    const x = (v.x + 1) / 2 * cw, y = (1 - v.y) / 2 * ch;
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${el.dataset.at === "owl" ? "-100%" : "0"})`;
+  });
+  renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+study();
+document.fonts.load("bold 46px 'Gowun Batang'").then(() => document.fonts.load("28px 'Gowun Dodum'")).finally(() => { home(); requestAnimationFrame(loop); });
+</script>
+</body>
+</html>

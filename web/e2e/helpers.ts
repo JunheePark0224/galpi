@@ -18,6 +18,7 @@ export function labelOf(a: Answer): string | null {
 
 /** Keyboard hold (Enter) — same timer as touch; deterministic on both projects. */
 export async function holdUnsure(page: Page, ms = 1000) {
+  await expect(page.locator("section[data-walking]")).toHaveCount(0, { timeout: 15_000 });   // F-31 maze: arrived, buttons awake
   await page.getByRole("button", { name: "갈피를 못 잡겠어요" }).focus();
   await page.keyboard.down("Enter");
   await page.waitForTimeout(ms);
@@ -70,6 +71,7 @@ export const test = base.extend({
     await provide({ "x-forwarded-for": clientIp(testInfo.testId) });
   },
   // C-20 · C-21: the S-05 and S-06 guides are marked as seen, so specs reach the reactions and the S-06 buttons;
+  // the bookshelf maze (F-31) is off — maze.spec walks it;
   // first-guide.spec and result-guide.spec remove their mark. The back-cover experiment ended 11-03 (everyone sees A);
   // back-cover-pick.spec pins the old B screen itself.
   page: async ({ page }, provide) => {
@@ -78,6 +80,8 @@ export const test = base.extend({
         window.localStorage.setItem("galpi.hint.firstGuide", "1");
         window.localStorage.setItem("galpi.hint.resultGuide", "1");
         window.localStorage.setItem("galpi.hint.libraryGuide", "1");
+        // F-31: the specs answer on the cards (each step of the 3D maze walks for seconds); maze.spec turns it on
+        window.localStorage.setItem("galpi.maze", "off");
       } catch { /* blocked */ }
     });
     await provide(page);

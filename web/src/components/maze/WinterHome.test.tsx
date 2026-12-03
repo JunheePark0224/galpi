@@ -1,0 +1,61 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const track = vi.fn();
+vi.mock("@/lib/track/client", () => ({ track: (...a: unknown[]) => track(...a) }));
+import { START_LABEL, START_NOTE } from "@/components/flow/Home";
+import { WinterHome } from "./WinterHome";
+
+const setup = (library = { total: 2003, today: 0 }) => {
+  const onStart = vi.fn();
+  const pins = createRef<HTMLDivElement>();
+  const view = render(<WinterHome onStart={onStart} library={library} pins={pins} />);
+  return { onStart, pins, ...view };
+};
+
+describe("WinterHome (S-01, PRD F-32, DESIGN C-37)", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.clearAllMocks());
+
+  it("keeps S-01's title, tagline and library count", () => {
+    setup({ total: 2003, today: 12 });
+    expect(screen.getByRole("heading", { level: 1, name: "갈피" })).toBeInTheDocument();
+    expect(screen.getByText("읽을 책, 갈피가 안 잡힐 때")).toBeInTheDocument();
+    expect(screen.getByText("2,003")).toBeInTheDocument();
+    expect(screen.getByText("오늘 12권이 새로 꽂혔어요")).toBeInTheDocument();
+  });
+
+  it("the sign in the doorway is the start button, named as on the plain home", () => {
+    const { onStart } = setup();
+    const go = screen.getByRole("button", { name: START_LABEL });
+    expect(go).toHaveAccessibleDescription(START_NOTE);
+    fireEvent.click(go);
+    expect(onStart).toHaveBeenCalledWith("home");
+  });
+
+  it("hangs four pins for the Stage to move: door, owl, mail, tree — inside the pins host", () => {
+    const { pins } = setup();
+    const names = [...(pins.current?.querySelectorAll<HTMLElement>("[data-pin]") ?? [])].map((p) => p.dataset.pin);
+    expect(names).toEqual(["door", "owl", "mail", "tree"]);
+  });
+
+  it("the three notes are tags with their own names; each still opens its sheet", () => {
+    setup();
+    for (const name of [/^갈피 소식통 — 이번 주에 바뀐 것/, /^갈피 우체통 — 써 보고 느낀 점을 넣어 주세요$/, /^책갈피 구경 — 갈피 운영자의 책갈피함$/]) {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    }
+    expect(track.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["news_opened", "maker_shelf_opened"]));
+    vi.unstubAllGlobals();
+  });
+
+  it("the owl's tag carries the new-news dot, and says so", () => {
+    setup();
+    expect(screen.getByTestId("news-dot")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /새 소식 있음$/ })).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,10 @@
+/* C-36 · C-37: the 3D view fills the column behind the home and the maze (the header, the words and the buttons sit on it).
+   Under the column's paper (z-index -1): it shows only where the column lets it through (globals.css, data-winter / data-maze). */
+.stage {
+  position: fixed; inset: 0; z-index: -1; width: 100%; max-width: var(--column); margin: 0 auto;
+  background: #2A1A10; overflow: hidden;
+}
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.fade[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fade { transition: none; } }

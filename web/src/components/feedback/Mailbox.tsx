@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { NoteTag } from "@/components/maze/NoteTag";
+import type { NoteLook } from "@/components/news/NewsOwl";
 import { Button } from "@/components/Button";
 import { Sheet } from "@/components/Sheet";
 import { FEEDBACK_MAX } from "@/lib/feedback/letter";
@@ -17,15 +19,19 @@ const FAILED = "보내지 못했어요. 잘 안 되면 잠시 뒤에 다시 해 
  * S-01 PRD F-26 / DESIGN C-18: a small, quiet brass letter slot under the two entries. It opens the letter sheet.
  * Kept secondary on purpose — the eye goes to the entries first.
  */
-export function Mailbox() {
+export function Mailbox({ look = "card" }: { look?: NoteLook } = {}) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={styles.post}>
-      <button type="button" className={styles.slot} aria-label={LABEL} onClick={() => setOpen(true)}>
-        <MailSlot className={styles.plate} />
-        <span className={styles.name} aria-hidden="true">{TITLE}</span>
-        <span className={styles.line} aria-hidden="true">써 보고 느낀 점을 넣어 주세요</span>
-      </button>
+    <div className={look === "card" ? styles.post : undefined}>
+      {look === "tag" ? (
+        <NoteTag label={LABEL} name={TITLE} line="써 보고 느낀 점" onClick={() => setOpen(true)} />
+      ) : (
+        <button type="button" className={styles.slot} aria-label={LABEL} onClick={() => setOpen(true)}>
+          <MailSlot className={styles.plate} />
+          <span className={styles.name} aria-hidden="true">{TITLE}</span>
+          <span className={styles.line} aria-hidden="true">써 보고 느낀 점을 넣어 주세요</span>
+        </button>
+      )}
       {open && <LetterSheet onClose={() => setOpen(false)} />}
     </div>
   );

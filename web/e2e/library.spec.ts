@@ -179,6 +179,7 @@ test("logged out: 저장 keeps it in this browser — header 내 책갈피 1 →
 });
 
 test("10-07: a book saved logged out is never drawn again — a fresh tab's draws leave it out", async ({ page }) => {
+  test.setTimeout(60_000);   // four rounds of questions: past 30 s on a busy run (the 3D specs share the machine)
   const lib: FakeLibrary = { loggedIn: false, shelves: [], saved: [], posts: [] };
   await fakeAccount(page, lib);
   await mockBooks(page);
@@ -431,8 +432,10 @@ test("S-09: [책갈피 옮기기] → drag to a place on a rod → [완료]; mov
   expect(JSON.stringify(events)).not.toContain("마음에 남은");
   expect(specMismatches(events)).toEqual([]);
 
-  lib.loggedIn = false;
+  // the server says "logged out" only once [로그아웃] is pressed: flipped earlier, any account check on a slow run (a
+  // re-render, a refocus) turns S-09 to its logged-out face and takes the button away mid-click
   await page.getByRole("button", { name: "로그아웃" }).click();
+  lib.loggedIn = false;
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("banner").getByRole("button", { name: "로그인" })).toBeVisible();
 });

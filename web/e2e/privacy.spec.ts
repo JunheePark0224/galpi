@@ -27,8 +27,9 @@ test("a first visit straight to /privacy records nothing and creates no id", asy
   await page.goto("/privacy");
   await expect(page.getByText("아직 기록이 없어요")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("galpi.anon"))).toBeNull();
-  // nothing stored by the site — the only keys are the ones the shared fixture sets (C-20 · C-21 guides marked as seen)
-  const fixture = ["galpi.hint.firstGuide", "galpi.hint.resultGuide", "galpi.hint.libraryGuide"];
+  // nothing stored by the site — the only keys are the ones the shared fixture sets (C-20 · C-21 guides marked as seen,
+  // the F-31 maze switched off for the card specs)
+  const fixture = ["galpi.hint.firstGuide", "galpi.hint.resultGuide", "galpi.hint.libraryGuide", "galpi.maze"];
   expect(await page.evaluate((keys) => Object.keys(localStorage).filter((k) => !keys.includes(k)), fixture)).toEqual([]);
 });
 

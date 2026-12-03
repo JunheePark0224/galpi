@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 // A port no other local app uses. Never attach to a server we did not start: it may be a stale build.
 const PORT = 3217;
+const IOS = /[\\/]ios-[^\\/]*\.spec\.ts$/;
+/** The specs that walk the three.js scenes (F-31 maze, F-32 winter study). */
+const THREE_D = /[\\/](maze|winter-home)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,10 +33,14 @@ export default defineConfig({
   },
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [
-    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /[\\/]ios-[^\\/]*\.spec\.ts$/ },
-    { name: "laptop", use: { viewport: { width: 1440, height: 900 } }, testIgnore: /[\\/]ios-[^\\/]*\.spec\.ts$/ },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: [IOS, THREE_D] },
+    { name: "laptop", use: { viewport: { width: 1440, height: 900 } }, testIgnore: [IOS, THREE_D] },
+    // 12-03: the 3D specs (maze, winter study) draw WebGL in software and take the machine's CPU — run alongside the
+    // others they starved long flows past their timeouts. They run after phone and laptop instead, on the same devices.
+    { name: "phone-3d", use: { ...devices["Pixel 7"] }, testMatch: THREE_D, dependencies: ["phone", "laptop"] },
+    { name: "laptop-3d", use: { viewport: { width: 1440, height: 900 } }, testMatch: THREE_D, dependencies: ["phone", "laptop"] },
     // 10-14: iOS Safari reports — WebKit on an iPhone profile; only e2e/ios-*.spec.ts (taps). Runs with the others by
     // default, so `npx playwright install webkit` is needed once; `--project=phone` skips it.
-    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: /[\\/]ios-[^\\/]*\.spec\.ts$/ },
+    { name: "iphone", use: { ...devices["iPhone 13"] }, testMatch: IOS },
   ],
 });

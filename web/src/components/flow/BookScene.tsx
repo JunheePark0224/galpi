@@ -46,6 +46,8 @@ interface Props {
   found?: readonly FoundItem[] | null;
   /** S-11 (10-07): the back cover — the book shuts over the last page and today's bookmarks lie on it. */
   back?: BackProps;
+  /** F-31: opened from the maze's room — the cover swings open as the book appears (no S-03 before it). */
+  openOnMount?: boolean;
 }
 
 interface BackProps {
@@ -73,7 +75,7 @@ interface BackProps {
 export const BUSY_FALLBACK_MS = 1500;
 const BUSY_RETRY_MS = 300;
 
-export function BookScene({ state, onOpen, onBack, onNext, onRetry, onReact, onHome, found = null, back }: Props) {
+export function BookScene({ state, onOpen, onBack, onNext, onRetry, onReact, onHome, found = null, back, openOnMount = false }: Props) {
   const [busy, setBusy] = useState(true);            // a bookmark is still moving: reactions wait (and frost stays off)
   const [last, setLast] = useState<Reaction>("pass");
   // C-20: the first bookmark of a browser's first round explains itself once (logged in or not)
@@ -131,6 +133,7 @@ export function BookScene({ state, onOpen, onBack, onNext, onRetry, onReact, onH
       <div className={styles.stage}>
         <Book
           open={state.opened}
+          openOnMount={openOnMount}
           onPress={step === "book" ? onOpen : undefined}
           left={left}
           right={right}

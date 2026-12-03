@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { NoteTag } from "@/components/maze/NoteTag";
 import { Sheet } from "@/components/Sheet";
 import { hasUnseenNews, latestWeek, markNewsSeen, NEWS_WEEKS, subscribeNews, weekLabel } from "@/lib/news/news";
 import { track } from "@/lib/track/client";
@@ -17,7 +18,9 @@ export const PROMISE = "갈피는 아무 책이나 꽂지 않아요. 기준표�
  * S-01 PRD F-28 / DESIGN C-33: the owl beside the 갈피 우체통 — the slot takes letters in, the owl brings news out. As quiet
  * as the slot. A small red dot when a week newer than the one last opened in this browser is up.
  */
-export function NewsOwl() {
+/** card: S-01's quiet card (default); tag: a paper tag hung in the winter study (C-37) — same name, sheet and events. */
+export type NoteLook = "card" | "tag";
+export function NewsOwl({ look = "card" }: { look?: NoteLook } = {}) {
   const latest = latestWeek().start;
   const [open, setOpen] = useState(false);
   // The server cannot know this browser: no dot there and on hydration, then the browser's own answer.
@@ -40,15 +43,19 @@ export function NewsOwl() {
   };
 
   return (
-    <div className={styles.post}>
-      <button type="button" className={styles.owl} aria-label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} onClick={openSheet}>
-        <span className={styles.art}>
-          <OwlLetter className={styles.drawing} />
-          {unseen && <span className={styles.dot} data-testid="news-dot" aria-hidden="true" />}
-        </span>
-        <span className={styles.name} aria-hidden="true">{TITLE}</span>
-        <span className={styles.line} aria-hidden="true">{LINE}</span>
-      </button>
+    <div className={look === "card" ? styles.post : undefined}>
+      {look === "tag" ? (
+        <NoteTag label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} name={TITLE} line={LINE} dot={unseen} up onClick={openSheet} />
+      ) : (
+        <button type="button" className={styles.owl} aria-label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} onClick={openSheet}>
+          <span className={styles.art}>
+            <OwlLetter className={styles.drawing} />
+            {unseen && <span className={styles.dot} data-testid="news-dot" aria-hidden="true" />}
+          </span>
+          <span className={styles.name} aria-hidden="true">{TITLE}</span>
+          <span className={styles.line} aria-hidden="true">{LINE}</span>
+        </button>
+      )}
       {open && (
         <Sheet title={TITLE} onClose={() => setOpen(false)}>
           <div ref={body} className={styles.sheet}>

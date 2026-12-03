@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2B2724; --ink-muted:#6B625A; --paper:#FAF5EA; --foil:#EAD9B0; }
+  body { margin:0; padding:28px; background:#EFE7D6; font-family:"Gowun Dodum",sans-serif; color:var(--ink); }
+  h1.page { font-family:"Gowun Batang",serif; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 20px; font-size:14px; color:var(--ink-muted); }
+  .row { display:flex; gap:26px; align-items:flex-start; }
+  .col { width:390px; }
+  .col h2 { font-family:"Gowun Batang",serif; font-size:17px; margin:0 0 4px; }
+  .col > p { margin:0 0 10px; font-size:13px; color:var(--ink-muted); min-height:38px; }
+  .phone { position:relative; width:390px; height:620px; overflow:hidden; border-radius:26px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+           background:url(2026-12-03-winter-title-bg.png) top center / 390px auto no-repeat; }
+  header { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; padding:14px 18px; color:#FBEFD8;
+           font-family:"Gowun Batang",serif; font-weight:700; font-size:22px; text-shadow:0 1px 6px rgba(40,18,6,.6); z-index:3; }
+  header small { font-family:"Gowun Dodum"; font-weight:400; font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+  .t { position:absolute; left:0; right:0; top:58px; display:flex; justify-content:center; z-index:2; }
+  .logo { margin:0; font-family:"Gowun Batang",serif; font-weight:700; font-size:44px; letter-spacing:6px; line-height:1.15; }
+  .tag { margin:6px 0 0; font-size:15px; }
+  .lib { margin:8px 0 0; font-size:12px; letter-spacing:1px; } .lib b { font-family:"Gowun Batang",serif; font-size:15px; }
+
+  /* now */
+  .now .box { text-align:center; color:#FFF3DE; text-shadow:0 2px 12px rgba(40,18,6,.75); }
+  .now .lib { color:var(--foil); }
+
+  /* A: a wooden plaque hung from the beam — gold letters cut into it, like the door sign */
+  .a .cords { position:absolute; top:-36px; left:0; right:0; height:36px; }
+  .a .cords::before, .a .cords::after { content:""; position:absolute; top:0; height:36px; width:2px; background:#2A170C; }
+  .a .cords::before { left:40px; } .a .cords::after { right:40px; }
+  .a .box { position:relative; margin-top:18px; padding:14px 30px 13px; text-align:center; border-radius:12px; color:#F7E7C4;
+            background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#7A4A2C, #5A3420);
+            box-shadow:inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 6px rgba(234,217,176,.45), 0 18px 26px -12px rgba(15,6,2,.85);
+            text-shadow:0 1px 0 rgba(0,0,0,.4); }
+  .a .box::before, .a .box::after { content:""; position:absolute; top:-4px; width:9px; height:9px; border-radius:50%; background:#C9A35C; box-shadow:0 1px 0 #3E2313; }
+  .a .box::before { left:35px; } .a .box::after { right:35px; }
+  .a .lib { color:var(--foil); padding-top:8px; border-top:1px solid rgba(234,217,176,.35); }
+
+  /* B: a framed paper card on the wall — ink on cream, a thin gold frame */
+  .b .box { margin-top:10px; padding:16px 34px 14px; text-align:center; color:var(--ink); background:#FBF4E4;
+            border-radius:4px; box-shadow:0 0 0 5px #8A5634, 0 0 0 7px #C9A35C, 0 0 0 9px #5A3420, 0 18px 26px -10px rgba(15,6,2,.8); }
+  .b .tag { color:var(--ink-muted); }
+  .b .lib { color:#8A6A2C; }
+  .b .lib b { color:var(--ink); }
+
+  /* C: the ceiling goes dark above the room — the words float in the warm shadow, lit by a soft glow */
+  .c .shade { position:absolute; left:0; right:0; top:0; height:330px; z-index:1;
+              background:linear-gradient(rgba(22,11,5,.96) 0%, rgba(26,13,6,.9) 55%, rgba(26,13,6,0) 100%); }
+  .c .box { text-align:center; color:#FFF3DE; text-shadow:0 0 18px rgba(255,190,110,.35), 0 2px 8px rgba(0,0,0,.6); margin-top:6px; }
+  .c .lib { color:var(--foil); display:inline-block; padding:5px 14px; border-radius:9999px; border:1px solid rgba(234,217,176,.45); background:rgba(43,25,12,.5); }
+</style></head><body>
+<h1 class="page">겨울 서재 홈 — 제목 잘 보이게 (12-03)</h1>
+<p class="lead">지금은 제목이 천장 들보(밝은 갈색, 줄무늬) 위에 바로 놓여 묻힌다. 진짜 3D 서재 화면(390px) 위에 세 가지 안.</p>
+<div class="row">
+  <div class="col"><h2>지금</h2><p>들보 위 크림 글씨 + 그림자.</p>
+    <div class="phone now"><header>갈피<small>로그인</small></header>
+      <div class="t"><div class="box"><h3 class="logo">갈피</h3><p class="tag">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div></div></div>
+  <div class="col"><h2>A. 나무 현판</h2><p>들보에 두 줄로 매단 나무 현판, 금박 글씨. 문에 걸린 표지판과 짝.</p>
+    <div class="phone a"><header>갈피<small>로그인</small></header>
+      <div class="t"><div class="box"><span class="cords"></span><h3 class="logo">갈피</h3><p class="tag">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div></div></div>
+  <div class="col"><h2>B. 종이 액자</h2><p>벽에 건 금테 액자 속 크림 종이, 잉크 글씨. 평소 갈피 종이와 같은 색.</p>
+    <div class="phone b"><header>갈피<small>로그인</small></header>
+      <div class="t"><div class="box"><h3 class="logo">갈피</h3><p class="tag">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div></div></div>
+  <div class="col"><h2>C. 어두운 천장</h2><p>천장을 짙은 그늘로 덮고 글씨를 은은한 불빛처럼. 물건 없이 배경만 바꿈.</p>
+    <div class="phone c"><div class="shade"></div><header>갈피<small>로그인</small></header>
+      <div class="t"><div class="box"><h3 class="logo">갈피</h3><p class="tag">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div></div></div>
+</div>
+</body></html>
