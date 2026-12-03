@@ -38,6 +38,7 @@ import { WinterHome } from "@/components/maze/WinterHome";
 import { crossings, type Crossing } from "@/lib/maze/layout";
 import { winterDecor } from "@/lib/maze/season";
 import { detectMazeDevice, mazeOn } from "@/lib/maze/support";
+import { setStudyPending } from "@/lib/maze/studyPending";
 import { ResultBook } from "./ResultBook";
 import { ResultLoading } from "./ResultLoading";
 import styles from "./Flow.module.css";
@@ -371,9 +372,16 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
   // the study's first frame is drawn: the winter home shows over it (until then, and when it cannot run, the plain home)
   const [homeReady, setHomeReady] = useState(false);
   // a keyboard or screen-reader user already inside the plain home keeps it this visit (a swap would drop their focus)
+  const [plainKept, setPlainKept] = useState(false);
   const studyReady = useCallback(() => {
-    if (!document.activeElement?.closest("[data-plain-home]")) setHomeReady(true);
+    if (document.activeElement?.closest("[data-plain-home]")) setPlainKept(true);
+    else setHomeReady(true);
   }, []);
+  // 12-04: until the study's frame the plain home waits hidden over the room's dark wood (the <head> script marked it
+  // before the first paint). The browser's own answer (mazeSnapshot), not the hydration one: hydration always says no.
+  useEffect(() => {
+    setStudyPending(mazeSnapshot() && state.step === "home" && !homeReady && !plainKept);
+  }, [maze, state.step, homeReady, plainKept]);
   // every arrival home waits for the study's own frame there (from the maze it fades back first; from the book it is rebuilt)
   const [homeVisit, setHomeVisit] = useState(state.step === "home");
   if (homeVisit !== (state.step === "home")) {

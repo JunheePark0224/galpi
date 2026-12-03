@@ -31,6 +31,11 @@ body {
      are the same wood band on every screen (SiteHeader, Footer). Older browsers keep the paper column: no 3D. */
   .column:has([data-winter]), .column:has([data-maze]) { background: transparent; box-shadow: none; }
 }
+/* F-32 · C-37 (12-04): until the 3D study's first frame (html[data-study], lib/maze/studyPending) the plain S-01 waits hidden
+   over the room's dark wood — no cream page flashing before the room. */
+html[data-study] body { background: #2E1B12; }
+html[data-study] .column { background: transparent; box-shadow: none; }
+html[data-study] [data-plain-home] { visibility: hidden; }
 /* Safari < 16 has no `overflow-x: clip`, which BookScene uses so the zoomed closed book cannot widen the page. */
 @supports not (overflow-x: clip) {
   body { overflow-x: hidden; }
