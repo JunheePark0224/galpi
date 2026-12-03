@@ -17,6 +17,8 @@ export interface WorldOptions { fonts: { batang: string; dodum: string }; animal
 const HOME_FRAME_MS = 33;
 /** The home's room never gives the plaque more than this share of the screen (a very short screen keeps a usable room). */
 const MAX_TOP = 0.45;
+/** C-36: the canvas's pixel density at most (phones are 2–3×; 2 keeps the answers sharp, 3 would cost the GPU too much). */
+const PIXEL_RATIO = 2;
 
 export const WALK = { in: 1500, into: 700, turn: 560, on: 1800, last: 2300, fromHome: 4200 } as const;
 const EYE = 1.55;
@@ -53,7 +55,7 @@ export class MazeWorld {
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO));
     this.scene.background = new THREE.Color("#B8986F");
     this.scene.fog = new THREE.Fog("#B8986F", 4, 15);
     this.scene.add(new THREE.HemisphereLight("#FFF1D6", "#6B4A30", 2.4));
@@ -308,7 +310,10 @@ export class MazeWorld {
     bulb.position.set(0, 2.45, 0);
     g.add(bulb);
     const sign = (text: string, sub: string, x: number, rot: number) => {
-      const s = this.plane(1.0, 0.59, new THREE.MeshBasicMaterial({ map: signTexture(text, sub, this.opts.fonts), transparent: true }));
+      // no fog on the signs (the corridor's haze greyed the ink) and the sharpest filtering the GPU has, seen at an angle
+      const map = signTexture(text, sub, this.opts.fonts);
+      map.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      const s = this.plane(1.0, 0.59, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
       s.position.set(x, 1.85, 0.35);
       s.rotation.y = rot;
       g.add(s);
