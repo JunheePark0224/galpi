@@ -35,8 +35,13 @@ export async function answerPath(page: Page, answers: readonly Answer[]) {
       continue;
     }
     await page.waitForTimeout(TAP_GUARD_MS + 50);
-    await page.getByRole("button", { name: label, exact: true }).click();
+    await page.getByRole("button", { name: answerName(label) }).click();
   }
+}
+
+/** An answer button by its answer: the card's name is the answer; the maze's is "왼쪽 길: answer" (C-36, 12-04). */
+export function answerName(label: string): RegExp {
+  return new RegExp(`^(?:(?:왼쪽|오른쪽) 길: )?${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
 }
 
 /** From S-01 already on screen: [갈피 잡으러 가기] → the path → S-03 (the closed book). */

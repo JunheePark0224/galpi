@@ -25,8 +25,8 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
   it("shows the question over the view and the two ways under it — the same names as the cards", () => {
     render(<Maze node={node} answers={[]} {...at(P0)} {...handlers()} />);
     expect(screen.getByRole("heading", { level: 1, name: node.question })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "오늘은 낯선 쪽으로 도전" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "오른쪽 길: 오늘은 낯선 쪽으로 도전" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "갈피를 못 잡겠어요" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "이전 질문" })).toBeInTheDocument();
     expect(screen.getByText("← 왼쪽 길")).toBeInTheDocument();
@@ -36,14 +36,14 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
   it("the ways rest while walking and wake TAP_GUARD_MS after the arrival; then A is the left way, B the right", () => {
     const h = handlers();
     const { rerender } = render(<Maze node={node} answers={[]} {...walking(P0)} {...h} />);
-    const left = screen.getByRole("button", { name: "평소 끌리는 쪽으로" });
+    const left = screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" });
     expect(left).toBeDisabled();
     rerender(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
     expect(left).toBeDisabled();
     act(() => { vi.advanceTimersByTime(TAP_GUARD_MS); });
     expect(left).toBeEnabled();
     fireEvent.click(left);
-    fireEvent.click(screen.getByRole("button", { name: "오늘은 낯선 쪽으로 도전" }));
+    fireEvent.click(screen.getByRole("button", { name: "오른쪽 길: 오늘은 낯선 쪽으로 도전" }));
     expect(h.onAnswer.mock.calls.map((c) => c[0])).toEqual(["A", "B"]);
     expect(h.onAnswer.mock.calls[0][1]).toBeGreaterThanOrEqual(TAP_GUARD_MS);
   });
@@ -52,17 +52,17 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
     const h = handlers();
     const { rerender } = render(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
     act(() => { vi.advanceTimersByTime(TAP_GUARD_MS); });
-    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" })).toBeEnabled();
     // answered: the Stage's last arrival is still the old path — it does not count for the new one
     rerender(<Maze node={{ ...node, id: "branch" }} answers={[{ node: "start", choice: "A" }]} path={P1} arrival={{ path: P0, at: 0 }} {...h} />);
-    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" })).toBeDisabled();
     rerender(<Maze node={node} answers={[]} path={crossings([])} arrival={{ path: P0, at: 0 }} {...h} />);   // back while walking: an equal but newer path is not arrived
-    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" })).toBeDisabled();
   });
 
   it("marks the answer given before going back (C-23) and says so to screen readers", () => {
     render(<Maze node={node} answers={[]} previous="B" {...at(P0)} {...handlers()} />);
-    const right = screen.getByRole("button", { name: "오늘은 낯선 쪽으로 도전" });
+    const right = screen.getByRole("button", { name: "오른쪽 길: 오늘은 낯선 쪽으로 도전" });
     expect(right).toHaveAttribute("data-chosen");
     expect(right).toHaveAccessibleDescription("아까 고른 답");
   });
@@ -77,7 +77,7 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
   it("an arrival only wakes the path it was for", () => {
     render(<Maze node={node} answers={[{ node: "start", choice: "A" }, { node: "branch", choice: "unsure" }]} path={P2} arrival={{ path: P1, at: 0 }} {...handlers()} />);
     act(() => { vi.advanceTimersByTime(TAP_GUARD_MS * 2); });
-    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로" })).toBeDisabled();
   });
 
   it("at the end of the path: the room, and its book opens S-04 (named like S-03's cover)", () => {

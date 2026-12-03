@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>미로 — 답은 표지판에, 버튼은 왼쪽·오른쪽만 (12-04)</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2B2724; --ink-muted:#6B625A; }
+  body { margin:0; padding:28px; background:#EFE7D6; font-family:"Gowun Dodum",sans-serif; color:var(--ink); }
+  h1.page { font-family:"Gowun Batang",serif; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 20px; font-size:14px; color:var(--ink-muted); }
+  .row { display:flex; gap:26px; }
+  .col { width:390px; } .col h2 { font-family:"Gowun Batang",serif; font-size:17px; margin:0 0 4px; }
+  .col > p { margin:0 0 10px; font-size:13px; color:var(--ink-muted); min-height:56px; }
+  .phone { position:relative; width:390px; height:844px; overflow:hidden; border-radius:26px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+           background:url(2026-12-04-maze-ways-bg-big.png) top center / 390px auto no-repeat; }
+  .phone.now { background-image:url(2026-12-04-maze-ways-bg-now.png); }
+  .controls { position:absolute; left:16px; right:16px; bottom:70px; display:flex; flex-direction:column; gap:12px; }
+  .ways { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .back { position:absolute; left:12px; bottom:240px; padding:11px 14px; border-radius:9999px; background:rgba(250,245,234,.9); font-size:14px; color:var(--ink-muted); }
+  .phone.now .back { bottom:262px; }
+  /* now */
+  .way { min-height:76px; padding:10px 12px; border-radius:14px; background:#FBF7EE; box-shadow:inset 0 0 0 1.5px #DDD0B4, 0 12px 22px -10px rgba(15,6,2,.85);
+         font-family:"Gowun Batang",serif; font-weight:700; font-size:16px; line-height:1.35; word-break:keep-all; }
+  .way small { display:block; font-family:"Gowun Dodum"; font-weight:400; font-size:12px; color:var(--ink-muted); margin-bottom:3px; }
+  .way.r { text-align:right; }
+  .hold { align-self:center; padding:14px 34px; border-radius:9999px; background:rgba(251,247,238,.94); border:1.5px dashed #8A7B6A; font-size:15px; color:var(--ink); box-shadow:0 12px 22px -10px rgba(15,6,2,.85); }
+  /* A: wooden buttons, like the question plaque */
+  .wood { display:flex; align-items:center; justify-content:center; min-height:64px; border-radius:12px; color:#F7E7C4;
+          font-family:"Gowun Batang",serif; font-weight:700; font-size:20px; letter-spacing:1px; text-shadow:0 1px 0 rgba(0,0,0,.4);
+          background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#7A4A2C,#5A3420);
+          box-shadow:inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 6px rgba(234,217,176,.45), 0 14px 22px -10px rgba(15,6,2,.9); }
+  .holdWood { align-self:center; padding:13px 30px; border-radius:9999px; color:#F7E7C4; font-size:15px;
+              background:linear-gradient(#6A3F25,#4E2D1B); border:1.5px dashed rgba(247,231,196,.6); box-shadow:0 12px 22px -10px rgba(15,6,2,.9); }
+  /* B: solid dark-brown ink buttons */
+  .ink { display:flex; align-items:center; justify-content:center; min-height:64px; border-radius:14px; color:#FBF4E4; background:#43261A;
+         font-family:"Gowun Batang",serif; font-weight:700; font-size:20px; letter-spacing:1px; box-shadow:0 14px 22px -10px rgba(15,6,2,.9); }
+  .holdInk { align-self:center; padding:13px 30px; border-radius:9999px; color:#FBF4E4; font-size:15px; background:#43261A; border:1.5px dashed rgba(251,244,228,.5); box-shadow:0 12px 22px -10px rgba(15,6,2,.9); }
+</style></head><body>
+<h1 class="page">미로 — 답은 표지판에서 크게, 버튼은 왼쪽·오른쪽만 (12-04)</h1>
+<p class="lead">표지판을 키우고 정면으로 조금 더 돌려 답이 잘 읽히게. 아래 버튼은 길 방향만, 갈색으로 진하게. 화면 읽기 이름은 "왼쪽 길: 평소 끌리는 쪽으로"처럼 답을 그대로 담는다(눈으로는 표지판, 귀로는 버튼).</p>
+<div class="row">
+  <div class="col"><h2>지금</h2><p>답이 표지판과 아래 카드에 두 번. 표지판은 작고 비스듬, 카드·[못 잡겠어요]는 크림색.</p>
+    <div class="phone now"><div class="back">← 이전 질문</div>
+      <div class="controls"><div class="ways"><div class="way"><small>← 왼쪽 길</small>평소 끌리는 쪽으로</div><div class="way r"><small>오른쪽 길 →</small>오늘은 낯선 쪽으로 도전</div></div><div class="hold">갈피를 못 잡겠어요</div></div></div></div>
+  <div class="col"><h2>A. 나무 버튼</h2><p>표지판 크게(약 1.2배, 덜 비스듬). 버튼은 질문 현판과 같은 나무판 + 크림 글씨 "← 왼쪽 길" / "오른쪽 길 →". [못 잡겠어요]도 갈색 나무.</p>
+    <div class="phone"><div class="back">← 이전 질문</div>
+      <div class="controls"><div class="ways"><div class="wood">← 왼쪽 길</div><div class="wood">오른쪽 길 →</div></div><div class="holdWood">갈피를 못 잡겠어요</div></div></div></div>
+  <div class="col"><h2>B. 진한 갈색 버튼</h2><p>표지판 크게(같음). 버튼은 나뭇결 없이 진한 갈색 단색 + 크림 글씨 — 더 단순하고 가볍다. [못 잡겠어요]도 같은 갈색.</p>
+    <div class="phone"><div class="back">← 이전 질문</div>
+      <div class="controls"><div class="ways"><div class="ink">← 왼쪽 길</div><div class="ink">오른쪽 길 →</div></div><div class="holdInk">갈피를 못 잡겠어요</div></div></div></div>
+</div>
+</body></html>
