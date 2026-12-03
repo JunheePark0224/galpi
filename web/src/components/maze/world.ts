@@ -69,6 +69,7 @@ export class MazeWorld {
     this.floor = floorTexture();
     // the study the walk starts in (C-37): always there, behind the first corridor — its lights keep the light count fixed
     this.study = buildStudy({ shelf: (l) => this.shelfMat(l), floor: (l) => this.floorMat(l) }, opts.winter);
+    this.study.lights.forEach((l) => { l.userData.on = l.intensity; });
     this.scene.add(this.study.group);
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
@@ -82,6 +83,7 @@ export class MazeWorld {
     this.interrupt();
     this.show([first], signs);
     this.atHome = true;
+    this.studyOn(true);
     this.frame(this.homeTop);
     this.setCam(HOME_AT, 0, 0, HOME_PITCH, HOME_EYE);
   }
@@ -103,6 +105,7 @@ export class MazeWorld {
     if (this.gone) return;
     if (!this.atHome) this.showHome(first, signs);
     this.atHome = false;
+    this.studyOn(true);   // seen behind on the way to the door; gone once past it (below)
     const from: Vec = [this.camera.position.x, this.camera.position.z];
     const y0 = this.camera.position.y, p0 = this.camera.rotation.x, yaw0 = this.camera.rotation.y;
     const to = standBefore(first), dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -113,6 +116,17 @@ export class MazeWorld {
       this.setCam([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e], yaw0 * (1 - Math.min(1, t * 2.5)),
         Math.sin(dist * e * 4.2) * BOB * Math.sin(Math.PI * t), p0 + (-0.03 - p0) * early, y0 + (EYE - y0) * early);
     });
+    if (!this.atHome) this.studyOn(false);
+  }
+
+  /**
+   * The study is there only at home and on the walk to its door (12-04 user: a path turning back showed its door frame,
+   * garland and tree inside the maze). Its lights stay in the scene at 0 — a changing light count recompiles every material.
+   */
+  private studyOn(on: boolean): void {
+    this.study.group.children.forEach((o) => { if (!(o instanceof THREE.Light)) o.visible = on; });
+    this.study.lights.forEach((l) => { l.intensity = on ? (l.userData.on as number) : 0; });
+    this.dirty = true;
   }
 
   /** Where the home's buttons hang on screen now (CSS px in the canvas), or null behind the camera. */
@@ -135,6 +149,7 @@ export class MazeWorld {
     if (this.gone) return;
     this.atHome = false;
     this.frame(0);
+    this.studyOn(false);
     this.clear();
     this.lights.forEach((l) => { l.intensity = 0; });
     const cur = path[path.length - 1];
