@@ -85,9 +85,13 @@ export function wrapLines(words: string[], fits: (line: string) => boolean): str
   return lines.length > 2 ? [lines[0], lines.slice(1).join(" ")] : lines;
 }
 
+/** The signs' canvas is drawn at this multiple of its layout size: a phone (2–3× pixels) reads the answers sharp (12-03 user). */
+const SIGN_SCALE = 2;
+
 /** C-36 sign: a bookmark (swallowtail, stitched line) with "← 왼쪽 길" / "오른쪽 길 →" and the answer. */
 export function signTexture(text: string, sub: string, fonts: { batang: string; dodum: string }): THREE.CanvasTexture {
-  const [c, g] = canvas(512, 300);
+  const [c, g] = canvas(512 * SIGN_SCALE, 300 * SIGN_SCALE);
+  g.scale(SIGN_SCALE, SIGN_SCALE);   // drawn in the 512×300 layout below
   g.fillStyle = "#FBF7EE";
   g.beginPath();
   g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(512, 270); g.lineTo(256, 230); g.lineTo(0, 270);
@@ -98,13 +102,20 @@ export function signTexture(text: string, sub: string, fonts: { batang: string; 
   g.lineWidth = 3;
   g.beginPath(); g.moveTo(30, 215); g.lineTo(482, 215); g.stroke();
   g.textAlign = "center";
-  g.fillStyle = "#7A6048";
-  g.font = `28px ${fonts.dodum}`;
+  g.fillStyle = "#5E4936";
+  g.font = `30px ${fonts.dodum}`;
   g.fillText(sub, 256, 52);
-  g.fillStyle = "#2B2724";
+  g.fillStyle = g.strokeStyle = "#1F1B18";
+  g.setLineDash([]);
+  g.lineWidth = 1.6;   // a stroke of the same ink: the serif's hairlines would thin to nothing once the sign is small
+  g.lineJoin = "round";
   g.font = `bold 46px ${fonts.batang}`;
   const lines = wrapLines(text.split(" "), (l) => g.measureText(l).width <= 440);
-  lines.forEach((l, i) => g.fillText(l, 256, (lines.length > 1 ? 112 : 140) + i * 58));
+  lines.forEach((l, i) => {
+    const y = (lines.length > 1 ? 112 : 140) + i * 58;
+    g.strokeText(l, 256, y);
+    g.fillText(l, 256, y);
+  });
   return texture(c);
 }
 
