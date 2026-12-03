@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { LoginReturn } from "@/components/account/LoginReturn";
 import { LoginSheet } from "@/components/account/LoginSheet";
 import { SiteHeader } from "@/components/SiteHeader";
+import { STUDY_PENDING_SCRIPT } from "@/lib/maze/studyPending";
 import "./globals.css";
 
 const batang = Gowun_Batang({ weight: "700", subsets: ["latin"], display: "swap", preload: false, variable: "--font-batang" });
@@ -28,7 +29,12 @@ export const viewport: Viewport = { colorScheme: "only light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${batang.variable} ${dodum.variable}`}>
+    // suppressHydrationWarning: the <head> script may mark <html data-study> before React hydrates (F-32, 12-04)
+    <html lang="ko" className={`${batang.variable} ${dodum.variable}`} suppressHydrationWarning>
+      <head>
+        {/* before the first paint: where the 3D study will likely run, the plain home waits hidden (lib/maze/studyPending) */}
+        <script dangerouslySetInnerHTML={{ __html: STUDY_PENDING_SCRIPT }} />
+      </head>
       <body>
         <AmplitudeInit />
         <div className="column">
