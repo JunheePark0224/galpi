@@ -18,6 +18,8 @@ interface Props {
   onShut?: () => void;
   /** what lies on the back cover once shut (S-11: today's bookmarks and the label) */
   backFace?: ReactNode;
+  /** F-31 (12-03): opened from the maze's room — the cover swings open on mount instead of already lying open. */
+  openOnMount?: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ interface Props {
  * on S-03, settles to a book's proportions (zoomed on a phone) — only once it is shut (10-08: zooming the open spread
  * sent its tall page off the screen) — then onShut. The back cover holds `backFace`.
  */
-export function Book({ open, onPress, left, right, tucked, shut = false, shutNow = false, onShut, backFace }: Props) {
+export function Book({ open, onPress, left, right, tucked, shut = false, shutNow = false, onShut, backFace, openOnMount = false }: Props) {
   const [settled, setSettled] = useState(false);
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
   const done = useRef(false);
@@ -74,7 +76,7 @@ export function Book({ open, onPress, left, right, tucked, shut = false, shutNow
         <div className={styles.board} aria-hidden="true" data-under={shut ? "" : undefined} />
         <div className={styles.pageRight} data-under={shut ? "" : undefined}>{right}</div>
         {tucked}
-        <motion.div className={styles.cover} initial={false} animate={{ rotateY: open ? -180 : 0 }} transition={OPEN_COVER}>
+        <motion.div className={styles.cover} initial={openOnMount ? { rotateY: 0 } : false} animate={{ rotateY: open ? -180 : 0 }} transition={OPEN_COVER}>
           <button
             type="button"
             className={styles.front}
