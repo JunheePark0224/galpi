@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2B2724; --ink-muted:#6B625A; --paper:#FAF5EA; --line:#E6DBC4; }
+  body { margin:0; padding:28px; background:#EFE7D6; font-family:"Gowun Dodum",sans-serif; color:var(--ink); }
+  h1.page { font-family:"Gowun Batang",serif; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 22px; font-size:14px; color:var(--ink-muted); }
+  h2 { font-family:"Gowun Batang",serif; font-size:18px; margin:26px 0 4px; }
+  h2 + p { margin:0 0 12px; font-size:13px; color:var(--ink-muted); }
+  .row { display:flex; gap:22px; }
+  .shot { width:390px; }
+  .shot small { display:block; margin-bottom:6px; font-size:12px; color:var(--ink-muted); }
+  .phone { position:relative; width:390px; height:760px; overflow:hidden; border-radius:24px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+           background-size:390px auto; background-repeat:no-repeat; }
+  .bar { position:absolute; left:0; right:0; top:0; height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; box-sizing:border-box; z-index:2; }
+  .logo { font-family:"Gowun Batang",serif; font-weight:700; font-size:23px; letter-spacing:1px; }
+  .links { display:flex; gap:14px; font-size:14px; }
+  .links span { text-decoration:underline; text-underline-offset:3px; }
+  .paper .bar { background:var(--paper); color:var(--ink); box-shadow:0 1px 0 var(--line), 0 6px 14px -10px rgba(20,8,2,.6); }
+  .paper .links span { color:var(--ink-muted); }
+  .wood .bar { color:#F7E7C4; text-shadow:0 1px 0 rgba(0,0,0,.35);
+               background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#5A3420, #43261A);
+               box-shadow:inset 0 -1px 0 rgba(234,217,176,.35), 0 6px 14px -8px rgba(20,8,2,.8); }
+</style></head><body>
+<h1 class="page">맨 위 메뉴 띠 — 모든 화면에서 같은 모양으로 (12-03)</h1>
+<p class="lead">지금은 홈(3D 위 크림 글씨) → 미로(종이 띠) → 다른 화면(종이 바탕)으로 띠가 바뀐다. 한 가지로 고정하고, 스크롤해도 위에 붙어 있게.</p>
+<h2>1. 종이 띠</h2><p>갈피 원래 종이색(#FAF5EA) 띠 + 잉크 글씨 + 아래 가는 선. 홈에서는 서재가 띠 아래에서 시작한다. 다른 화면과 이음매가 없다.</p>
+<div class="row paper">
+  <div class="shot"><small>처음 화면 (겨울 서재)</small><div class="phone" style="background-image:url(2026-12-03-menubar-home.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>로그인</span></span></div></div></div>
+  <div class="shot"><small>질문 (책장 미로)</small><div class="phone" style="background-image:url(2026-12-03-menubar-maze.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>처음으로</span><span>로그인</span></span></div></div></div>
+  <div class="shot"><small>다른 화면 (처리방침 등 종이 화면)</small><div class="phone" style="background-image:url(2026-12-03-menubar-page.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>처음으로</span><span>로그인</span></span></div></div></div>
+</div>
+<h2>2. 나무 띠</h2><p>서재 들보와 같은 짙은 나무 띠 + 크림 글씨. 홈에서는 천장처럼 이어지고, 미로·책 화면에서도 같은 나무 띠가 위에 있다.</p>
+<div class="row wood">
+  <div class="shot"><small>처음 화면 (겨울 서재)</small><div class="phone" style="background-image:url(2026-12-03-menubar-home.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>로그인</span></span></div></div></div>
+  <div class="shot"><small>질문 (책장 미로)</small><div class="phone" style="background-image:url(2026-12-03-menubar-maze.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>처음으로</span><span>로그인</span></span></div></div></div>
+  <div class="shot"><small>다른 화면 (처리방침 등 종이 화면)</small><div class="phone" style="background-image:url(2026-12-03-menubar-page.png)"><div class="bar"><span class="logo">갈피</span><span class="links"><span>처음으로</span><span>로그인</span></span></div></div></div>
+</div>
+</body></html>

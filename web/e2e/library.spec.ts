@@ -709,13 +709,16 @@ test("S-09 move mode (11-05): [완료] floats at the bottom wherever the page is
   expect((await done.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 
   // scrolled to the very end: still on screen, and the last rod's bookmarks end above it
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(inView).toBe(true);
+  // (the rods may still grow a little as their bookmarks draw: scrolled to the end again until the page holds still)
   const last = page.getByRole("button", { name: "지어낸 책 9 책갈피" });
-  const lastBox = (await last.boundingBox())!;
-  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual((await done.boundingBox())!.y);
-  const policy = (await page.getByRole("contentinfo").getByRole("link", { name: "처리방침" }).boundingBox())!;   // the site footer too
-  expect(policy.y + policy.height).toBeLessThanOrEqual((await done.boundingBox())!.y);
+  const policyLink = page.getByRole("contentinfo").getByRole("link", { name: "처리방침" });   // the site footer too
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const doneTop = (await done.boundingBox())?.y ?? -1;
+    const lastBox = await last.boundingBox();
+    const policy = await policyLink.boundingBox();
+    return (await inView()) && !!lastBox && !!policy && lastBox.y + lastBox.height <= doneTop && policy.y + policy.height <= doneTop;
+  }).toBe(true);
 
   // while a bookmark is held it lets the drag through (the bottom band scrolls the page)
   const from = await centreOf(last);
