@@ -88,35 +88,54 @@ export function wrapLines(words: string[], fits: (line: string) => boolean): str
 /** The signs' canvas is drawn at this multiple of its layout size: a phone (2–3× pixels) reads the answers sharp (12-03 user). */
 const SIGN_SCALE = 2;
 
-/** C-36 sign: a bookmark (swallowtail, stitched line) with "← 왼쪽 길" / "오른쪽 길 →" and the answer. */
-export function signTexture(text: string, sub: string, fonts: { batang: string; dodum: string }): THREE.CanvasTexture {
+/**
+ * C-36 sign: a bookmark (swallowtail, stitched line) with "← 왼쪽 길" / "오른쪽 길 →" and the answer. The fonts come in
+ * slices by character (unicode-range): a slice this answer needs may still be on its way — then the sign is drawn again
+ * once it has come (`onLoad`: the scene redraws), never left in the fallback font (12-04).
+ */
+export function signTexture(text: string, sub: string, fonts: { batang: string; dodum: string }, onLoad: () => void): THREE.CanvasTexture {
   const [c, g] = canvas(512 * SIGN_SCALE, 300 * SIGN_SCALE);
-  g.scale(SIGN_SCALE, SIGN_SCALE);   // drawn in the 512×300 layout below
-  g.fillStyle = "#FBF7EE";
-  g.beginPath();
-  g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(512, 270); g.lineTo(256, 230); g.lineTo(0, 270);
-  g.closePath();
-  g.fill();
-  g.strokeStyle = "#A0593F";
-  g.setLineDash([10, 8]);
-  g.lineWidth = 3;
-  g.beginPath(); g.moveTo(30, 215); g.lineTo(482, 215); g.stroke();
-  g.textAlign = "center";
-  g.fillStyle = "#5E4936";
-  g.font = `30px ${fonts.dodum}`;
-  g.fillText(sub, 256, 52);
-  g.fillStyle = g.strokeStyle = "#1F1B18";
-  g.setLineDash([]);
-  g.lineWidth = 1.6;   // a stroke of the same ink: the serif's hairlines would thin to nothing once the sign is small
-  g.lineJoin = "round";
-  g.font = `bold 46px ${fonts.batang}`;
-  const lines = wrapLines(text.split(" "), (l) => g.measureText(l).width <= 440);
-  lines.forEach((l, i) => {
-    const y = (lines.length > 1 ? 112 : 140) + i * 58;
-    g.strokeText(l, 256, y);
-    g.fillText(l, 256, y);
-  });
-  return texture(c);
+  const draw = () => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.scale(SIGN_SCALE, SIGN_SCALE);   // drawn in the 512×300 layout below
+    g.fillStyle = "#FBF7EE";
+    g.beginPath();
+    g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(512, 270); g.lineTo(256, 230); g.lineTo(0, 270);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "#A0593F";
+    g.setLineDash([10, 8]);
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(30, 215); g.lineTo(482, 215); g.stroke();
+    g.textAlign = "center";
+    g.fillStyle = "#5E4936";
+    g.font = `30px ${fonts.dodum}`;
+    g.fillText(sub, 256, 52);
+    g.fillStyle = g.strokeStyle = "#1F1B18";
+    g.setLineDash([]);
+    g.lineWidth = 1.6;   // a stroke of the same ink: the serif's hairlines would thin to nothing once the sign is small
+    g.lineJoin = "round";
+    g.font = `bold 46px ${fonts.batang}`;
+    const lines = wrapLines(text.split(" "), (l) => g.measureText(l).width <= 440);
+    lines.forEach((l, i) => {
+      const y = (lines.length > 1 ? 112 : 140) + i * 58;
+      g.strokeText(l, 256, y);
+      g.fillText(l, 256, y);
+    });
+  };
+  draw();
+  const t = texture(c);
+  const faces = [`bold 46px ${fonts.batang}`, `30px ${fonts.dodum}`] as const;
+  const fs = typeof document !== "undefined" ? document.fonts : undefined;
+  if (fs && !(fs.check(faces[0], text) && fs.check(faces[1], sub))) {
+    Promise.all([fs.load(faces[0], text), fs.load(faces[1], sub)]).then(() => {
+      draw();
+      t.needsUpdate = true;
+      onLoad();
+    }, () => undefined);
+  }
+  return t;
 }
 
 const images = new Map<string, Promise<HTMLImageElement>>();

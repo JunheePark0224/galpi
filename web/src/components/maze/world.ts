@@ -311,7 +311,7 @@ export class MazeWorld {
     g.add(bulb);
     const sign = (text: string, sub: string, x: number, rot: number) => {
       // no fog on the signs (the corridor's haze greyed the ink) and the sharpest filtering the GPU has, seen at an angle
-      const map = signTexture(text, sub, this.opts.fonts);
+      const map = signTexture(text, sub, this.opts.fonts, () => { this.dirty = true; });
       map.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
       const s = this.plane(1.0, 0.59, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
       s.position.set(x, 1.85, 0.35);
