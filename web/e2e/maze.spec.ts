@@ -51,7 +51,7 @@ test("the maze: [← 이전 질문] fades back to the crossing before, its earli
   await startFromStudy(page);
   const q1 = page.getByRole("heading", { level: 1 });
   await expect(q1).toHaveText("오늘은 어느 쪽으로 걸어 볼까요?");
-  await page.getByRole("button", { name: "평소 끌리는 쪽으로", exact: true }).click();
+  await page.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로", exact: true }).click();
   await expect(q1).not.toHaveText("오늘은 어느 쪽으로 걸어 볼까요?");
   await expect(page.locator("section[data-walking]")).toHaveCount(0, { timeout: 10_000 });
   await page.getByRole("button", { name: "이전 질문" }).click();
@@ -65,7 +65,7 @@ test("the maze: [← 이전 질문] in the middle of a walk cuts it short — ba
   await page.goto("/");
   await startFromStudy(page);
   const q1 = page.getByRole("heading", { level: 1 });
-  const left = page.getByRole("button", { name: "평소 끌리는 쪽으로", exact: true });
+  const left = page.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로", exact: true });
   await left.click();
   await page.waitForTimeout(600);                                   // walking to the next crossing
   await page.getByRole("button", { name: "이전 질문" }).click();

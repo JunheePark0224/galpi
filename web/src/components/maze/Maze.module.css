@@ -40,24 +40,29 @@
 .back:focus-visible { outline: 3px solid var(--field-data); outline-offset: 2px; }
 .controls, .roomBand { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4) var(--space-3); }
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* the ways on wood, as the question's plaque: only the way in cream letters — the answers are on the 3D signs (12-04 user: A) */
 .way {
-  position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 76px; padding: 10px 12px;
-  border: 0; border-radius: 14px; background: #FBF7EE; box-shadow: inset 0 0 0 1.5px var(--paper-line), 0 12px 22px -10px rgba(15, 6, 2, 0.85);
-  color: var(--ink); font-family: var(--font-batang), serif; font-weight: 700; font-size: 16px; line-height: 1.35;
-  text-align: left; word-break: keep-all; cursor: pointer; transition: opacity 0.2s ease;
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px 10px;
+  border: 0; border-radius: 12px; color: var(--wood-ink); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  font-family: var(--font-batang), serif; font-weight: 700; font-size: 20px; letter-spacing: 1px; line-height: 1.2;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 9px), linear-gradient(#7A4A2C, #5A3420);
+  box-shadow: inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 6px rgba(234, 217, 176, 0.45), 0 14px 22px -10px rgba(15, 6, 2, 0.9);
+  cursor: pointer; transition: opacity 0.2s ease;
 }
-.way[data-side="right"] { text-align: right; }
-.way small { font-family: var(--font-dodum), sans-serif; font-weight: 400; font-size: 12px; color: var(--ink-muted); }
 .way:disabled { opacity: 0.4; cursor: default; }
 .way:active:not(:disabled) { transform: translateY(1px); }
 .way:focus-visible { outline: 3px solid var(--field-data); outline-offset: 2px; }
-.way[data-chosen] { box-shadow: inset 0 0 0 2px var(--ink), 0 12px 22px -10px rgba(15, 6, 2, 0.85); }
-.check { position: absolute; top: 8px; font-size: 14px; }
-.way[data-side="left"] .check { right: 10px; }
-.way[data-side="right"] .check { left: 10px; }
+.way[data-chosen] { box-shadow: inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 7px var(--wood-ink), 0 14px 22px -10px rgba(15, 6, 2, 0.9); }
+.check { position: absolute; top: 6px; font-size: 13px; }
+.way[data-side="left"] .check { right: 12px; }
+.way[data-side="right"] .check { left: 12px; }
 .hold { display: flex; justify-content: center; transition: opacity 0.2s ease; }
-/* on the floor the hold button is filled paper (C-08's own colours otherwise) */
-.hold > button { background: rgba(251, 247, 238, 0.94); color: var(--ink); box-shadow: 0 12px 22px -10px rgba(15, 6, 2, 0.85); }
+/* on the floor the hold button is brown wood with cream letters, like the ways (C-08's own colours otherwise; 12-04 user) */
+.hold > button {
+  background: linear-gradient(#6A3F25, #4E2D1B); color: var(--wood-ink); border-color: rgba(247, 231, 196, 0.6);
+  font-size: 15px; box-shadow: 0 12px 22px -10px rgba(15, 6, 2, 0.9);
+  --paper-deep: #8A5A36; --ink-muted: var(--wood-ink-soft); --ink-soft: var(--wood-ink);
+}
 .maze[data-walking] .hold { opacity: 0.4; }
 .open {
   align-self: center; min-height: 52px; padding: 0 40px; border: 0; border-radius: 12px; background: var(--ink); color: var(--paper);

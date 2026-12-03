@@ -313,16 +313,17 @@ export class MazeWorld {
       // no fog on the signs (the corridor's haze greyed the ink) and the sharpest filtering the GPU has, seen at an angle
       const map = signTexture(text, sub, this.opts.fonts, () => { this.dirty = true; });
       map.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-      const s = this.plane(1.0, 0.59, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
-      s.position.set(x, 1.85, 0.35);
+      const s = this.plane(1.18, 0.7, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
+      s.position.set(x, 1.72, 0.35);
       s.rotation.y = rot;
       g.add(s);
       const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.45), this.wood);
-      cord.position.set(x, 2.38, 0.35);
+      cord.position.set(x, 2.31, 0.35);
       g.add(cord);
     };
-    sign(signs.left, "← 왼쪽 길", -0.62, 0.5);
-    sign(signs.right, "오른쪽 길 →", 0.62, -0.5);
+    // 12-04 user: bigger, turned less aside — the answers are read here (the buttons below say only the way)
+    sign(signs.left, "← 왼쪽 길", -0.62, 0.38);
+    sign(signs.right, "오른쪽 길 →", 0.62, -0.38);
     return this.add(g);
   }
 

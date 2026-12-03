@@ -10,6 +10,8 @@ import styles from "./Maze.module.css";
 export const ROOM_TITLE = "길 끝에서 책 한 권을 찾았어요";
 export const LEFT_WAY = "← 왼쪽 길";
 export const RIGHT_WAY = "오른쪽 길 →";
+/** The ways' names read out (12-04 user: the buttons show only the way — the answer is on the 3D sign, and in the name). */
+const WAY_NAME = { left: "왼쪽 길", right: "오른쪽 길" } as const;
 /** The room's book: the same name and words as S-03's closed book (C-01). */
 export const OPEN_BOOK = "책 펼치기";
 export const OPEN_HINT = "눌러서 펼치기";
@@ -35,10 +37,9 @@ function Way({ side, label, chosen, disabled, onChoose }: { side: "left" | "righ
   return (
     <button
       type="button" className={styles.way} data-side={side} data-chosen={chosen ? "" : undefined} disabled={disabled} onClick={onChoose}
-      {...(chosen ? { "aria-label": label, "aria-describedby": noteId } : {})}
+      aria-label={`${WAY_NAME[side]}: ${label}`} aria-describedby={chosen ? noteId : undefined}
     >
-      <small aria-hidden="true">{side === "left" ? LEFT_WAY : RIGHT_WAY}</small>
-      <span>{label}</span>
+      <span aria-hidden="true">{side === "left" ? LEFT_WAY : RIGHT_WAY}</span>
       {chosen && (
         <>
           <span className={styles.check} aria-hidden="true">✓</span>
@@ -51,7 +52,7 @@ function Way({ side, label, chosen, disabled, onChoose }: { side: "left" | "righ
 
 /**
  * S-02 as the bookshelf maze (F-31 · DESIGN C-36, 12-03): the words and buttons over the 3D Stage (Flow) — the question
- * at the top, the two ways and the hold button at the bottom — the same presses as the cards (C-07, C-08, C-23), so the questions, answers and events stay those of
+ * at the top, the two ways (only "← 왼쪽 길" / "오른쪽 길 →", the answers are on the 3D signs) and the hold button at the bottom — the same presses as the cards (C-07, C-08, C-23), so the questions, answers and events stay those of
  * F-03. While the walker walks the buttons rest, and wake TAP_GUARD_MS after the arrival (a double tap's tail never answers). Once the path is over (Flow: the
  * book step) the walker reaches the room, and the book on the desk opens S-04.
  */
