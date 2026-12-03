@@ -10,6 +10,8 @@ const ANIMALS = ["fox", "owl", "rabbit", "whale", "bear", "cat", "otter", "panda
 export const BACK_FADE_MS = 350;
 /** The home's buttons keep this far from the screen's sides and the footer (CSS px). */
 const PIN_EDGE = 6;
+/** The home's tags keep this far under the title plaque (CSS px). */
+const PLAQUE_GAP = 10;
 /** A lost GPU context (a phone tab sent to the background) is rebuilt this many times a visit before the cards take over. */
 const REBUILDS = 3;
 
@@ -153,24 +155,45 @@ export default function Stage({ mode, path, signs, winter, onArrive, onReady, on
   // the home's buttons ride on their things
   useEffect(() => {
     if (!homeShown || !pins) return;
-    let raf = 0;
+    let raf = 0, asked = -1;
     const follow = () => {
       const w = world.current, host = pins.current;
       if (w && host) {
         const at = w.pins();
-        const width = host.clientWidth;
-        // the tags stay above the footer's band (C-37: the footer is on its own strip at the bottom)
-        const floor = host.clientHeight - (document.querySelector("footer")?.offsetHeight ?? 0) - PIN_EDGE;
+        const width = host.clientWidth, height = host.clientHeight, top = w.frameTop;
+        // a short screen (a phone with the browser's bars): the room steps down under the title plaque, tags and all.
+        // A pin's place is top + f·(height − top), f fixed by the scene — so the top that clears the plaque is solved here.
+        const plaque = document.querySelector("[data-plaque]")?.getBoundingClientRect().bottom ?? 0;
+        let need = 0;
         host.querySelectorAll<HTMLElement>("[data-pin]").forEach((el) => {
+          const p = at[el.dataset.pin as keyof typeof at], inner = el.firstElementChild as HTMLElement | null;
+          if (!p || height <= top) return;
+          const f = (p[1] - top) / (height - top), lift = inner?.hasAttribute("data-up") ? inner.offsetHeight : 0;
+          if (f < 1) need = Math.max(need, (plaque + PLAQUE_GAP + lift - f * height) / (1 - f));
+        });
+        need = Math.round(need);
+        if (Math.abs(need - asked) > 2) { asked = need; w.setHomeTop(need); }
+        // the tags stay above the footer's band (C-37: the footer is on its own strip at the bottom)
+        const floor = height - (document.querySelector("footer")?.offsetHeight ?? 0) - PIN_EDGE;
+        // the door's sign first: a tag that would hang over it steps down below it (short screens crowd the room)
+        let sign: { l: number; r: number; t: number; b: number } | null = null;
+        const els = Array.from(host.querySelectorAll<HTMLElement>("[data-pin]"))
+          .sort((a, b) => Number(b.dataset.pin === "door") - Number(a.dataset.pin === "door"));
+        els.forEach((el) => {
           const p = at[el.dataset.pin as keyof typeof at];
           el.style.visibility = p ? "" : "hidden";
           if (!p) return;
           // the pin's box is centred on its thing (translateX(-50%) inside); on a narrow screen it slides to stay whole
           const inner = el.firstElementChild as HTMLElement | null;
-          const box = inner?.offsetWidth ?? 0;
+          const box = inner?.offsetWidth ?? 0, tall = inner?.offsetHeight ?? 0;
           const up = inner?.hasAttribute("data-up") ?? false;   // hangs above its point (translate -100%)
           const x = Math.min(Math.max(p[0], box / 2 + PIN_EDGE), width - box / 2 - PIN_EDGE);
-          const y = up ? p[1] : Math.min(p[1], floor - (inner?.offsetHeight ?? 0));
+          let y = p[1];
+          if (!up) {
+            if (sign && el.dataset.pin !== "door" && x + box / 2 > sign.l && x - box / 2 < sign.r && y < sign.b && y + tall > sign.t) y = sign.b + 4;
+            y = Math.min(y, floor - tall);
+          }
+          if (el.dataset.pin === "door") sign = { l: x - box / 2, r: x + box / 2, t: y, b: y + tall };
           el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         });
       }

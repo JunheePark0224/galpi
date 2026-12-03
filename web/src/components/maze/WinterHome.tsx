@@ -28,7 +28,7 @@ export function WinterHome({ onStart, library = null, pins }: Props) {
   const news = library && library.today > 0 ? `오늘 ${books(library.today)}이 새로 꽂혔어요` : null;
   return (
     <div className={styles.winter} data-winter="">
-      <section className={styles.title}>
+      <section className={styles.title} data-plaque="">
         <span className={styles.plaqueCords} aria-hidden="true" />
         <h1 className={styles.logo}>갈피</h1>
         <p className={styles.tagline}>읽을 책, 갈피가 안 잡힐 때</p>

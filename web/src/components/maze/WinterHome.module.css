@@ -49,3 +49,15 @@
 .go:focus-visible { outline: 3px solid var(--field-data); outline-offset: 3px; }
 @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
 @media (prefers-reduced-motion: reduce) { .winter, .sign { animation: none; } }
+/* a short screen (a phone with the browser's bars): a smaller plaque and sign leave the room more of the screen */
+@media (max-height: 700px) {
+  .title { margin-top: 28px; padding: 10px 24px 9px; }
+  .plaqueCords { top: -28px; height: 28px; }
+  .plaqueCords::before, .plaqueCords::after { height: 28px; }
+  .logo { font-size: 34px; letter-spacing: 5px; }
+  .tagline { margin-top: 4px; font-size: 13px; }
+  .lib { margin-top: 6px; padding-top: 6px; }
+  .sign { width: 208px; }
+  .cords, .cords::before, .cords::after { height: 22px; }
+  .go { min-height: 64px; padding: 13px 8px 9px; font-size: 19px; }
+}
