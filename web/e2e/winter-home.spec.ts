@@ -22,6 +22,29 @@ async function studyHome(page: Page) {
   await expect(page.locator("[data-winter]")).toBeVisible({ timeout: 15_000 });
 }
 
+// 12-03: on a phone with the browser's bars the screen is short — the room steps down under the title plaque, and no
+// button lies on the plaque or on another button. And the home hydrates cleanly (a header mismatch threw React #418).
+for (const [width, height] of [[390, 664], [375, 548]] as const) {
+  test(`the winter study on a short ${width}×${height} screen: no button on the plaque or on another, no page error`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width, height });
+    await studyHome(page);
+    await page.waitForTimeout(800);   // the room has stepped down and the pins have followed
+    const plaque = (await page.locator("[data-plaque]").boundingBox())!;
+    const boxes = await Promise.all(PINS.map((pin) => page.getByRole("button", pin).boundingBox()));
+    boxes.forEach((b, i) => {
+      expect(b, String(PINS[i].name)).not.toBeNull();
+      expect(b!.y, `${String(PINS[i].name)} under the plaque`).toBeGreaterThanOrEqual(plaque.y + plaque.height);
+      boxes.slice(i + 1).forEach((o, k) => {
+        const apart = b!.x + b!.width <= o!.x || o!.x + o!.width <= b!.x || b!.y + b!.height <= o!.y || o!.y + o!.height <= b!.y;
+        expect(apart, `${String(PINS[i].name)} / ${String(PINS[i + 1 + k].name)}`).toBe(true);
+      });
+    });
+    expect(errors).toEqual([]);
+  });
+}
+
 for (const width of [320, 390]) {
   test(`the winter study at ${width}px: four buttons on their things, on screen and 44px, the footer readable`, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });

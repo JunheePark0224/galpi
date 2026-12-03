@@ -15,6 +15,8 @@ export interface WorldOptions { fonts: { batang: string; dodum: string }; animal
 /** DESIGN C-36 walking times (보통 속도, 12-03 사용자), ms. */
 /** The study at home is drawn at most this often (≈30 fps: the fire and the breathing need no more; phones keep cool). */
 const HOME_FRAME_MS = 33;
+/** The home's room never gives the plaque more than this share of the screen (a very short screen keeps a usable room). */
+const MAX_TOP = 0.45;
 
 export const WALK = { in: 1500, into: 700, turn: 560, on: 1800, last: 2300, fromHome: 4200 } as const;
 const EYE = 1.55;
@@ -46,6 +48,8 @@ export class MazeWorld {
   private study: StudyParts;
   private atHome = false;   // C-37: the room breathes, the fire flickers — drawn at HOME_FRAME_MS, paused under a sheet
   private homeDrawn = 0;
+  private homeTop = 0;      // C-37: CSS px at the top the home's room leaves to the title plaque (Stage measures it)
+  private viewTop = 0;      // the part of homeTop applied now (eases to 0 on the walk through the door)
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -76,7 +80,20 @@ export class MazeWorld {
     this.interrupt();
     this.show([first], signs);
     this.atHome = true;
+    this.frame(this.homeTop);
     this.setCam(HOME_AT, 0, 0, HOME_PITCH, HOME_EYE);
+  }
+
+  /** The top band (CSS px) the view leaves now — 0 in the maze. */
+  get frameTop(): number { return Math.min(this.viewTop, this.canvas.clientHeight * MAX_TOP); }
+
+  /**
+   * C-37: frame the home's room in the screen below `top` CSS px (the title plaque's place), so on a short screen the room
+   * and its tags sit under the plaque instead of behind it. The canvas still fills the screen: the ceiling runs up behind the plaque.
+   */
+  setHomeTop(top: number): void {
+    this.homeTop = Math.max(0, top);
+    if (this.atHome && !this.gone) this.frame(this.homeTop);
   }
 
   /** C-37 → C-36: through the door and down the first corridor to stand before the first crossing. */
@@ -87,8 +104,10 @@ export class MazeWorld {
     const from: Vec = [this.camera.position.x, this.camera.position.z];
     const y0 = this.camera.position.y, p0 = this.camera.rotation.x, yaw0 = this.camera.rotation.y;
     const to = standBefore(first), dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const top0 = this.viewTop;
     await this.animate(WALK.fromHome, (t) => {
       const e = ease(t), early = Math.min(1, t * 2);
+      this.frame(top0 * (1 - ease(early)));
       this.setCam([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e], yaw0 * (1 - Math.min(1, t * 2.5)),
         Math.sin(dist * e * 4.2) * BOB * Math.sin(Math.PI * t), p0 + (-0.03 - p0) * early, y0 + (EYE - y0) * early);
     });
@@ -113,6 +132,7 @@ export class MazeWorld {
   show(path: readonly Crossing[], signs: Signs | null): void {
     if (this.gone) return;
     this.atHome = false;
+    this.frame(0);
     this.clear();
     this.lights.forEach((l) => { l.intensity = 0; });
     const cur = path[path.length - 1];
@@ -158,7 +178,18 @@ export class MazeWorld {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    this.frame(this.viewTop);
+  }
+
+  /** The view as if the screen began `top` px down; the part above it shows more of the room over the same horizon. */
+  private frame(top: number): void {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    this.viewTop = top;
+    if (!w || !h) return;
+    const full = h - Math.min(top, h * MAX_TOP);
+    this.camera.aspect = w / full;
+    if (full < h) this.camera.setViewOffset(w, full, 0, full - h, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.dirty = true;
   }
