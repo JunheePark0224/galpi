@@ -81,7 +81,10 @@ export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, 
 
   return (
     <section className={styles.maze} aria-labelledby="question-text" data-maze="" data-walking={arrived ? undefined : ""}>
-      <h1 id="question-text" ref={heading} tabIndex={-1} className={styles.question}>{node ? node.question : ROOM_TITLE}</h1>
+      {/* the question on a wooden plaque hung from the ceiling, like the home's title (C-36, 12-03 user: A) */}
+      <div className={styles.plaque}>
+        <h1 id="question-text" ref={heading} tabIndex={-1} className={styles.question}>{node ? node.question : ROOM_TITLE}</h1>
+      </div>
       <div className={styles.gap} />
       <button type="button" className={styles.back} onClick={onBack}>
         <span aria-hidden="true">←</span> {BACK}

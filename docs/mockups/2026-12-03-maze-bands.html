@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2B2724; --ink-muted:#6B625A; --paper:#FAF5EA; }
+  body { margin:0; padding:28px; background:#EFE7D6; font-family:"Gowun Dodum",sans-serif; color:var(--ink); }
+  h1.page { font-family:"Gowun Batang",serif; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 20px; font-size:14px; color:var(--ink-muted); }
+  .row { display:flex; gap:26px; }
+  .col { width:390px; } .col h2 { font-family:"Gowun Batang",serif; font-size:17px; margin:0 0 4px; }
+  .col > p { margin:0 0 10px; font-size:13px; color:var(--ink-muted); min-height:56px; }
+  .phone { position:relative; width:390px; height:844px; overflow:hidden; border-radius:26px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+           background:url(2026-12-03-maze-bands-bg.png) top center / 390px auto no-repeat; }
+  .phone.now { background-image:url(2026-12-03-maze-bands-now.png); }
+  /* the floor darkens a little toward the footer, so the paper cards stand out on it */
+  .floor { position:absolute; left:0; right:0; top:560px; bottom:52px; background:linear-gradient(rgba(30,15,6,0), rgba(30,15,6,.55)); }
+  .controls { position:absolute; left:16px; right:16px; bottom:70px; display:flex; flex-direction:column; gap:12px; }
+  .ways { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .way { min-height:76px; padding:10px 12px; border-radius:14px; background:#FBF7EE; box-shadow:inset 0 0 0 1.5px #DDD0B4, 0 12px 22px -10px rgba(15,6,2,.85);
+         font-family:"Gowun Batang",serif; font-weight:700; font-size:16px; line-height:1.35; word-break:keep-all; }
+  .way small { display:block; font-family:"Gowun Dodum"; font-weight:400; font-size:12px; color:var(--ink-muted); margin-bottom:3px; }
+  .way.r { text-align:right; }
+  .hold { align-self:center; padding:14px 34px; border-radius:9999px; background:rgba(251,247,238,.94); border:1.5px dashed #8A7B6A; font-size:15px; color:var(--ink);
+          box-shadow:0 12px 22px -10px rgba(15,6,2,.85); }
+  .back { position:absolute; left:12px; bottom:262px; padding:11px 14px; border-radius:9999px; background:rgba(250,245,234,.9); font-size:14px; color:var(--ink-muted); }
+  /* A: the question on a wooden plaque hung from the ceiling — like the home's title */
+  .plaque { position:absolute; left:50%; top:96px; transform:translateX(-50%); width:330px; }
+  .plaque .cords { position:absolute; top:-44px; left:0; right:0; height:44px; }
+  .plaque .cords::before, .plaque .cords::after { content:""; position:absolute; top:0; height:44px; width:2px; background:#2A170C; }
+  .plaque .cords::before { left:44px; } .plaque .cords::after { right:44px; }
+  .board { position:relative; padding:16px 18px 15px; text-align:center; border-radius:12px; color:#F7E7C4;
+           font-family:"Gowun Batang",serif; font-weight:700; font-size:20px; line-height:1.45; word-break:keep-all; text-shadow:0 1px 0 rgba(0,0,0,.4);
+           background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#7A4A2C, #5A3420);
+           box-shadow:inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 6px rgba(234,217,176,.45), 0 18px 26px -12px rgba(15,6,2,.85); }
+  .board::before, .board::after { content:""; position:absolute; top:-4px; width:9px; height:9px; border-radius:50%; background:#C9A35C; box-shadow:0 1px 0 #3E2313; }
+  .board::before { left:39px; } .board::after { right:39px; }
+  /* B: no board — cream words lit in the warm shadow of the ceiling */
+  .glowq { position:absolute; left:20px; right:20px; top:92px; text-align:center; color:#FFF3DE; font-family:"Gowun Batang",serif; font-weight:700;
+           font-size:22px; line-height:1.45; word-break:keep-all; text-shadow:0 0 18px rgba(255,180,100,.35), 0 2px 10px rgba(0,0,0,.75); }
+</style></head><body>
+<h1 class="page">미로 — 크림 띠 없이 장면에 녹이기 (12-03)</h1>
+<p class="lead">지금은 나무 메뉴 띠 아래 크림 질문 띠, 아래에 크림 버튼 띠가 한 번 더 있다. 두 안 모두 아래 크림 띠를 빼고 답 카드·[갈피를 못 잡겠어요]가 복도 바닥 위에 뜬다(바닥은 아래로 살짝 어둡게). 질문만 다르다.</p>
+<div class="row">
+  <div class="col"><h2>지금</h2><p>질문은 크림 띠, 버튼은 크림 띠 위 — 나무 띠 사이에 크림 띠가 한 겹 더.</p>
+    <div class="phone now"></div></div>
+  <div class="col"><h2>A. 질문을 나무 현판에</h2><p>복도 천장에 매단 나무 현판, 크림 금박 글씨. 홈 제목 현판과 같은 모양 — 문을 지나도 같은 집.</p>
+    <div class="phone"><div class="plaque"><div class="board"><span class="cords"></span>오늘은 어느 쪽으로 걸어 볼까요?</div></div>
+      <div class="floor"></div><div class="back">← 이전 질문</div>
+      <div class="controls"><div class="ways"><div class="way"><small>← 왼쪽 길</small>평소 끌리는 쪽으로</div><div class="way r"><small>오른쪽 길 →</small>오늘은 낯선 쪽으로 도전</div></div><div class="hold">갈피를 못 잡겠어요</div></div></div></div>
+  <div class="col"><h2>B. 질문을 그림자 글씨로</h2><p>판 없이 어두운 천장에 크림 글씨만 은은하게. 가장 가볍고 복도가 가장 넓게 보인다.</p>
+    <div class="phone"><div class="glowq">오늘은 어느 쪽으로 걸어 볼까요?</div>
+      <div class="floor"></div><div class="back">← 이전 질문</div>
+      <div class="controls"><div class="ways"><div class="way"><small>← 왼쪽 길</small>평소 끌리는 쪽으로</div><div class="way r"><small>오른쪽 길 →</small>오늘은 낯선 쪽으로 도전</div></div><div class="hold">갈피를 못 잡겠어요</div></div></div></div>
+</div>
+</body></html>
