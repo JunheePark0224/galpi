@@ -1,26 +1,28 @@
-/* DESIGN C-36 (F-31, 12-03): the bookshelf maze — the question, the 3D view, the two ways and the hold button. */
-.maze { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-2); }
+/* DESIGN C-36 (F-31, 12-03): the maze's words and buttons over the 3D Stage — the question at the top on a paper fade,
+   the two ways and the hold button at the bottom on a paper band; the view between is the Stage behind. */
+.maze {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  min-height: calc(var(--screen-h, 100dvh) - var(--header-h) - 64px);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+}
 .question {
-  margin: 0; font-size: 20px; line-height: 1.5; text-align: center; word-break: keep-all; text-wrap: balance; min-height: 30px;
+  margin: 0; padding: var(--space-3) var(--space-4) 40px; font-size: 20px; line-height: 1.5; text-align: center;
+  word-break: keep-all; text-wrap: balance; min-height: 30px;
+  background: linear-gradient(var(--paper) 62%, rgba(250, 245, 234, 0));
 }
 .question:focus { outline: none; }
-/* The view: tall on a phone, never so tall the buttons leave the screen */
-.view {
-  position: relative; height: clamp(300px, calc(var(--screen-h, 100vh) - 380px), 520px);
-  margin: 0 calc(-1 * var(--space-4)); overflow: hidden; background: #B8986F;
-}
-.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.loading { position: absolute; inset: 0; background: linear-gradient(#6B4027, #B8986F 40%, #A07A52); }
-.fade { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
-.fade[data-on] { opacity: 1; }
-/* C-23 on the view: a quiet pill, bottom left */
+.gap { flex: 1; min-height: 200px; }
+/* C-23 on the view: a quiet pill, bottom left above the buttons */
 .back {
-  position: absolute; left: var(--space-3); bottom: var(--space-3); z-index: 1;
+  align-self: flex-start; margin-left: var(--space-3);
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-pill);
   background: rgba(250, 245, 234, 0.88); color: var(--ink-muted); font: inherit; font-size: 14px; cursor: pointer;
 }
 .back:focus-visible { outline: 3px solid var(--field-data); outline-offset: 2px; }
-.controls { display: flex; flex-direction: column; gap: var(--space-3); }
+.controls, .roomBand {
+  display: flex; flex-direction: column; gap: var(--space-3); padding: 34px var(--space-4) var(--space-3);
+  background: linear-gradient(rgba(250, 245, 234, 0), var(--paper) 30%);
+}
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .way {
   position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 76px; padding: 10px 12px;
@@ -46,4 +48,4 @@
 .open:disabled { opacity: 0; pointer-events: none; }
 .open:focus-visible { outline: 3px solid var(--field-data); outline-offset: 2px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .fade, .way, .hold, .open { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .way, .hold, .open { transition: none; } }

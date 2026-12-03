@@ -9,7 +9,8 @@ describe("detectMazeDevice", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }));
     Object.defineProperty(navigator, "hardwareConcurrency", { value: 6, configurable: true });
     Object.defineProperty(navigator, "deviceMemory", { value: 4, configurable: true });
-    expect(detectMazeDevice()).toEqual({ webgl: true, reducedMotion: true, cores: 6, memoryGb: 4 });
+    vi.stubGlobal("CSS", { supports: (q: string) => q === "selector(:has(*))" });
+    expect(detectMazeDevice()).toEqual({ webgl: true, reducedMotion: true, cores: 6, memoryGb: 4, cssHas: true });
     vi.unstubAllGlobals();
   });
 
@@ -33,6 +34,11 @@ describe("canWalkMaze (F-31: the cards stay when the 3D maze would not run well)
     expect(canWalkMaze({ ...ok, reducedMotion: true })).toBe(false);
   });
 
+  it("keeps the cards where CSS :has() is missing — the column would hide the view (F-32); unknown does not block", () => {
+    expect(canWalkMaze({ ...ok, cssHas: false })).toBe(false);
+    expect(canWalkMaze({ ...ok, cssHas: true })).toBe(true);
+  });
+
   it("keeps the cards on a low-end device (2 cores or less, 2 GB or less); unknown counts do not block", () => {
     expect(canWalkMaze({ ...ok, cores: 2 })).toBe(false);
     expect(canWalkMaze({ ...ok, memoryGb: 2 })).toBe(false);
@@ -51,6 +57,7 @@ describe("mazeOn — the switch in this browser (tests and checks)", () => {
     window.localStorage.setItem(MAZE_KEY, "on");
     expect(mazeOn(low)).toBe(true);
     expect(mazeOn({ ...ok, webgl: false })).toBe(false);
+    expect(mazeOn({ ...ok, cssHas: false })).toBe(false);
   });
   it("a blocked storage leaves it to the device", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });

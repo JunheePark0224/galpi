@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CONT, HALL_H, HALL_W, START, STUB, ahead, standBefore, turned, yawOf, type Crossing, type Heading, type Vec } from "@/lib/maze/layout";
 import { floorTexture, frameTexture, shelfTexture, signTexture } from "./textures";
+import { FRONT, HOME_AT, HOME_EYE, HOME_PITCH, PINS, buildStudy, type PinName, type StudyParts } from "./study";
 
 /**
  * DESIGN C-36 (F-31, 12-03): the bookshelf maze in three.js — corridors of bookshelves with framed animals, a crossing
@@ -9,10 +10,13 @@ import { floorTexture, frameTexture, shelfTexture, signTexture } from "./texture
  * ahead and its three short corridors (or the room). Draws only while something moves.
  */
 export interface Signs { left: string; right: string }
-export interface WorldOptions { fonts: { batang: string; dodum: string }; animals: readonly string[] }
+export interface WorldOptions { fonts: { batang: string; dodum: string }; animals: readonly string[]; winter: boolean }
 
 /** DESIGN C-36 walking times (보통 속도, 12-03 사용자), ms. */
-export const WALK = { in: 1500, into: 700, turn: 560, on: 1800, last: 2300 } as const;
+/** The study at home is drawn at most this often (≈30 fps: the fire and the breathing need no more; phones keep cool). */
+const HOME_FRAME_MS = 33;
+
+export const WALK = { in: 1500, into: 700, turn: 560, on: 1800, last: 2300, fromHome: 4200 } as const;
 const EYE = 1.55;
 const BOB = 0.04;
 const ROOM_GAP = 1.5;
@@ -22,7 +26,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 export class MazeWorld {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(68, 1, 0.05, 60);
+  private camera = new THREE.PerspectiveCamera(80, 1, 0.05, 60);
   private kept: THREE.Object3D[] = [];
   private shelf: THREE.CanvasTexture;
   private floor: THREE.CanvasTexture;
@@ -39,6 +43,9 @@ export class MazeWorld {
   private raf = 0;
   private dirty = true;
   private gone = false;
+  private study: StudyParts;
+  private atHome = false;   // C-37: the room breathes, the fire flickers — drawn at HOME_FRAME_MS, paused under a sheet
+  private homeDrawn = 0;
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -54,11 +61,50 @@ export class MazeWorld {
     }
     this.shelf = shelfTexture();
     this.floor = floorTexture();
+    // the study the walk starts in (C-37): always there, behind the first corridor — its lights keep the light count fixed
+    this.study = buildStudy({ shelf: (l) => this.shelfMat(l), floor: (l) => this.floorMat(l) }, opts.winter);
+    this.scene.add(this.study.group);
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
   }
 
   get disposed(): boolean { return this.gone; }
+
+  /** C-37: at home in the study, facing the door; the first crossing waits beyond it. */
+  showHome(first: Crossing, signs: Signs): void {
+    if (this.gone) return;
+    this.interrupt();
+    this.show([first], signs);
+    this.atHome = true;
+    this.setCam(HOME_AT, 0, 0, HOME_PITCH, HOME_EYE);
+  }
+
+  /** C-37 → C-36: through the door and down the first corridor to stand before the first crossing. */
+  async walkFromHome(first: Crossing, signs: Signs): Promise<void> {
+    if (this.gone) return;
+    if (!this.atHome) this.showHome(first, signs);
+    this.atHome = false;
+    const from: Vec = [this.camera.position.x, this.camera.position.z];
+    const y0 = this.camera.position.y, p0 = this.camera.rotation.x, yaw0 = this.camera.rotation.y;
+    const to = standBefore(first), dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    await this.animate(WALK.fromHome, (t) => {
+      const e = ease(t), early = Math.min(1, t * 2);
+      this.setCam([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e], yaw0 * (1 - Math.min(1, t * 2.5)),
+        Math.sin(dist * e * 4.2) * BOB * Math.sin(Math.PI * t), p0 + (-0.03 - p0) * early, y0 + (EYE - y0) * early);
+    });
+  }
+
+  /** Where the home's buttons hang on screen now (CSS px in the canvas), or null behind the camera. */
+  pins(): Record<PinName, readonly [number, number] | null> {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, v = new THREE.Vector3();
+    this.camera.updateMatrixWorld();
+    const out = {} as Record<PinName, readonly [number, number] | null>;
+    (Object.keys(PINS) as PinName[]).forEach((k) => {
+      v.copy(PINS[k]).project(this.camera);
+      out[k] = v.z > 1 ? null : [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h];
+    });
+    return out;
+  }
 
   /** End any walk now (a newer path is coming): its promise resolves at once. */
   interrupt(): void { this.gen++; }
@@ -66,12 +112,13 @@ export class MazeWorld {
   /** Put the walker before the last crossing of `path` (or in the room when `signs` is null), no walking. */
   show(path: readonly Crossing[], signs: Signs | null): void {
     if (this.gone) return;
+    this.atHome = false;
     this.clear();
     this.lights.forEach((l) => { l.intensity = 0; });
     const cur = path[path.length - 1];
     const prev = path[path.length - 2];
     if (prev) this.corridor(ahead(prev.at, cur.heading, HALL_W / 2), cur.heading, STUB + CONT);
-    else this.corridor([START[0], START[1] + 0.5], 0, 7);
+    else this.corridor([START[0], FRONT - 0.02], 0, FRONT - 0.02 - (cur.at[1] + HALL_W / 2));   // from the study's door
     this.place(cur, signs);
     const at = standBefore(cur, signs ? undefined : ROOM_GAP);
     this.setCam(at, yawOf(cur.heading));
@@ -80,6 +127,7 @@ export class MazeWorld {
   /** The first walk in, from the start to before the first crossing. */
   async walkIn(first: Crossing, signs: Signs): Promise<void> {
     this.show([first], signs);
+    this.atHome = false;
     await this.walk(START, standBefore(first), 0, WALK.in);
   }
 
@@ -280,9 +328,9 @@ export class MazeWorld {
 
   // ---- moving ----
 
-  private setCam(p: Vec, yaw: number, bob = 0): void {
-    this.camera.position.set(p[0], EYE + bob, p[1]);
-    this.camera.rotation.set(-0.03, yaw, 0, "YXZ");
+  private setCam(p: Vec, yaw: number, bob = 0, pitch = -0.03, eye = EYE): void {
+    this.camera.position.set(p[0], eye + bob, p[1]);
+    this.camera.rotation.set(pitch, yaw, 0, "YXZ");
     this.dirty = true;
   }
 
@@ -316,6 +364,21 @@ export class MazeWorld {
 
   private loop(now: number): void {
     if (this.gone) return;
+    if (this.atHome) {
+      // a sheet (소식통, 우체통, 책갈피 구경) covers the room: it holds still until the sheet closes
+      if (now - this.homeDrawn < HOME_FRAME_MS || document.querySelector("[aria-modal='true']")) {
+        this.raf = requestAnimationFrame(this.loop);
+        return;
+      }
+      this.homeDrawn = now;
+      const s = now / 1000, st = this.study;
+      this.setCam([HOME_AT[0] + Math.sin(s * 0.25) * 0.06, HOME_AT[1]], Math.sin(s * 0.2) * 0.03, 0, HOME_PITCH, HOME_EYE);
+      st.flames.forEach((f, i) => { const k = 0.85 + 0.25 * Math.sin(s * (7 + i) + i) * Math.sin(s * 3.3 + i * 2); f.scale.set(1, k, 1); f.position.y = 0.2 + (f.userData.h * k) / 2; });
+      st.fire.intensity = 6.5 + 1.5 * Math.sin(s * 9) * Math.sin(s * 4.7);
+      st.twinkle.forEach((b, i) => { const v = 0.7 + 0.3 * Math.sin(s * 2.2 + i * 1.7); (b.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.85 * v + 0.1, 0.55 * v); });
+      st.snow.forEach((f) => { f.position.y -= 0.0025; if (f.position.y < f.userData.bottom) f.position.y = f.userData.top; });
+      st.owl.rotation.y = Math.sin(s * 0.6) * 0.35;
+    }
     if (this.snow.length) {
       for (const f of this.snow) { f.position.y -= 0.004; if (f.position.y < 1.17) f.position.y = 2.3; }
       if (this.book) this.book.rotation.y = 0.25 + Math.sin(now / 900) * 0.05;

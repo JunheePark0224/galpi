@@ -1,23 +1,10 @@
 "use client";
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Answer, AnswerChoice, QNode } from "@/lib/paths";
-import { crossings } from "@/lib/maze/layout";
+import type { Crossing } from "@/lib/maze/layout";
 import { HoldButton } from "@/components/flow/HoldButton";
 import { BACK, CHOSEN_BEFORE, HOLD_HINT, TAP_GUARD_MS, TAP_HINT, UNSURE } from "@/components/flow/Question";
 import styles from "./Maze.module.css";
-
-import type { Crossing } from "@/lib/maze/layout";
-import type { MazeViewProps } from "./MazeView";
-
-/** If the 3D part cannot be fetched (offline), it says so and Flow goes back to the cards. */
-function Unloaded({ onBroken }: MazeViewProps) {
-  useEffect(() => onBroken(), [onBroken]);
-  return null;
-}
-/** three.js only on this screen (F-31): the first screens never load it. */
-const MazeView = dynamic(() => import("./MazeView").catch(() => ({ default: Unloaded as ComponentType<MazeViewProps> })),
-  { ssr: false, loading: () => <div className={styles.loading} aria-hidden="true" /> });
 
 /** DESIGN C-36: said in the room at the end of the maze. */
 export const ROOM_TITLE = "길 끝에서 책 한 권을 찾았어요";
@@ -37,8 +24,10 @@ interface Props {
   onHoldCancel: (heldMs: number) => void;
   onBack: () => void;
   onOpen: () => void;
-  /** The 3D view cannot run here: back to the cards (Flow). */
-  onBroken: () => void;
+  /** The crossings of `answers` (Flow gives the same object to the 3D Stage, which walks them). */
+  path: readonly Crossing[];
+  /** The Stage's last arrival: which path and when. */
+  arrival: { path: readonly Crossing[]; at: number } | null;
 }
 
 function Way({ side, label, chosen, disabled, onChoose }: { side: "left" | "right"; label: string; chosen: boolean; disabled: boolean; onChoose: () => void }) {
@@ -61,55 +50,42 @@ function Way({ side, label, chosen, disabled, onChoose }: { side: "left" | "righ
 }
 
 /**
- * S-02 as the bookshelf maze (F-31 · DESIGN C-36, 12-03): the question over the 3D view, the two ways and the hold
- * button under it — the same presses as the cards (C-07, C-08, C-23), so the questions, answers and events stay those of
+ * S-02 as the bookshelf maze (F-31 · DESIGN C-36, 12-03): the words and buttons over the 3D Stage (Flow) — the question
+ * at the top, the two ways and the hold button at the bottom — the same presses as the cards (C-07, C-08, C-23), so the questions, answers and events stay those of
  * F-03. While the walker walks the buttons rest, and wake TAP_GUARD_MS after the arrival (a double tap's tail never answers). Once the path is over (Flow: the
  * book step) the walker reaches the room, and the book on the desk opens S-04.
  */
-export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, onOpen, onBroken }: Props) {
-  const choices = useMemo(() => answers.map((a) => a.choice), [answers]);
-  const path = useMemo(() => crossings(choices), [choices]);
-  const signs = node ? { left: node.a.label, right: node.b.label } : null;
-  const [walkIn] = useState(() => answers.length === 0);
-  const key = `${choices.join(",")}|${node ? node.id : "room"}`;
-  // where the walker stands and since when; the buttons wake TAP_GUARD_MS later, so a press they take always counts.
-  // A new key (an answer, a step back) forgets the old arrival at once — the walker is on its way again.
-  const [arrival, setArrival] = useState<{ key: string; at: number } | null>(null);
+export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, onOpen, path, arrival }: Props) {
+  const key = `${answers.map((a) => a.choice).join(",")}|${node ? node.id : "room"}`;
+  // the buttons wake TAP_GUARD_MS after the walker arrives on this very path (an older arrival never counts)
+  const here = arrival?.path === path ? arrival : null;
   const [awake, setAwake] = useState<string | null>(null);
   const [seenKey, setSeenKey] = useState(key);
-  if (seenKey !== key) {
+  if (seenKey !== key) {   // a new crossing (an answer, a step back): asleep until this arrival's guard has passed
     setSeenKey(key);
-    setArrival(null);
     setAwake(null);
   }
   const heading = useRef<HTMLHeadingElement>(null);
-  const arrived = arrival?.key === key && awake === key;
-
-  // MazeView reports the path it arrived on; only the path now shown counts
-  const onArrive = useCallback((at: readonly Crossing[]) => {
-    if (at === path) setArrival({ key, at: performance.now() });
-  }, [key, path]);
+  const arrived = here !== null && awake === key;
   useEffect(() => {
-    if (arrival?.key !== key) return;
+    if (!here) return;
     heading.current?.focus({ preventScroll: true });
     const t = setTimeout(() => setAwake(key), TAP_GUARD_MS);
     return () => clearTimeout(t);
-  }, [arrival, key]);
+  }, [here, key]);
 
-  const elapsed = () => Math.round(performance.now() - (arrival?.at ?? performance.now()));
+  const elapsed = () => Math.round(performance.now() - (here?.at ?? performance.now()));
   const choose = (choice: "A" | "B") => {
     if (arrived) onAnswer(choice, elapsed());
   };
 
   return (
-    <section className={styles.maze} aria-labelledby="question-text" data-walking={arrived ? undefined : ""}>
+    <section className={styles.maze} aria-labelledby="question-text" data-maze="" data-walking={arrived ? undefined : ""}>
       <h1 id="question-text" ref={heading} tabIndex={-1} className={styles.question}>{node ? node.question : ROOM_TITLE}</h1>
-      <div className={styles.view}>
-        <MazeView path={path} signs={signs} walkIn={walkIn} onArrive={onArrive} onBroken={onBroken} />
-        <button type="button" className={styles.back} onClick={onBack}>
-          <span aria-hidden="true">←</span> {BACK}
-        </button>
-      </div>
+      <div className={styles.gap} />
+      <button type="button" className={styles.back} onClick={onBack}>
+        <span aria-hidden="true">←</span> {BACK}
+      </button>
       {node ? (
         <div className={styles.controls}>
           <div className={styles.ways}>
@@ -123,7 +99,9 @@ export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, 
           </div>
         </div>
       ) : (
-        <button type="button" className={styles.open} aria-label={OPEN_BOOK} disabled={!arrived} onClick={onOpen}>{OPEN_HINT}</button>
+        <div className={styles.roomBand}>
+          <button type="button" className={styles.open} aria-label={OPEN_BOOK} disabled={!arrived} onClick={onOpen}>{OPEN_HINT}</button>
+        </div>
       )}
     </section>
   );

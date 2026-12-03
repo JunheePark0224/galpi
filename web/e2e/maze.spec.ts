@@ -10,6 +10,13 @@ test.use({ reducedMotion: "no-preference" });
 const mazeOn = (page: import("@playwright/test").Page) =>
   page.addInitScript(() => { try { window.localStorage.setItem("galpi.maze", "on"); } catch { /* blocked */ } });
 
+/** F-32: the plain home shows until the winter study is drawn, then the study's sign is the start — pressed where it hangs
+ *  (it sways on its cords, never "stable" to Playwright). */
+async function startFromStudy(page: import("@playwright/test").Page) {
+  await expect(page.locator("[data-winter]")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: START }).click({ force: true });
+}
+
 test("the maze: walk every question, reach the room, open its book onto S-04 and the first bookmark — the same events as the cards", async ({ page }) => {
   test.setTimeout(150_000);
   await mazeOn(page);
@@ -17,7 +24,7 @@ test("the maze: walk every question, reach the room, open its book onto S-04 and
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await page.getByRole("button", { name: START }).click();
+  await startFromStudy(page);
 
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.locator("section[data-walking]")).toBeVisible();   // walking in: the buttons rest
@@ -41,7 +48,7 @@ test("the maze: [← 이전 질문] fades back to the crossing before, its earli
   test.setTimeout(90_000);
   await mazeOn(page);
   await page.goto("/");
-  await page.getByRole("button", { name: START }).click();
+  await startFromStudy(page);
   const q1 = page.getByRole("heading", { level: 1 });
   await expect(q1).toHaveText("오늘은 어느 쪽으로 걸어 볼까요?");
   await page.getByRole("button", { name: "평소 끌리는 쪽으로", exact: true }).click();
@@ -56,7 +63,7 @@ test("the maze: [← 이전 질문] in the middle of a walk cuts it short — ba
   test.setTimeout(90_000);
   await mazeOn(page);
   await page.goto("/");
-  await page.getByRole("button", { name: START }).click();
+  await startFromStudy(page);
   const q1 = page.getByRole("heading", { level: 1 });
   const left = page.getByRole("button", { name: "평소 끌리는 쪽으로", exact: true });
   await left.click();
@@ -71,7 +78,7 @@ test("the maze: 갈피를 못 잡겠어요 (hold) walks straight on, and the pat
   test.setTimeout(90_000);
   await mazeOn(page);
   await page.goto("/");
-  await page.getByRole("button", { name: START }).click();
+  await startFromStudy(page);
   await answerPath(page, MIXED_PATH);
   await expect(page.getByText("눌러서 펼치기")).toBeVisible({ timeout: 10_000 });
 });

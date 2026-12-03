@@ -19,8 +19,8 @@ export const STUB = 3;
 export const CONT = 3;
 /** From one crossing's centre to the next. */
 export const CROSS_STEP = HALL_W / 2 + STUB + CONT + HALL_W / 2;
-/** The walker stands this far before a crossing, so both signs are in view. */
-export const STAND = HALL_W / 2 + 1.9;
+/** The walker stands this far before a crossing, so both signs are in view (the view is the whole screen, 12-03). */
+export const STAND = HALL_W / 2 + 2.6;
 /** The walk in starts here and the first crossing is ahead. */
 export const START: Vec = [0, 1.5];
 export const FIRST_CROSS: Vec = [0, -5 - HALL_W / 2];

@@ -1,17 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QNode } from "@/lib/paths";
 import { TAP_GUARD_MS } from "@/components/flow/Question";
-
-// The 3D view is three.js (not in jsdom): a stand-in that "arrives" as soon as it is given a path.
-let arriveNow = true;
-vi.mock("next/dynamic", () => ({
-  default: () => function FakeView({ path, onArrive }: { path: readonly unknown[]; onArrive: (p: readonly unknown[]) => void }) {
-    useEffect(() => { if (arriveNow) onArrive(path); }, [path, onArrive]);
-    return <div data-testid="view" data-steps={path.length} />;
-  },
-}));
+import { crossings, type Crossing } from "@/lib/maze/layout";
 
 import { Maze, OPEN_BOOK, OPEN_HINT, ROOM_TITLE } from "./Maze";
 
@@ -19,14 +10,20 @@ const node: QNode = {
   id: "start", kind: "narrow", question: "오늘은 어느 쪽으로 걸어 볼까요?",
   a: { label: "평소 끌리는 쪽으로", effects: {}, next: "branch" }, b: { label: "오늘은 낯선 쪽으로 도전", effects: {}, next: "branch" }, unsureNext: "branch",
 } as unknown as QNode;
-const handlers = () => ({ onAnswer: vi.fn(), onHoldCancel: vi.fn(), onBack: vi.fn(), onOpen: vi.fn(), onBroken: vi.fn() });
+const handlers = () => ({ onAnswer: vi.fn(), onHoldCancel: vi.fn(), onBack: vi.fn(), onOpen: vi.fn() });
+// Flow gives the Maze the path the Stage walks and the Stage's last arrival (the 3D view itself is not in jsdom)
+const P0 = crossings([]);
+const P1 = crossings(["A"]);
+const P2 = crossings(["A", "unsure"]);
+const at = (path: readonly Crossing[]) => ({ arrival: { path, at: 0 }, path });
+const walking = (path: readonly Crossing[]) => ({ arrival: null, path });
 
-beforeEach(() => { vi.useFakeTimers(); arriveNow = true; });
+beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => vi.useRealTimers());
 
 describe("Maze (F-31 · DESIGN C-36)", () => {
   it("shows the question over the view and the two ways under it — the same names as the cards", () => {
-    render(<Maze node={node} answers={[]} {...handlers()} />);
+    render(<Maze node={node} answers={[]} {...at(P0)} {...handlers()} />);
     expect(screen.getByRole("heading", { level: 1, name: node.question })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "오늘은 낯선 쪽으로 도전" })).toBeInTheDocument();
@@ -37,13 +34,11 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
   });
 
   it("the ways rest while walking and wake TAP_GUARD_MS after the arrival; then A is the left way, B the right", () => {
-    arriveNow = false;
     const h = handlers();
-    const { rerender } = render(<Maze node={node} answers={[]} {...h} />);
+    const { rerender } = render(<Maze node={node} answers={[]} {...walking(P0)} {...h} />);
     const left = screen.getByRole("button", { name: "평소 끌리는 쪽으로" });
     expect(left).toBeDisabled();
-    arriveNow = true;
-    rerender(<Maze node={{ ...node }} answers={[]} {...h} />);
+    rerender(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
     expect(left).toBeDisabled();
     act(() => { vi.advanceTimersByTime(TAP_GUARD_MS); });
     expect(left).toBeEnabled();
@@ -55,39 +50,39 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
 
   it("a new crossing forgets the last arrival at once: the ways rest until the walker gets there (review 12-03)", () => {
     const h = handlers();
-    const { rerender } = render(<Maze node={node} answers={[]} {...h} />);
+    const { rerender } = render(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
     act(() => { vi.advanceTimersByTime(TAP_GUARD_MS); });
     expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeEnabled();
-    arriveNow = false;
-    rerender(<Maze node={{ ...node, id: "branch" }} answers={[{ node: "start", choice: "A" }]} {...h} />);
+    // answered: the Stage's last arrival is still the old path — it does not count for the new one
+    rerender(<Maze node={{ ...node, id: "branch" }} answers={[{ node: "start", choice: "A" }]} path={P1} arrival={{ path: P0, at: 0 }} {...h} />);
     expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
-    rerender(<Maze node={node} answers={[]} {...h} />);   // back while still walking: the old arrival does not count
+    rerender(<Maze node={node} answers={[]} path={crossings([])} arrival={{ path: P0, at: 0 }} {...h} />);   // back while walking: an equal but newer path is not arrived
     expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
   });
 
   it("marks the answer given before going back (C-23) and says so to screen readers", () => {
-    render(<Maze node={node} answers={[]} previous="B" {...handlers()} />);
+    render(<Maze node={node} answers={[]} previous="B" {...at(P0)} {...handlers()} />);
     const right = screen.getByRole("button", { name: "오늘은 낯선 쪽으로 도전" });
     expect(right).toHaveAttribute("data-chosen");
     expect(right).toHaveAccessibleDescription("아까 고른 답");
   });
 
   it("[← 이전 질문] goes back at once, walking or not", () => {
-    arriveNow = false;
     const h = handlers();
-    render(<Maze node={node} answers={[{ node: "start", choice: "A" }]} {...h} />);
+    render(<Maze node={node} answers={[{ node: "start", choice: "A" }]} {...walking(P1)} {...h} />);
     fireEvent.click(screen.getByRole("button", { name: "이전 질문" }));
     expect(h.onBack).toHaveBeenCalledTimes(1);
   });
 
-  it("the walked path follows the answers: one crossing more per answer", () => {
-    render(<Maze node={node} answers={[{ node: "start", choice: "A" }, { node: "branch", choice: "unsure" }]} {...handlers()} />);
-    expect(screen.getByTestId("view")).toHaveAttribute("data-steps", "3");
+  it("an arrival only wakes the path it was for", () => {
+    render(<Maze node={node} answers={[{ node: "start", choice: "A" }, { node: "branch", choice: "unsure" }]} path={P2} arrival={{ path: P1, at: 0 }} {...handlers()} />);
+    act(() => { vi.advanceTimersByTime(TAP_GUARD_MS * 2); });
+    expect(screen.getByRole("button", { name: "평소 끌리는 쪽으로" })).toBeDisabled();
   });
 
   it("at the end of the path: the room, and its book opens S-04 (named like S-03's cover)", () => {
     const h = handlers();
-    render(<Maze node={null} answers={[{ node: "start", choice: "A" }]} {...h} />);
+    render(<Maze node={null} answers={[{ node: "start", choice: "A" }]} {...at(P1)} {...h} />);
     expect(screen.getByRole("heading", { level: 1, name: ROOM_TITLE })).toBeInTheDocument();
     const book = screen.getByRole("button", { name: OPEN_BOOK });
     expect(book).toHaveTextContent(OPEN_HINT);

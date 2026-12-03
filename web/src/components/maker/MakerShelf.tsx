@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { NoteTag } from "@/components/maze/NoteTag";
+import type { NoteLook } from "@/components/news/NewsOwl";
 import { Bookmark } from "@/components/Bookmark";
 import { Button, LinkButton } from "@/components/Button";
 import { metLabel } from "@/components/library/BookmarkSheet";
@@ -41,7 +43,7 @@ const asShelf = (shelf: MakerView["shelves"][number], i: number): LibraryShelf =
  * same sheet with [예스24에서 보기] and [나도 책갈피 모으러 가기] (closes the sheet and starts a round). Loaded when opened,
  * once per page; a failure says so quietly and is asked again the next time the sheet opens.
  */
-export function MakerShelf({ onStart }: { onStart: () => void }) {
+export function MakerShelf({ onStart, look = "card" }: { onStart: () => void; look?: NoteLook }) {
   const [open, setOpen] = useState(false);
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [front, setFront] = useState<MakerBookmark | null>(null);
@@ -81,12 +83,16 @@ export function MakerShelf({ onStart }: { onStart: () => void }) {
   };
 
   return (
-    <div className={styles.post}>
-      <button type="button" className={styles.peek} aria-label={LABEL} onClick={openSheet}>
-        <span className={styles.art}><RodPeek className={styles.drawing} /></span>
-        <span className={styles.name} aria-hidden="true">{NAME}</span>
-        <span className={styles.line} aria-hidden="true">{LINE}</span>
-      </button>
+    <div className={look === "card" ? styles.post : undefined}>
+      {look === "tag" ? (
+        <NoteTag label={LABEL} name={NAME} line="운영자의 책갈피함" onClick={openSheet} />
+      ) : (
+        <button type="button" className={styles.peek} aria-label={LABEL} onClick={openSheet}>
+          <span className={styles.art}><RodPeek className={styles.drawing} /></span>
+          <span className={styles.name} aria-hidden="true">{NAME}</span>
+          <span className={styles.line} aria-hidden="true">{LINE}</span>
+        </button>
+      )}
       {open && (
         <Sheet title={MAKER_TITLE} onClose={close} stepKey={front ? `front-${front.card.id}` : "shelf"}>
           <div ref={body} className={styles.sheet}>

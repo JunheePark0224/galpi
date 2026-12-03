@@ -1,0 +1,193 @@
+"use client";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import type { Crossing } from "@/lib/maze/layout";
+import { MazeWorld, type Signs } from "./world";
+import styles from "./Stage.module.css";
+
+/** The framed animals hung along the shelves (public/animals, the bookmark art). */
+const ANIMALS = ["fox", "owl", "rabbit", "whale", "bear", "cat", "otter", "panda"].map((a) => `/animals/${a}.svg`);
+/** [← 이전 질문] and back home: the view fades to paper, then stands at the new place. */
+export const BACK_FADE_MS = 350;
+/** The home's buttons keep this far from the screen's sides and the footer (CSS px). */
+const PIN_EDGE = 6;
+/** A lost GPU context (a phone tab sent to the background) is rebuilt this many times a visit before the cards take over. */
+const REBUILDS = 3;
+
+export interface StageProps {
+  /** home: in the study (C-37); maze: at a crossing or in the end room (C-36). */
+  mode: "home" | "maze";
+  /** The crossings walked so far; the last is the one ahead (or the room). Always at least the first crossing. */
+  path: readonly Crossing[];
+  /** The signs on the last crossing; null: the end room. At home: the first question's (seen through the door). */
+  signs: Signs | null;
+  /** Winter decorations in the study (F-32: December to February). */
+  winter: boolean;
+  /** The walker has arrived where `path` leads in maze mode (only for the newest path). */
+  onArrive: (path: readonly Crossing[]) => void;
+  /** The study's first frame is drawn (the home can show it). */
+  onReady?: () => void;
+  /** The 3D view cannot run here: Flow goes back to the cards and the plain home. */
+  onBroken: () => void;
+  /** The home's buttons: children with `data-pin="door|owl|mail|tree"` are moved onto their things every frame. */
+  pins?: RefObject<HTMLElement | null>;
+}
+
+function fontOf(name: string, fallback: string): string {
+  const v = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return v ? `${v}, ${fallback}` : fallback;
+}
+
+/**
+ * DESIGN C-36 · C-37: the one 3D view under the home and the maze (three.js, loaded with next/dynamic by Flow, after
+ * S-01 is drawn). It follows `mode` and `path`: home → maze walks through the door; one more crossing walks the answer;
+ * any other change (back, home again) fades and stands there. A newer change cuts a walk short; a failure → onBroken.
+ */
+export default function Stage({ mode, path, signs, winter, onArrive, onReady, onBroken, pins }: StageProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const world = useRef<MazeWorld | null>(null);
+  const shown = useRef<{ mode: StageProps["mode"]; path: readonly Crossing[] } | null>(null);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const latest = useRef({ onArrive, onReady, onBroken, signs });
+  const [fading, setFading] = useState(false);
+  const [ready, setReady] = useState(false);
+  // a new canvas and world after a lost context (the old canvas keeps its dead context)
+  const [canvasKey, setCanvasKey] = useState(0);
+  const rebuilds = useRef(0);
+  // the study is in view at its home place: only then do the home's buttons follow their things
+  const [homeShown, setHomeShown] = useState(false);
+  useEffect(() => { latest.current = { onArrive, onReady, onBroken, signs }; }, [onArrive, onReady, onBroken, signs]);
+
+  useEffect(() => {
+    let live = true;
+    const el = canvas.current;
+    const fonts = { batang: fontOf("--font-batang", "serif"), dodum: fontOf("--font-dodum", "sans-serif") };
+    // lost (12-03 review): wait until the page is seen again, then a fresh canvas — the cards only if it keeps failing
+    let waiting = false;
+    const rebuild = () => {
+      if (!waiting || document.visibilityState !== "visible") return;
+      waiting = false;
+      setCanvasKey((k) => k + 1);
+    };
+    const lost = (e: Event) => {
+      e.preventDefault();
+      setReady(false);
+      setHomeShown(false);
+      rebuilds.current += 1;
+      if (rebuilds.current > REBUILDS) { latest.current.onBroken(); return; }
+      waiting = true;
+      rebuild();
+    };
+    const make = () => {
+      if (!live || !el) return;
+      try {
+        const w = new MazeWorld(el, { fonts, animals: ANIMALS, winter });
+        w.resize();
+        world.current = w;
+        setReady(true);
+      } catch {
+        latest.current.onBroken();
+      }
+    };
+    Promise.all([document.fonts.load(`bold 46px ${fonts.batang}`), document.fonts.load(`28px ${fonts.dodum}`)]).catch(() => undefined).then(make);
+    el?.addEventListener("webglcontextlost", lost);
+    document.addEventListener("visibilitychange", rebuild);
+    const sized = new ResizeObserver(() => world.current?.resize());
+    if (el) sized.observe(el);
+    return () => {
+      live = false;
+      el?.removeEventListener("webglcontextlost", lost);
+      document.removeEventListener("visibilitychange", rebuild);
+      sized.disconnect();
+      world.current?.dispose();
+      world.current = null;
+      shown.current = null;   // a rebuilt world stands at the current place, no walk
+    };
+    // the decorations are chosen once per stage; canvasKey: a rebuild after a lost context
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasKey]);
+
+  // follow mode and path
+  useEffect(() => {
+    const w = world.current;
+    if (!ready || !w) return;
+    const before = shown.current;
+    shown.current = { mode, path };
+    w.interrupt();
+    const now = shown.current;
+    setHomeShown(false);
+    // a newer change is already queued (a quick second back, an answer right after a back): this run does nothing
+    const stale = () => w.disposed || shown.current !== now;
+    const run = async () => {
+      if (stale()) return;
+      const signsNow = latest.current.signs;
+      if (mode === "home") {
+        if (before) {
+          setFading(true);
+          await new Promise((r) => setTimeout(r, BACK_FADE_MS));
+          if (stale()) return;
+        }
+        if (signsNow) w.showHome(path[0], signsNow);
+        setFading(false);
+        setHomeShown(true);
+        latest.current.onReady?.();
+        return;
+      }
+      if (before?.mode === "home" && path.length === 1 && signsNow) {
+        await w.walkFromHome(path[0], signsNow);
+      } else if (!before) {
+        w.show(path, signsNow);
+      } else if (path.length === before.path.length + 1 && sameStart(before.path, path)) {
+        await w.step(path[path.length - 2], path[path.length - 1], signsNow);
+      } else {
+        setFading(true);
+        await new Promise((r) => setTimeout(r, BACK_FADE_MS));
+        if (stale()) return;
+        w.show(path, signsNow);
+        setFading(false);
+      }
+      if (!stale()) latest.current.onArrive(path);
+    };
+    queue.current = queue.current.then(run).catch(() => latest.current.onBroken());
+  }, [ready, mode, path]);
+
+  // the home's buttons ride on their things
+  useEffect(() => {
+    if (!homeShown || !pins) return;
+    let raf = 0;
+    const follow = () => {
+      const w = world.current, host = pins.current;
+      if (w && host) {
+        const at = w.pins();
+        const width = host.clientWidth;
+        // the tags stay above the footer's band (C-37: the footer is on its own strip at the bottom)
+        const floor = host.clientHeight - (document.querySelector("footer")?.offsetHeight ?? 0) - PIN_EDGE;
+        host.querySelectorAll<HTMLElement>("[data-pin]").forEach((el) => {
+          const p = at[el.dataset.pin as keyof typeof at];
+          el.style.visibility = p ? "" : "hidden";
+          if (!p) return;
+          // the pin's box is centred on its thing (translateX(-50%) inside); on a narrow screen it slides to stay whole
+          const inner = el.firstElementChild as HTMLElement | null;
+          const box = inner?.offsetWidth ?? 0;
+          const up = inner?.hasAttribute("data-up") ?? false;   // hangs above its point (translate -100%)
+          const x = Math.min(Math.max(p[0], box / 2 + PIN_EDGE), width - box / 2 - PIN_EDGE);
+          const y = up ? p[1] : Math.min(p[1], floor - (inner?.offsetHeight ?? 0));
+          el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        });
+      }
+      raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(raf);
+  }, [homeShown, pins]);
+
+  return (
+    <div className={styles.stage} data-stage="">
+      <canvas key={canvasKey} ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <div className={styles.fade} data-on={fading ? "" : undefined} aria-hidden="true" />
+    </div>
+  );
+}
+
+function sameStart(a: readonly Crossing[], b: readonly Crossing[]): boolean {
+  return a.every((c, i) => c.at[0] === b[i].at[0] && c.at[1] === b[i].at[1] && c.heading === b[i].heading);
+}

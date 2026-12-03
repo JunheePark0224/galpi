@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useEffectEvent, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { MotionConfig } from "motion/react";
 import { loadAccount } from "@/lib/account/store";
 import { newArtSeed } from "@/lib/art/combine";
@@ -32,6 +33,10 @@ import { EndScreen } from "./EndScreen";
 import { Home, type StartSource } from "./Home";
 import { Question } from "./Question";
 import { Maze } from "@/components/maze/Maze";
+import type { StageProps } from "@/components/maze/Stage";
+import { WinterHome } from "@/components/maze/WinterHome";
+import { crossings, type Crossing } from "@/lib/maze/layout";
+import { winterDecor } from "@/lib/maze/season";
 import { detectMazeDevice, mazeOn } from "@/lib/maze/support";
 import { ResultBook } from "./ResultBook";
 import { ResultLoading } from "./ResultLoading";
@@ -69,6 +74,14 @@ const subscribeMaze = (l: () => void) => { mazeListeners.add(l); return () => { 
 const mazeSnapshot = () => (mazeHere ??= mazeOn(detectMazeDevice()));
 const noMaze = () => false;
 const mazeBroke = () => { mazeHere = false; mazeListeners.forEach((l) => l()); };
+
+/** The Stage's code could not be fetched: the cards and the plain home. */
+function StageUnloaded({ onBroken }: StageProps) {
+  useEffect(() => { onBroken(); }, [onBroken]);
+  return null;
+}
+/** C-36 · C-37: the 3D view (three.js), fetched after S-01 is drawn — never on the server, never in the first-screen code. */
+const Stage = dynamic(() => import("@/components/maze/Stage").catch(() => ({ default: StageUnloaded })), { ssr: false });
 
 export function Flow({ library = null }: { library?: LibraryCount | null }) {
   const [state, dispatch] = useReducer(flowReducer, undefined, loadFlow);
@@ -349,6 +362,29 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
 
   const maze = useSyncExternalStore(subscribeMaze, mazeSnapshot, noMaze);
   const inMaze = maze && (state.step === "questions" || (state.step === "book" && !state.opened));
+  // F-31 · F-32: one Stage under the home, the questions and the end room — it walks the crossings of the answers so far
+  const onStage = maze && (state.step === "home" || inMaze);
+  const choices = useMemo(() => state.answers.map((a) => a.choice), [state.answers]);
+  const mazePath = useMemo(() => crossings(choices), [choices]);
+  const [arrival, setArrival] = useState<{ path: readonly Crossing[]; at: number } | null>(null);
+  const arrived = useCallback((path: readonly Crossing[]) => setArrival({ path, at: performance.now() }), []);
+  // the study's first frame is drawn: the winter home shows over it (until then, and when it cannot run, the plain home)
+  const [homeReady, setHomeReady] = useState(false);
+  // a keyboard or screen-reader user already inside the plain home keeps it this visit (a swap would drop their focus)
+  const studyReady = useCallback(() => {
+    if (!document.activeElement?.closest("[data-plain-home]")) setHomeReady(true);
+  }, []);
+  // every arrival home waits for the study's own frame there (from the maze it fades back first; from the book it is rebuilt)
+  const [homeVisit, setHomeVisit] = useState(state.step === "home");
+  if (homeVisit !== (state.step === "home")) {
+    setHomeVisit(state.step === "home");
+    setHomeReady(false);
+  }
+  const [winter] = useState(() => winterDecor(new Date()));
+  const pins = useRef<HTMLDivElement>(null);
+  const first = maze && state.step === "home" ? nextQuestion([]) : null;
+  const signsNode = state.step === "home" ? first : node;
+  const signs = useMemo(() => (signsNode ? { left: signsNode.a.label, right: signsNode.b.label } : null), [signsNode]);
   const inBook = state.step === "book" || state.step === "first" || state.step === "bookmarks" || (state.step === "back" && !!state.draw);
   const curious = curiousPicks(state);
   const resultPick = state.step === "result" ? curious[state.result] : undefined;
@@ -363,11 +399,17 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      {state.step === "home" && <Home onStart={start} library={library} />}
+      {onStage && (
+        <Stage mode={state.step === "home" ? "home" : "maze"} path={mazePath} signs={signs} winter={winter}
+          onArrive={arrived} onReady={studyReady} onBroken={mazeBroke} pins={pins} />
+      )}
+      {state.step === "home" && (maze && homeReady
+        ? <WinterHome onStart={start} library={library} pins={pins} />
+        : <Home onStart={start} library={library} />)}
       {inMaze ? (
         // F-31: one maze for the whole path (it walks from crossing to crossing), then its room stands for S-03
         <Maze node={node} answers={state.answers} previous={node ? previousChoice(state, node) : undefined}
-          onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} onOpen={openFromRoom} onBroken={mazeBroke} />
+          onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} onOpen={openFromRoom} path={mazePath} arrival={arrival} />
       ) : node && (
         // a new key per question shown (an answer or a step back): the tap guard and the hold start again
         <Question key={`${state.asked}-${state.answers.length}`} node={node} previous={previousChoice(state, node)} onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} />

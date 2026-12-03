@@ -51,7 +51,7 @@ function Arrow() {
 export function Home({ onStart, library = null }: Props) {
   const news = library && library.today > 0 ? `오늘 ${books(library.today)}이 새로 꽂혔어요` : null;
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-plain-home="">
       <section className={styles.hero}>
         <h1 className={styles.logo}>갈피</h1>
         <p className={styles.tagline}>읽을 책, 갈피가 안 잡힐 때</p>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2B2724; --ink-muted:#6B625A; --paper:#FAF5EA; --foil:#EAD9B0; }
+  body { margin:0; padding:28px; background:#EFE7D6; font-family:"Gowun Dodum",sans-serif; color:var(--ink); }
+  h1.page { font-family:"Gowun Batang",serif; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 20px; font-size:14px; color:var(--ink-muted); }
+  .row { display:flex; gap:30px; }
+  .col { width:390px; } .col h2 { font-family:"Gowun Batang",serif; font-size:17px; margin:0 0 4px; }
+  .col > p { margin:0 0 10px; font-size:13px; color:var(--ink-muted); min-height:38px; }
+  .phone { position:relative; width:390px; height:760px; overflow:hidden; border-radius:26px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5);
+           background:url(2026-12-03-winter-title-bg.png) top center / 390px auto no-repeat; }
+  header { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; padding:14px 18px; color:#FBEFD8; z-index:3;
+           font-family:"Gowun Batang",serif; font-weight:700; font-size:22px; text-shadow:0 1px 6px rgba(40,18,6,.6); }
+  header small { font-family:"Gowun Dodum"; font-weight:400; font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+  footer { position:absolute; left:0; right:0; bottom:0; padding:22px 0 12px; text-align:center; font-size:12px; color:rgba(251,239,216,.85);
+           background:linear-gradient(rgba(30,15,6,0), rgba(30,15,6,.72) 45%); }
+  /* A: the title plaque */
+  .plaque { position:absolute; left:50%; top:76px; transform:translateX(-50%); }
+  .plaque .cords { position:absolute; top:-36px; left:0; right:0; height:36px; }
+  .plaque .cords::before, .plaque .cords::after { content:""; position:absolute; top:0; height:36px; width:2px; background:#2A170C; }
+  .plaque .cords::before { left:40px; } .plaque .cords::after { right:40px; }
+  .board { position:relative; padding:14px 30px 13px; text-align:center; border-radius:12px; color:#F7E7C4; white-space:nowrap;
+           background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#7A4A2C, #5A3420);
+           box-shadow:inset 0 0 0 2px #3E2313, inset 0 0 0 5px #7A4A2C, inset 0 0 0 6px rgba(234,217,176,.45), 0 18px 26px -12px rgba(15,6,2,.85);
+           text-shadow:0 1px 0 rgba(0,0,0,.4); }
+  .board::before, .board::after { content:""; position:absolute; top:-4px; width:9px; height:9px; border-radius:50%; background:#C9A35C; box-shadow:0 1px 0 #3E2313; }
+  .board::before { left:35px; } .board::after { right:35px; }
+  .logo { margin:0; font-family:"Gowun Batang",serif; font-weight:700; font-size:44px; letter-spacing:6px; line-height:1.15; }
+  .tagline { margin:6px 0 0; font-size:15px; }
+  .lib { margin:8px 0 0; padding-top:8px; border-top:1px solid rgba(234,217,176,.35); font-size:12px; letter-spacing:1px; color:var(--foil); }
+  .lib b { font-family:"Gowun Batang",serif; font-size:15px; }
+  /* the start sign in the doorway */
+  .sign { position:absolute; left:50%; top:356px; width:232px; transform:translateX(-50%); }
+  .sign .cords { position:relative; height:30px; }
+  .sign .cords::before, .sign .cords::after { content:""; position:absolute; top:0; height:30px; width:2px; background:#3A2214; }
+  .sign .cords::before { left:26px; } .sign .cords::after { right:26px; }
+  .go { position:relative; display:block; width:100%; min-height:74px; border:0; border-radius:10px; padding:10px 8px 12px;
+        font-family:"Gowun Batang",serif; font-weight:700; font-size:21px; letter-spacing:1px; }
+  .go small { display:block; font-family:"Gowun Dodum"; font-weight:400; font-size:11.5px; letter-spacing:0; margin-top:4px; }
+  .wood .go { color:#F7E7C4; text-shadow:0 1px 0 rgba(0,0,0,.35);
+              background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px), linear-gradient(#8A5634, #6B3F24);
+              box-shadow:inset 0 0 0 2px #4A2A16, inset 0 0 0 5px #8A5634, inset 0 0 0 6px rgba(234,217,176,.35), 0 16px 22px -10px rgba(20,8,2,.75); }
+  .wood .go small { opacity:.85; }
+  /* B: paper, like the tags — cream card, ink letters, a punched hole */
+  .paper .go { color:var(--ink); background:#FBF4E4; border-radius:6px 6px 10px 10px; padding-top:16px;
+               box-shadow:inset 0 0 0 1.5px #E2D3B4, 0 16px 22px -10px rgba(20,8,2,.75); }
+  .paper .go small { color:var(--ink-muted); }
+  .paper .go::before { content:""; position:absolute; top:6px; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#E9DCC2; box-shadow:inset 0 0 0 1px #C9B48E; }
+  .paper .sign .cords::before, .paper .sign .cords::after { background:rgba(250,240,220,.85); width:1.5px; }
+  /* tags */
+  .pin { position:absolute; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }
+  .pin::before { content:""; width:1.5px; height:22px; background:rgba(250,240,220,.8); }
+  .pin.up { flex-direction:column-reverse; } .pin.up::before { height:16px; }
+  .pin span { position:relative; display:block; min-width:92px; padding:7px 10px 6px; border-radius:4px 4px 6px 6px; background:#FBF4E4;
+              box-shadow:0 6px 12px -6px rgba(20,8,2,.7); text-align:center; font-size:11px; color:var(--ink-muted); line-height:1.35; }
+  .pin span::before { content:""; position:absolute; top:4px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#E9DCC2; box-shadow:inset 0 0 0 1px #C9B48E; }
+  .pin b { display:block; margin-top:6px; font-family:"Gowun Batang",serif; font-size:13px; color:var(--ink); }
+  .pin i { position:absolute; top:-4px; right:-4px; width:9px; height:9px; border-radius:50%; background:#C0392B; box-shadow:0 0 0 2px #FBF4E4; }
+</style></head><body>
+<h1 class="page">겨울 서재 홈 — A 나무 현판 + 둥근 창 없앰 (12-03)</h1>
+<p class="lead">제목은 들보에 매단 나무 현판. 문 위 둥근 창은 뺐다. [갈피 잡으러 가기] 표지판 색만 두 가지로 비교.</p>
+<div class="row">
+  <div class="col"><h2>1. 표지판도 나무</h2><p>현판과 같은 나무 표지판(지금). 위아래 나무판 둘.</p>
+    <div class="phone wood"><header>갈피<small>로그인</small></header>
+      <div class="plaque"><div class="board"><span class="cords"></span><h3 class="logo">갈피</h3><p class="tagline">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div>
+      <div class="sign"><div class="cords"></div><button class="go">갈피 잡으러 가기<small>질문 몇 개면 나에게 맞는 책을 만나요</small></button></div>
+      <div class="pin up" style="left:76px; top:262px"><span><i></i><b>갈피 소식통</b>이번 주에 바뀐 것</span></div>
+      <div class="pin" style="left:80px; top:520px"><span><b>갈피 우체통</b>써 보고 느낀 점</span></div>
+      <div class="pin" style="left:315px; top:452px"><span><b>책갈피 구경</b>운영자의 책갈피함</span></div>
+      <footer>정보 제공: 예스24 · 예스24와 무관한 개인 프로젝트 · <u>처리방침</u></footer>
+    </div></div>
+  <div class="col"><h2>2. 표지판은 종이 (꼬리표와 같게)</h2><p>소식통·우체통·구경 꼬리표와 같은 크림 종이, 잉크 글씨. 나무는 제목 현판 하나만.</p>
+    <div class="phone paper"><header>갈피<small>로그인</small></header>
+      <div class="plaque"><div class="board"><span class="cords"></span><h3 class="logo">갈피</h3><p class="tagline">읽을 책, 갈피가 안 잡힐 때</p><p class="lib">갈피의 서재 · <b>2,003</b>권</p></div></div>
+      <div class="sign"><div class="cords"></div><button class="go">갈피 잡으러 가기<small>질문 몇 개면 나에게 맞는 책을 만나요</small></button></div>
+      <div class="pin up" style="left:76px; top:262px"><span><i></i><b>갈피 소식통</b>이번 주에 바뀐 것</span></div>
+      <div class="pin" style="left:80px; top:520px"><span><b>갈피 우체통</b>써 보고 느낀 점</span></div>
+      <div class="pin" style="left:315px; top:452px"><span><b>책갈피 구경</b>운영자의 책갈피함</span></div>
+      <footer>정보 제공: 예스24 · 예스24와 무관한 개인 프로젝트 · <u>처리방침</u></footer>
+    </div></div>
+</div></body></html>
