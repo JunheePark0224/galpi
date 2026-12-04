@@ -53,7 +53,7 @@ const ROOM_BG = new THREE.Color("#0A1020");
 const FX = { home: { bloom: [0.42, 0.45, 0.86], exposure: 0.92, env: 0.12 }, room: { bloom: [0.5, 0.5, 0.84], exposure: 1.0, env: 0.2 } } as const;
 /** C-37 12-04 (mockups/2026-12-04-in-world): the gold line around the things that are buttons — its width (m, before the
  *  thing's scale) and its breath (s), as the notes' CSS halo. */
-const SHELL = { width: 0.012, period: 2.6 } as const;
+const SHELL = { width: 0.007, period: 2.6 } as const;
 
 export class MazeWorld {
   private renderer: THREE.WebGLRenderer;
@@ -589,7 +589,7 @@ export class MazeWorld {
     st.owl.eyes.forEach((e) => { e.scale.y = blink; });
     st.owl.head.rotation.z = Math.sin(s * 0.7) * 0.12;
     st.owl.head.rotation.y = Math.sin(s * 0.43) * 0.25;
-    this.shell.opacity = 0.45 + 0.35 * Math.sin((s * 2 * Math.PI) / SHELL.period);
+    this.shell.opacity = 0.3 + 0.15 * Math.sin((s * 2 * Math.PI) / SHELL.period);
   }
 
   private loop(now: number): void {
