@@ -74,6 +74,24 @@ test("the maze: [← 이전 질문] in the middle of a walk cuts it short — ba
   await expect(page.locator('button[data-side="left"][data-chosen]')).toBeVisible();
 });
 
+test("the maze: one tap while walking skips the walk — at the next crossing at once, the tap answers nothing (12-04)", async ({ page }) => {
+  test.setTimeout(90_000);
+  await mazeOn(page);
+  const { events } = await recordEvents(page);
+  await page.goto("/");
+  await startFromStudy(page);
+  await expect(page.locator("section[data-walking]")).toHaveCount(0, { timeout: 15_000 });
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "왼쪽 길: 평소 끌리는 쪽으로", exact: true }).click();
+  await page.waitForTimeout(200);                                   // walking (≈ 3 s to the next crossing)
+  const t0 = Date.now();
+  await page.getByRole("button", { name: "걸음 건너뛰기" }).click();
+  await expect(page.locator("section[data-walking]")).toHaveCount(0, { timeout: 2_000 });
+  expect(Date.now() - t0).toBeLessThan(1_500);
+  await page.waitForTimeout(500);
+  expect(named(events, "question_answered")).toHaveLength(1);       // the skipping tap was not an answer
+});
+
 test("the maze: 갈피를 못 잡겠어요 (hold) walks straight on, and the path ends in the room", async ({ page }) => {
   test.setTimeout(90_000);
   await mazeOn(page);

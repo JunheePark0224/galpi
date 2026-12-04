@@ -4,13 +4,13 @@ import type { QNode } from "@/lib/paths";
 import { TAP_GUARD_MS } from "@/components/flow/Question";
 import { crossings, type Crossing } from "@/lib/maze/layout";
 
-import { Maze, OPEN_BOOK, OPEN_HINT, ROOM_TITLE } from "./Maze";
+import { Maze, OPEN_BOOK, OPEN_HINT, ROOM_TITLE, SKIP_HINT, SKIP_HINT_AFTER_MS, SKIP_NAME } from "./Maze";
 
 const node: QNode = {
   id: "start", kind: "narrow", question: "오늘은 어느 쪽으로 걸어 볼까요?",
   a: { label: "평소 끌리는 쪽으로", effects: {}, next: "branch" }, b: { label: "오늘은 낯선 쪽으로 도전", effects: {}, next: "branch" }, unsureNext: "branch",
 } as unknown as QNode;
-const handlers = () => ({ onAnswer: vi.fn(), onHoldCancel: vi.fn(), onBack: vi.fn(), onOpen: vi.fn() });
+const handlers = () => ({ onAnswer: vi.fn(), onHoldCancel: vi.fn(), onBack: vi.fn(), onOpen: vi.fn(), onSkip: vi.fn() });
 // Flow gives the Maze the path the Stage walks and the Stage's last arrival (the 3D view itself is not in jsdom)
 const P0 = crossings([]);
 const P1 = crossings(["A"]);
@@ -22,6 +22,30 @@ beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => vi.useRealTimers());
 
 describe("Maze (F-31 · DESIGN C-36)", () => {
+  it("12-04: while walking one tap anywhere skips the walk (one scene-wide button); gone once arrived", () => {
+    const h = handlers();
+    const { rerender } = render(<Maze node={node} answers={[]} {...walking(P0)} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: SKIP_NAME }));
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
+    expect(h.onAnswer).not.toHaveBeenCalled();
+    rerender(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
+    expect(screen.queryByRole("button", { name: SKIP_NAME })).toBeNull();
+  });
+
+  it("12-04: the skip's hint shows only once a walk has gone on SKIP_HINT_AFTER_MS", () => {
+    render(<Maze node={node} answers={[]} {...walking(P0)} {...handlers()} />);
+    expect(screen.queryByText(SKIP_HINT)).toBeNull();
+    act(() => { vi.advanceTimersByTime(SKIP_HINT_AFTER_MS); });
+    expect(screen.getByText(SKIP_HINT)).toBeInTheDocument();
+  });
+
+  it("12-04: the walk to the end room can be skipped too", () => {
+    const h = handlers();
+    render(<Maze node={null} answers={[{ node: "start", choice: "A" }]} {...walking(P1)} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: SKIP_NAME }));
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the question over the view and the two ways under it — the same names as the cards", () => {
     render(<Maze node={node} answers={[]} {...at(P0)} {...handlers()} />);
     expect(screen.getByRole("heading", { level: 1, name: node.question })).toBeInTheDocument();

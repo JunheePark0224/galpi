@@ -42,6 +42,7 @@ export class MazeWorld {
   private book: THREE.Object3D | null = null;
   private busy = 0;
   private gen = 0;          // a newer path cuts the walk in progress short (interrupt)
+  private skipping = false; // 12-04: one tap ends the walk in progress at its end (skip)
   private lights: THREE.PointLight[] = [];
   private light = 0;
   private raf = 0;
@@ -105,6 +106,7 @@ export class MazeWorld {
     if (this.gone) return;
     if (!this.atHome) this.showHome(first, signs);
     this.atHome = false;
+    this.skipping = false;
     this.studyOn(true);   // seen behind on the way to the door; gone once past it (below)
     const from: Vec = [this.camera.position.x, this.camera.position.z];
     const y0 = this.camera.position.y, p0 = this.camera.rotation.x, yaw0 = this.camera.rotation.y;
@@ -144,6 +146,13 @@ export class MazeWorld {
   /** End any walk now (a newer path is coming): its promise resolves at once. */
   interrupt(): void { this.gen++; }
 
+  /** C-36 (12-04): one tap while walking — every part of the walk in progress (turns included) jumps to its end. */
+  skip(): void {
+    if (!this.busy) return;
+    this.skipping = true;
+    this.dirty = true;
+  }
+
   /** Put the walker before the last crossing of `path` (or in the room when `signs` is null), no walking. */
   show(path: readonly Crossing[], signs: Signs | null): void {
     if (this.gone) return;
@@ -165,12 +174,14 @@ export class MazeWorld {
   async walkIn(first: Crossing, signs: Signs): Promise<void> {
     this.show([first], signs);
     this.atHome = false;
+    this.skipping = false;
     await this.walk(START, standBefore(first), 0, WALK.in);
   }
 
   /** One answer: into the crossing `from`, turn to `to`'s heading, walk on to before `to` (or into the room). */
   async step(from: Crossing, to: Crossing, signs: Signs | null): Promise<void> {
     if (this.gone) return;
+    this.skipping = false;
     const before = this.kept.slice();
     const way = this.corridor(ahead(from.at, to.heading, HALL_W / 2 + STUB), to.heading, CONT);
     const next = this.place(to, signs);
@@ -393,7 +404,7 @@ export class MazeWorld {
       const t0 = performance.now();
       const tick = (now: number) => {
         if (this.gone || gen !== this.gen) { this.busy--; done(); return; }
-        const t = Math.min(1, (now - t0) / ms);
+        const t = this.skipping ? 1 : Math.min(1, (now - t0) / ms);
         fn(t);
         if (t < 1) requestAnimationFrame(tick);
         else { this.busy--; done(); }
