@@ -26,29 +26,30 @@
 /* every button rides on its thing: the Stage sets each pin's translate(x, y) every frame (C-37) */
 .pins { position: fixed; inset: 0; z-index: 1; max-width: var(--column); margin: 0 auto; pointer-events: none; overflow: hidden; }
 .pin { position: absolute; left: 0; top: 0; will-change: transform; }
-.at { transform: translateX(-50%); pointer-events: auto; }
-.at[data-up] { transform: translate(-50%, -100%); }
+.at { pointer-events: auto; }   /* the Stage puts the pin's anchor point (data-ax, data-ay) on its thing */
 
-/* the start in the doorway: a paper sign like the tags, ink letters (12-03 user: 2 — wood is the title plaque's alone) */
-.sign { width: 232px; transform-origin: 50% 0; animation: sway 4.5s ease-in-out infinite alternate; }
-.cords { position: relative; display: block; height: 30px; }
-.cords::before, .cords::after { content: ""; position: absolute; top: 0; height: 30px; width: 1.5px; background: rgba(250, 240, 220, 0.85); }
-.cords::before { left: 26px; }
-.cords::after { right: 26px; }
+/* the start: a wooden signpost by the red carpet, pointing to the door (12-04 user, mockups/2026-12-04-in-world) */
+.post {
+  display: flex; flex-direction: column; align-items: center;
+  filter: drop-shadow(0 0 1.5px rgba(255, 213, 138, 0.7)) drop-shadow(0 0 4px rgba(255, 180, 90, 0.3));
+  animation: halo 2.6s ease-in-out infinite;
+}
+@keyframes halo { 50% { filter: drop-shadow(0 0 1.5px rgba(255, 213, 138, 0.95)) drop-shadow(0 0 7px rgba(255, 180, 90, 0.55)); } }
 .go {
-  position: relative; display: block; width: 100%; min-height: 78px; padding: 16px 8px 12px; border: 0; border-radius: 6px 6px 10px 10px; cursor: pointer;
-  color: var(--ink); font-family: var(--font-batang), serif; font-weight: 700; font-size: 21px; letter-spacing: 1px; line-height: 1.3;
-  background: #FBF4E4; box-shadow: inset 0 0 0 1.5px #E2D3B4, 0 16px 22px -10px rgba(20, 8, 2, 0.75);
+  position: relative; display: block; min-height: 52px; padding: 8px 12px 8px 26px; border: 0; cursor: pointer; white-space: nowrap;
+  color: #F7E7C4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); font-family: var(--font-batang), serif; font-weight: 700; font-size: 17px; letter-spacing: 1px; line-height: 1.3;
+  clip-path: polygon(0 50%, 22px 0, 100% 0, 100% 100%, 22px 100%);
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 9px), linear-gradient(#8A5634, #5E3620);
 }
-.go small { display: block; margin-top: 4px; font-family: var(--font-dodum), sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: 0; color: var(--ink-muted); }
-.go::before {   /* the punched hole, as on the tags */
-  content: ""; position: absolute; top: 6px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
-  background: #E9DCC2; box-shadow: inset 0 0 0 1px #C9B48E;
+.go::before {   /* the gold line inside the board's edge */
+  content: ""; position: absolute; inset: 3px; clip-path: inherit; pointer-events: none;
+  border: 1.5px solid rgba(234, 200, 120, 0.6); border-left: 0;
 }
+.go small { display: block; margin-top: 2px; font-family: var(--font-dodum), sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: 0; color: var(--foil); }
+.stick { pointer-events: none; width: 9px; height: 58px; margin-left: 40px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, #3E2313, #6B4128, #3E2313); }
 .go:active { transform: translateY(1px); }
 .go:focus-visible { outline: 3px solid var(--field-data); outline-offset: 3px; }
-@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-@media (prefers-reduced-motion: reduce) { .winter, .sign { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .winter, .post { animation: none; } }
 /* a short screen (a phone with the browser's bars): a smaller plaque and sign leave the room more of the screen */
 @media (max-height: 700px) {
   .title { margin-top: 28px; padding: 10px 24px 9px; }
@@ -57,7 +58,6 @@
   .logo { font-size: 34px; letter-spacing: 5px; }
   .tagline { margin-top: 4px; font-size: 13px; }
   .lib { margin-top: 6px; padding-top: 6px; }
-  .sign { width: 208px; }
-  .cords, .cords::before, .cords::after { height: 22px; }
-  .go { min-height: 64px; padding: 13px 8px 9px; font-size: 19px; }
+  .go { min-height: 50px; padding: 7px 12px 7px 28px; font-size: 16px; }
+  .stick { height: 44px; }
 }

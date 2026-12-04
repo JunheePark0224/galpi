@@ -1,7 +1,15 @@
 import * as THREE from "three";
 import { CONT, HALL_H, HALL_W, START, STUB, ahead, standBefore, turned, yawOf, type Crossing, type Heading, type Vec } from "@/lib/maze/layout";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { floorTexture, frameTexture, shelfTexture, signTexture } from "./textures";
-import { FRONT, HOME_AT, HOME_EYE, HOME_PITCH, PINS, buildStudy, type PinName, type StudyParts } from "./study";
+import { FRONT, HOME_AT, HOME_EYE, HOME_FOV, HOME_PITCH, PINS, buildStudy, type Outlined, type PinName, type StudyParts } from "./study";
+import { studyTextures, type StudyTextures } from "./studyTextures";
+import { goldShell, shellMaterial } from "./props";
+import { buildEndRoom, type EndRoom } from "./endRoom";
 
 /**
  * DESIGN C-36 (F-31, 12-03): the bookshelf maze in three.js — corridors of bookshelves with framed animals, a crossing
@@ -19,6 +27,8 @@ const HOME_FRAME_MS = 33;
 const MAX_TOP = 0.45;
 /** C-36: the canvas's pixel density at most (phones are 2–3×; 2 keeps the answers sharp, 3 would cost the GPU too much). */
 const PIXEL_RATIO = 2;
+/** The study and the end room through the bloom: at most this density (the glow softens edges anyway; phones keep cool). */
+const FX_PIXEL_RATIO = 1.5;
 
 export const WALK = { in: 1500, into: 700, turn: 560, on: 1800, last: 2300, fromHome: 4200 } as const;
 const EYE = 1.55;
@@ -26,11 +36,28 @@ const BOB = 0.04;
 const ROOM_GAP = 1.5;
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const smooth = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+
+/**
+ * C-37 · C-36 (12-04 3차): the light of the maze (warm haze, bright sky light) and of the study and the end room (dark,
+ * lit by fire, lamps and the moon). `k` runs 0 (maze) → 1 (dark); the walk through the door and into the room tweens it.
+ */
+const MAZE_AIR = { sky: new THREE.Color("#FFF1D6"), ground: new THREE.Color("#6B4A30"), hemi: 2.4, bg: new THREE.Color("#B8986F"), near: 4, far: 15 };
+const DARK_AIR = { sky: new THREE.Color("#3A2A20"), ground: new THREE.Color("#120905"), hemi: 0.35, near: 30, far: 60 };
+const HOME_BG = new THREE.Color("#120905");
+/** The moon on the snow and the reindeer outside the end room's window (it lights them alone: no fill light). */
+const MOON = 2.4;
+const ROOM_BG = new THREE.Color("#0A1020");
+/** Bloom (strength, radius, threshold) and exposure, as tuned in mockups/2026-12-04-winter-real. */
+const FX = { home: { bloom: [0.42, 0.45, 0.86], exposure: 0.92, env: 0.12 }, room: { bloom: [0.5, 0.5, 0.84], exposure: 1.0, env: 0.2 } } as const;
+/** C-37 12-04 (mockups/2026-12-04-in-world): the gold line around the things that are buttons — its width (m, before the
+ *  thing's scale) and its breath (s), as the notes' CSS halo. */
+const SHELL = { width: 0.012, period: 2.6 } as const;
 
 export class MazeWorld {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(80, 1, 0.05, 60);
+  private camera = new THREE.PerspectiveCamera(HOME_FOV, 1, 0.05, 60);
   private kept: THREE.Object3D[] = [];
   private shelf: THREE.CanvasTexture;
   private floor: THREE.CanvasTexture;
@@ -38,8 +65,21 @@ export class MazeWorld {
   private wood = new THREE.MeshLambertMaterial({ color: "#5A3420" });
   private rug = new THREE.MeshLambertMaterial({ color: "#9C4F42" });
   private frames = 0;
-  private snow: THREE.Object3D[] = [];
-  private book: THREE.Object3D | null = null;
+  private kit: StudyTextures;
+  private hemi = new THREE.HemisphereLight(MAZE_AIR.sky, MAZE_AIR.ground, MAZE_AIR.hemi);
+  private fog = new THREE.Fog(MAZE_AIR.bg, MAZE_AIR.near, MAZE_AIR.far);
+  private bg = MAZE_AIR.bg.clone();
+  // the end room's moonlight (on the snow and the reindeer): in the scene from the start at 0 (a fixed light count)
+  private moon = new THREE.DirectionalLight("#AFC4F0", 0);
+  private endRoom: EndRoom | null = null;
+  private env: THREE.Texture;
+  private composer: EffectComposer | null = null;
+  private bloom: UnrealBloomPass | null = null;
+  private shell = shellMaterial(SHELL.width);
+  private shells: Record<Outlined, THREE.Mesh[]>;
+  /** Draw through the bloom (the study and the end room); the corridors are drawn plain. */
+  private fx: "home" | "room" | null = null;
+  private studyShown = false;
   private busy = 0;
   private gen = 0;          // a newer path cuts the walk in progress short (interrupt)
   private skipping = false; // 12-04: one tap ends the walk in progress at its end (skip)
@@ -50,16 +90,23 @@ export class MazeWorld {
   private gone = false;
   private study: StudyParts;
   private atHome = false;   // C-37: the room breathes, the fire flickers — drawn at HOME_FRAME_MS, paused under a sheet
-  private homeDrawn = 0;
+  private animDrawn = 0;
   private homeTop = 0;      // C-37: CSS px at the top the home's room leaves to the title plaque (Stage measures it)
   private viewTop = 0;      // the part of homeTop applied now (eases to 0 on the walk through the door)
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO));
-    this.scene.background = new THREE.Color("#B8986F");
-    this.scene.fog = new THREE.Fog("#B8986F", 4, 15);
-    this.scene.add(new THREE.HemisphereLight("#FFF1D6", "#6B4A30", 2.4));
+    this.scene.background = this.bg;
+    this.scene.fog = this.fog;
+    this.scene.add(this.hemi, this.moon, this.moon.target);
+    // a soft studio reflection for the study's standard materials (the corridors' Lambert ones ignore it)
+    const pm = new THREE.PMREMGenerator(this.renderer), roomEnv = new RoomEnvironment();
+    this.env = pm.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
+    pm.dispose();
+    this.scene.environment = this.env;
+    this.scene.environmentIntensity = FX.home.env;
     // a fixed pair of lamps moved from crossing to crossing: a changing light count would recompile every material
     for (let i = 0; i < 2; i++) {
       const l = new THREE.PointLight("#FFD58A", 0, 7, 1.2);
@@ -69,8 +116,12 @@ export class MazeWorld {
     this.shelf = shelfTexture();
     this.floor = floorTexture();
     // the study the walk starts in (C-37): always there, behind the first corridor — its lights keep the light count fixed
-    this.study = buildStudy({ shelf: (l) => this.shelfMat(l), floor: (l) => this.floorMat(l) }, opts.winter);
+    this.kit = studyTextures();
+    this.study = buildStudy(this.kit, opts.winter);
     this.study.lights.forEach((l) => { l.userData.on = l.intensity; });
+    const t = this.study.things;
+    this.shells = { owl: goldShell(t.owl, this.shell), mail: goldShell(t.mail, this.shell), tree: goldShell(t.tree, this.shell) };
+    this.setOutlined([]);
     this.scene.add(this.study.group);
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
@@ -85,6 +136,8 @@ export class MazeWorld {
     this.show([first], signs);
     this.atHome = true;
     this.studyOn(true);
+    this.setFx("home");
+    this.air(1, HOME_BG);
     this.frame(this.homeTop);
     this.setCam(HOME_AT, 0, 0, HOME_PITCH, HOME_EYE);
   }
@@ -115,10 +168,14 @@ export class MazeWorld {
     await this.animate(WALK.fromHome, (t) => {
       const e = ease(t), early = Math.min(1, t * 2);
       this.frame(top0 * (1 - ease(early)));
+      this.air(1 - smooth(0.25, 0.6, e), HOME_BG);   // the maze's light comes in as the door is passed
       this.setCam([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e], yaw0 * (1 - Math.min(1, t * 2.5)),
         Math.sin(dist * e * 4.2) * BOB * Math.sin(Math.PI * t), p0 + (-0.03 - p0) * early, y0 + (EYE - y0) * early);
     });
-    if (!this.atHome) this.studyOn(false);
+    if (!this.atHome) {
+      this.studyOn(false);
+      this.setFx(null);   // standing still before the first crossing: the switch's one-off shader work is not seen
+    }
   }
 
   /**
@@ -126,6 +183,7 @@ export class MazeWorld {
    * garland and tree inside the maze). Its lights stay in the scene at 0 — a changing light count recompiles every material.
    */
   private studyOn(on: boolean): void {
+    this.studyShown = on;
     this.study.group.children.forEach((o) => { if (!(o instanceof THREE.Light)) o.visible = on; });
     this.study.lights.forEach((l) => { l.intensity = on ? (l.userData.on as number) : 0; });
     this.dirty = true;
@@ -134,13 +192,24 @@ export class MazeWorld {
   /** Where the home's buttons hang on screen now (CSS px in the canvas), or null behind the camera. */
   pins(): Record<PinName, readonly [number, number] | null> {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight, v = new THREE.Vector3();
-    this.camera.updateMatrixWorld();
+    // at home, from where the camera rests (not its slow sway): the buttons hold still while the room breathes —
+    // a tap target that keeps moving is hard to hit (12-04)
+    const cam = this.camera, pos = cam.position.clone(), rot = cam.rotation.clone();
+    if (this.atHome) { cam.position.set(HOME_AT[0], HOME_EYE, HOME_AT[1]); cam.rotation.set(HOME_PITCH, 0, 0, "YXZ"); }
+    cam.updateMatrixWorld();
     const out = {} as Record<PinName, readonly [number, number] | null>;
     (Object.keys(PINS) as PinName[]).forEach((k) => {
-      v.copy(PINS[k]).project(this.camera);
+      v.copy(PINS[k]).project(cam);
       out[k] = v.z > 1 ? null : [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h];
     });
+    if (this.atHome) { cam.position.copy(pos); cam.rotation.copy(rot); cam.updateMatrixWorld(); }
     return out;
+  }
+
+  /** C-37 12-04: outline in gold the things whose buttons are on screen (no 책갈피 구경 → no outline on its box). */
+  setOutlined(names: readonly Outlined[]): void {
+    (Object.keys(this.shells) as Outlined[]).forEach((n) => this.shells[n].forEach((s) => { s.visible = names.includes(n); }));
+    this.dirty = true;
   }
 
   /** End any walk now (a newer path is coming): its promise resolves at once. */
@@ -161,11 +230,14 @@ export class MazeWorld {
     this.studyOn(false);
     this.clear();
     this.lights.forEach((l) => { l.intensity = 0; });
+    this.setFx(signs ? null : "room");
+    this.air(signs ? 0 : 1, ROOM_BG);
     const cur = path[path.length - 1];
     const prev = path[path.length - 2];
     if (prev) this.corridor(ahead(prev.at, cur.heading, HALL_W / 2), cur.heading, STUB + CONT);
     else this.corridor([START[0], FRONT - 0.02], 0, FRONT - 0.02 - (cur.at[1] + HALL_W / 2));   // from the study's door
     this.place(cur, signs);
+    if (!signs) this.moonlight(1);
     const at = standBefore(cur, signs ? undefined : ROOM_GAP);
     this.setCam(at, yawOf(cur.heading));
   }
@@ -185,6 +257,7 @@ export class MazeWorld {
     const before = this.kept.slice();
     const way = this.corridor(ahead(from.at, to.heading, HALL_W / 2 + STUB), to.heading, CONT);
     const next = this.place(to, signs);
+    if (!signs) this.precompile();
     const gen = this.gen;   // an interrupt ends the whole step, not only the part walking now (the next run redraws)
     const here: Vec = [this.camera.position.x, this.camera.position.z];
     await this.walk(here, from.at, yawOf(from.heading), WALK.into);
@@ -194,7 +267,9 @@ export class MazeWorld {
       await this.turn(from.at, yawOf(from.heading), yawOf(from.heading) - (t * Math.PI) / 2, WALK.turn);
       if (gen !== this.gen) return;
     }
-    await this.walk(from.at, standBefore(to, signs ? undefined : ROOM_GAP), yawOf(to.heading), signs ? WALK.on : WALK.last);
+    // into the end room: the maze's light fades to the room's (the bloom comes in once it is dark enough to hide the change)
+    const into = signs ? undefined : (e: number) => { const k = smooth(0.15, 0.75, e); this.air(k, ROOM_BG); this.moonlight(k); this.setFx(k > 0.5 ? "room" : null); };
+    await this.walk(from.at, standBefore(to, signs ? undefined : ROOM_GAP), yawOf(to.heading), signs ? WALK.on : WALK.last, into);
     if (gen !== this.gen) return;
     // keep only the way just walked and what lies ahead
     const stubWalked = before.find((o) => o.userData.stub === `${from.at}:${to.heading}`);
@@ -206,6 +281,7 @@ export class MazeWorld {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    this.composer?.setSize(w, h);   // every pass resizes with it
     this.frame(this.viewTop);
   }
 
@@ -226,7 +302,11 @@ export class MazeWorld {
     this.gone = true;
     cancelAnimationFrame(this.raf);
     this.clear();
-    [this.shelf, this.floor].forEach((t) => t.dispose());
+    this.drop(this.study.group);   // its kit textures are shared: freed once, below
+    [this.shelf, this.floor, this.env, ...this.kit.made].forEach((t) => t.dispose());
+    this.composer?.passes.forEach((p) => p.dispose());
+    this.composer?.dispose();
+    this.shell.dispose();
     [this.ceiling, this.wood, this.rug].forEach((m) => m.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();   // free the GPU context now (mobile Safari caps them), not at garbage collection
@@ -244,8 +324,8 @@ export class MazeWorld {
   private drop(o: THREE.Object3D): void {
     this.scene.remove(o);
     o.traverse((c) => {
-      if (c instanceof THREE.Mesh) {
-        c.geometry.dispose();
+      if (c instanceof THREE.Mesh || c instanceof THREE.Points || c instanceof THREE.Sprite) {
+        if (!(c instanceof THREE.Sprite)) c.geometry.dispose();   // sprites share one quad
         const m = c.material as THREE.MeshBasicMaterial;
         const shared: THREE.Material[] = [this.ceiling, this.wood, this.rug];
         if (!shared.includes(m)) {
@@ -254,7 +334,10 @@ export class MazeWorld {
         }
       }
     });
-    if (o.userData.room) { this.snow = []; this.book = null; }
+    if (o.userData.room) {
+      this.endRoom = null;
+      this.moon.intensity = 0;
+    }
     this.dirty = true;
   }
 
@@ -353,32 +436,23 @@ export class MazeWorld {
     return this.add(g);
   }
 
+  /** C-36 (12-04 3차): the end room — the window onto the snow, the reindeer and the aurora; the found book on the desk. */
   private room(c: Crossing): THREE.Group {
-    const g = new THREE.Group();
+    const room = buildEndRoom(this.kit);
+    const g = room.group;
     g.userData.room = true;
     g.position.set(c.at[0], 0, c.at[1]);
     g.rotation.y = yawOf(c.heading);
-    const F = this.plane(4, 4, this.floorMat(4)); F.rotation.x = -Math.PI / 2; F.position.z = 0.4; g.add(F);
-    const back = this.plane(4, HALL_H, new THREE.MeshLambertMaterial({ color: "#EFE4CF" })); back.position.set(0, HALL_H / 2, -1.6); g.add(back);
-    ([[-2, Math.PI / 2], [2, -Math.PI / 2]] as const).forEach(([x, r]) => {
-      const w = this.plane(4, HALL_H, this.shelfMat(4)); w.position.set(x, HALL_H / 2, 0.4); w.rotation.y = r; g.add(w);
+    g.updateMatrixWorld(true);
+    const L = room.lights;
+    L.lamps.slice(0, 1).forEach(({ at, intensity }) => {   // one lamp: the other still lights the crossing walked through
+      const w = g.localToWorld(at.clone());
+      this.lamp([w.x, w.z], w.y, intensity);
     });
-    const ceil = this.plane(4, 4, this.ceiling); ceil.position.set(0, HALL_H, 0.4); ceil.rotation.x = Math.PI / 2; g.add(ceil);
-    const win = this.plane(1.1, 1.2, new THREE.MeshBasicMaterial({ color: "#B9CCDA" })); win.position.set(0, 1.75, -1.58); g.add(win);
-    const flake = new THREE.SphereGeometry(0.018, 6, 4), white = new THREE.MeshBasicMaterial({ color: "#ffffff" });
-    this.snow = [];
-    for (let i = 0; i < 40; i++) {
-      const f = new THREE.Mesh(flake, white);
-      f.position.set(-0.5 + ((i * 37) % 100) / 100, 1.2 + ((i * 53) % 110) / 100, -1.57);
-      g.add(f);
-      this.snow.push(f);
-    }
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.6), this.wood); desk.position.set(0, 0.8, -0.9); g.add(desk);
-    const book = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.46), new THREE.MeshLambertMaterial({ color: "#7A4A2E" }));
-    book.position.set(0, 0.88, -0.9);
-    g.add(book);
-    this.book = book;
-    this.lamp(ahead(c.at, c.heading, 0.6), 1.5, 5);
+    this.moon.position.copy(g.localToWorld(L.moon.at.clone()));
+    this.moon.target.position.copy(g.localToWorld(L.moon.target.clone()));
+    this.moon.target.updateMatrixWorld();
+    this.endRoom = room;
     return this.add(g);
   }
 
@@ -413,10 +487,11 @@ export class MazeWorld {
     });
   }
 
-  private walk(a: Vec, b: Vec, yaw: number, ms: number): Promise<void> {
+  private walk(a: Vec, b: Vec, yaw: number, ms: number, also?: (e: number) => void): Promise<void> {
     const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return this.animate(ms, (t) => {
       const e = ease(t);
+      also?.(e);
       this.setCam([a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e], yaw, Math.sin(dist * e * 4.2) * BOB * Math.sin(Math.PI * t));
     });
   }
@@ -425,30 +500,102 @@ export class MazeWorld {
     return this.animate(ms, (t) => this.setCam(p, from + (to - from) * ease(t)));
   }
 
+  /** The light between the maze's (k = 0) and the dark study's or end room's (k = 1, behind `bg`). */
+  private air(k: number, bg: THREE.Color): void {
+    this.hemi.color.copy(MAZE_AIR.sky).lerp(DARK_AIR.sky, k);
+    this.hemi.groundColor.copy(MAZE_AIR.ground).lerp(DARK_AIR.ground, k);
+    this.hemi.intensity = MAZE_AIR.hemi + (DARK_AIR.hemi - MAZE_AIR.hemi) * k;
+    this.bg.copy(MAZE_AIR.bg).lerp(bg, k);
+    this.fog.color.copy(this.bg);
+    this.fog.near = MAZE_AIR.near + (DARK_AIR.near - MAZE_AIR.near) * k * k;
+    this.fog.far = MAZE_AIR.far + (DARK_AIR.far - MAZE_AIR.far) * k * k;
+    this.dirty = true;
+  }
+
+  /** The end room's moon through the window, faded in with the room's air (none in the corridor). */
+  private moonlight(k: number): void {
+    this.moon.intensity = MOON * k;
+  }
+
+  /**
+   * The room's new materials also compiled for the bloom chain's target (linear, not the screen's sRGB) while the walk
+   * starts, so the switch to the chain half way into the room does not stop the walk.
+   */
+  private precompile(): void {
+    const c = this.chain(), prev = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(c.renderTarget1);
+    this.renderer.compile(this.scene, this.camera);
+    this.renderer.setRenderTarget(prev);
+  }
+
+  private setFx(fx: "home" | "room" | null): void {
+    if (this.fx === fx) return;
+    this.fx = fx;
+    if (fx) {
+      this.scene.environmentIntensity = FX[fx].env;
+      if (this.bloom) [this.bloom.strength, this.bloom.radius, this.bloom.threshold] = FX[fx].bloom;
+    }
+    this.dirty = true;
+  }
+
+  /** The bloom chain, made the first time the study or the room is drawn. */
+  private chain(): EffectComposer {
+    if (this.composer) return this.composer;
+    const w = Math.max(1, this.canvas.clientWidth), h = Math.max(1, this.canvas.clientHeight), pr = Math.min(this.renderer.getPixelRatio(), FX_PIXEL_RATIO);
+    const c = new EffectComposer(this.renderer);
+    c.setPixelRatio(pr);
+    c.setSize(w, h);
+    c.addPass(new RenderPass(this.scene, this.camera));
+    const [strength, radius, threshold] = FX[this.fx ?? "home"].bloom;
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), strength, radius, threshold);
+    c.addPass(this.bloom);
+    c.addPass(new OutputPass());
+    this.composer = c;
+    return c;
+  }
+
+  private draw(): void {
+    if (!this.fx) { this.renderer.render(this.scene, this.camera); return; }
+    const c = this.chain();
+    // tone mapping only for this chain's last pass to the screen
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = FX[this.fx].exposure;
+    try { c.render(); } finally { this.renderer.toneMapping = THREE.NoToneMapping; }
+  }
+
+  private animateStudy(s: number): void {
+    const st = this.study;
+    st.flames.forEach((f) => {
+      const k = 0.75 + 0.25 * Math.sin(s * 9 + f.ph) + 0.12 * Math.sin(s * 23 + f.ph * 2);
+      f.sprite.scale.set(f.w * (0.85 + 0.15 * Math.sin(s * 7 + f.ph)), f.h * k, 1);
+      f.sprite.position.x = f.x + Math.sin(s * 5 + f.ph) * 0.02;
+      f.sprite.position.y = 0.2 + (f.h * k) / 2 - 0.02;
+    });
+    st.fire.intensity = 6 + Math.sin(s * 11) * 0.8 + Math.sin(s * 27) * 0.5;
+    st.glows.forEach((g, i) => { g.material.opacity = 0.22 + 0.12 * Math.sin(s * 2.2 + i * 1.7); });
+    const blink = (s % 4.2) < 0.13 ? 0.12 : 1;
+    st.owl.eyes.forEach((e) => { e.scale.y = blink; });
+    st.owl.head.rotation.z = Math.sin(s * 0.7) * 0.12;
+    st.owl.head.rotation.y = Math.sin(s * 0.43) * 0.25;
+    this.shell.opacity = 0.45 + 0.35 * Math.sin((s * 2 * Math.PI) / SHELL.period);
+  }
+
   private loop(now: number): void {
     if (this.gone) return;
-    if (this.atHome) {
-      // a sheet (소식통, 우체통, 책갈피 구경) covers the room: it holds still until the sheet closes
-      if (now - this.homeDrawn < HOME_FRAME_MS || document.querySelector("[aria-modal='true']")) {
+    const s = now / 1000;
+    // standing still at home or in the end room: drawn at HOME_FRAME_MS; a sheet over it holds it still until it closes
+    if (!this.busy && (this.atHome || this.endRoom)) {
+      if (now - this.animDrawn < HOME_FRAME_MS || document.querySelector("[aria-modal='true']")) {
         this.raf = requestAnimationFrame(this.loop);
         return;
       }
-      this.homeDrawn = now;
-      const s = now / 1000, st = this.study;
-      this.setCam([HOME_AT[0] + Math.sin(s * 0.25) * 0.06, HOME_AT[1]], Math.sin(s * 0.2) * 0.03, 0, HOME_PITCH, HOME_EYE);
-      st.flames.forEach((f, i) => { const k = 0.85 + 0.25 * Math.sin(s * (7 + i) + i) * Math.sin(s * 3.3 + i * 2); f.scale.set(1, k, 1); f.position.y = 0.2 + (f.userData.h * k) / 2; });
-      st.fire.intensity = 6.5 + 1.5 * Math.sin(s * 9) * Math.sin(s * 4.7);
-      st.twinkle.forEach((b, i) => { const v = 0.7 + 0.3 * Math.sin(s * 2.2 + i * 1.7); (b.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.85 * v + 0.1, 0.55 * v); });
-      st.snow.forEach((f) => { f.position.y -= 0.0025; if (f.position.y < f.userData.bottom) f.position.y = f.userData.top; });
-      st.owl.rotation.y = Math.sin(s * 0.6) * 0.35;
+      this.animDrawn = now;
     }
-    if (this.snow.length) {
-      for (const f of this.snow) { f.position.y -= 0.004; if (f.position.y < 1.17) f.position.y = 2.3; }
-      if (this.book) this.book.rotation.y = 0.25 + Math.sin(now / 900) * 0.05;
-      this.dirty = true;
-    }
+    if (this.atHome) this.setCam([HOME_AT[0] + Math.sin(s * 0.25) * 0.06, HOME_AT[1]], Math.sin(s * 0.2) * 0.03, 0, HOME_PITCH, HOME_EYE);
+    if (this.studyShown) { this.animateStudy(s); this.dirty = true; }
+    if (this.endRoom) { this.endRoom.update(s); this.dirty = true; }
     if (this.dirty || this.busy) {
-      this.renderer.render(this.scene, this.camera);
+      this.draw();
       this.dirty = false;
     }
     this.raf = requestAnimationFrame(this.loop);

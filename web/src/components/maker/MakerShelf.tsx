@@ -85,7 +85,7 @@ export function MakerShelf({ onStart, look = "card" }: { onStart: () => void; lo
   return (
     <div className={look === "card" ? styles.post : undefined}>
       {look === "tag" ? (
-        <NoteTag label={LABEL} name={NAME} line="운영자의 책갈피함" onClick={openSheet} />
+        <NoteTag kind="gift" label={LABEL} name={NAME} onClick={openSheet} />
       ) : (
         <button type="button" className={styles.peek} aria-label={LABEL} onClick={openSheet}>
           <span className={styles.art}><RodPeek className={styles.drawing} /></span>
