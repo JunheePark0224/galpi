@@ -24,7 +24,7 @@ export function Mailbox({ look = "card" }: { look?: NoteLook } = {}) {
   return (
     <div className={look === "card" ? styles.post : undefined}>
       {look === "tag" ? (
-        <NoteTag label={LABEL} name={TITLE} line="써 보고 느낀 점" onClick={() => setOpen(true)} />
+        <NoteTag kind="letter" label={LABEL} name={TITLE} onClick={() => setOpen(true)} />
       ) : (
         <button type="button" className={styles.slot} aria-label={LABEL} onClick={() => setOpen(true)}>
           <MailSlot className={styles.plate} />

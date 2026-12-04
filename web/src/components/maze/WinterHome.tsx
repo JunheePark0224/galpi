@@ -18,10 +18,11 @@ const books = (n: number) => `${n.toLocaleString("ko-KR")}권`;
 const NOTE_ID = "winter-start-note";
 
 /**
- * S-01 as the winter study (F-32 · DESIGN C-37, 12-03): the title over the 3D room (Stage, behind), and the home's buttons
- * as things in it — the title on a wooden plaque from the beam, the paper sign in the doorway is [갈피 잡으러 가기], paper
- * tags hang on the owl (소식통), the mailbox
- * (우체통) and the tree (책갈피 구경). The same names, sheets and events as the plain S-01 (Home), which shows until the
+ * S-01 as the winter study (F-32 · DESIGN C-37, 12-03 · 12-04 mockups/2026-12-04-in-world): the title over the 3D room
+ * (Stage, behind), and the home's buttons as parts of the things in it — the title on a wooden plaque from the beam, a
+ * wooden signpost by the red carpet pointing to the door is [갈피 잡으러 가기], the owl holds out a newspaper (소식통), a
+ * letter is tied to the mailbox post (우체통), a kraft tag hangs on the box of bookmarks (책갈피 구경). Each pin's `data-ax`
+ * / `data-ay` say which point of it sits on its thing (0–1 of its width and height). The same names, sheets and events as the plain S-01 (Home), which shows until the
  * study's first frame is drawn and whenever the 3D view cannot run.
  */
 export function WinterHome({ onStart, library = null, pins }: Props) {
@@ -41,24 +42,24 @@ export function WinterHome({ onStart, library = null, pins }: Props) {
       </section>
       <div ref={pins} className={styles.pins}>
         <div className={styles.pin} data-pin="door">
-          <div className={styles.at}>
-            <div className={styles.sign}>
-              <span className={styles.cords} aria-hidden="true" />
+          <div className={styles.at} data-ax="0.5" data-ay="1">
+            <div className={styles.post} data-post="">
               <button type="button" className={styles.go} aria-label={START_LABEL} aria-describedby={NOTE_ID} onClick={() => onStart("home")}>
                 <span aria-hidden="true">{START_LABEL}</span>
                 <small id={NOTE_ID}>{START_NOTE}</small>
               </button>
+              <span className={styles.stick} aria-hidden="true" />
             </div>
           </div>
         </div>
         <div className={styles.pin} data-pin="owl">
-          <div className={styles.at} data-up=""><NewsOwl look="tag" /></div>
+          <div className={styles.at} data-ax="0" data-ay="0.5"><NewsOwl look="tag" /></div>
         </div>
         <div className={styles.pin} data-pin="mail">
-          <div className={styles.at}><Mailbox look="tag" /></div>
+          <div className={styles.at} data-ax="0.5" data-ay="0.5"><Mailbox look="tag" /></div>
         </div>
         <div className={styles.pin} data-pin="tree">
-          <div className={styles.at}><MakerShelf look="tag" onStart={() => onStart("maker_shelf")} /></div>
+          <div className={styles.at} data-ax="0.78" data-ay="0"><MakerShelf look="tag" onStart={() => onStart("maker_shelf")} /></div>
         </div>
       </div>
     </div>

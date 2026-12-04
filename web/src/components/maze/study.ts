@@ -1,191 +1,176 @@
 import * as THREE from "three";
+import type { StudyTextures } from "./studyTextures";
+import { batchGlows, mergeStatic, type Glow } from "./merge";
+import { blobShadow, bookmarkBox, bow, buildOwl, buildTree, candle, garland, lit, mesh, present, rounded, sprite, std, stocking, type Owl } from "./props";
 
 /**
- * DESIGN C-37 (F-32, 12-03): the study the walk starts in — its front wall (z = FRONT) has the doorway onto the maze's
- * first corridor (x = 0). Left of the door the brick fireplace (fire, mantel with candles, books and the owl), right the
- * tree hung with bookmarks (winter only; otherwise a stand of bookmarks), the red mailbox on the floor, an armchair and a
- * rug. Winter adds the garland and lights over the door, the wreath, and presents (12-03 user: no window over the door — the home's title plaque hangs there).
+ * DESIGN C-37 (F-32, 12-03 · 12-04 3차 mockups/2026-12-04-winter-real · in-world): the study the walk starts in — its front
+ * wall (z = FRONT) has the doorway onto the maze's first corridor (x = 0). Left of the door the brick fireplace (fire and
+ * embers, a mantel with the owl on two books, candles, stockings, a garland with lights, the wreath), right the tree with
+ * gold balls, bookmarks and lights (winter only; otherwise a stand of bookmarks), presents and the box of bookmarks; the
+ * mailbox by the hearth, an armchair, a plaid rug, and a red carpet with gold chevrons from the rug through the door.
+ * The home's buttons are parts of their things (PINS): the signpost by the carpet, the owl's newspaper, the letter on the
+ * mailbox post, the tag on the box of bookmarks.
  */
 export const FRONT = 2.6;
 const DEPTH = 7.2, WIDTH = 6.4, HEIGHT = 3.3;
-const FIRE_X = -1.5, FIRE_W = 1.45, DOOR_W = 1.3, DOOR_H = 2.3, TREE_X = 1.3;
-const MAIL: readonly [number, number] = [-0.52, FRONT + 3.1];
-const SPINES = ["#A94C60", "#44548F", "#4A7456", "#B8912F", "#7E5595", "#2B7178", "#8E3A3A"];
+const FX = -1.5, DOOR_W = 1.3, DOOR_H = 2.3, TX = 1.3, TZ = FRONT + 0.95;
+const MAIL: readonly [number, number] = [-0.6, FRONT + 1.45];
+const BOX: readonly [number, number] = [TX - 0.72, TZ + 0.72];
 
-/** Where the home's buttons hang (DESIGN C-37): the door sign, the owl, the mailbox, the tree (or the bookmark stand). */
+/** Where the home's buttons are (DESIGN C-37 12-04): the signpost's foot, beside the owl, the mailbox post, the box's tag. */
 export const PINS = {
-  door: new THREE.Vector3(0, 1.95, FRONT + 0.02),
-  owl: new THREE.Vector3(FIRE_X + 0.38, 2.0, FRONT + 0.66),
-  mail: new THREE.Vector3(MAIL[0], 0.86, MAIL[1]),
-  tree: new THREE.Vector3(TREE_X - 0.3, 1.05, FRONT + 1.5),
+  door: new THREE.Vector3(0.36, 0, FRONT + 1.4),
+  owl: new THREE.Vector3(FX + 0.5, 1.72, FRONT + 0.95),
+  mail: new THREE.Vector3(MAIL[0], 0.52, MAIL[1] + 0.05),
+  tree: new THREE.Vector3(BOX[0] - 0.16, 0.2, BOX[1] + 0.16),
 } as const;
 export type PinName = keyof typeof PINS;
+/** The things that are buttons: outlined in gold while their button is there (C-37 12-04). */
+export type Outlined = Exclude<PinName, "door">;
 
-/** The camera at home: in the room, facing the door. */
-export const HOME_AT: readonly [number, number] = [0, FRONT + 5.3];
+/** The camera at home: in the room, facing the door, a little toward the fireplace. */
+export const HOME_AT: readonly [number, number] = [-0.4, FRONT + 5.2];
 export const HOME_EYE = 1.5;
 export const HOME_PITCH = -0.1;
+/** The camera's field of view (world.ts): the halos drawn as points are sized for it. */
+export const HOME_FOV = 80;
+
+export interface Flame { sprite: THREE.Sprite; x: number; w: number; h: number; ph: number }
 
 export interface StudyParts {
   group: THREE.Group;
-  lights: THREE.PointLight[];
-  flames: THREE.Mesh[];
-  twinkle: THREE.Mesh[];
-  snow: THREE.Mesh[];
-  owl: THREE.Object3D;
+  lights: THREE.Light[];
+  flames: Flame[];
+  /** Halos of the lights and candles: they breathe. */
+  glows: Glow[];
+  owl: Owl;
   fire: THREE.PointLight;
+  things: Record<Outlined, THREE.Object3D>;
 }
 
-export interface StudyMaterials {
-  shelf: (len: number) => THREE.Material;
-  floor: (len: number) => THREE.Material;
-}
-
-function brickTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
-  const g = c.getContext("2d") as CanvasRenderingContext2D;
-  g.fillStyle = "#6E3B2C";
-  g.fillRect(0, 0, 256, 256);
-  for (let r = 0; r < 16; r++) {
-    for (let k = -1; k < 5; k++) {
-      g.fillStyle = ["#9A4E3A", "#8A4433", "#A65A43", "#7F3E2F"][(r * 7 + k * 3) & 3];
-      g.fillRect(k * 64 + (r % 2) * 32 + 2, r * 16 + 2, 60, 12);
-    }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-
-export function buildStudy(mats: StudyMaterials, winter: boolean): StudyParts {
+export function buildStudy(t: StudyTextures, winter: boolean): StudyParts {
   const g = new THREE.Group();
-  const lam = (c: string) => new THREE.MeshLambertMaterial({ color: c });
-  const glow = (c: string) => new THREE.MeshBasicMaterial({ color: c });
-  const box = (w: number, h: number, d: number, m: THREE.Material) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  const plane = (w: number, h: number, m: THREE.Material) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
-  const ball = (r: number, m: THREE.Material) => new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m);
-  const parts = { flames: [] as THREE.Mesh[], twinkle: [] as THREE.Mesh[], snow: [] as THREE.Mesh[] };
+  const glows: THREE.Sprite[] = [], flames: Flame[] = [];
   const zc = FRONT + DEPTH / 2;
-  const wood = lam("#5A3420"), dark = lam("#3A2214");
+  const wood = std("#5A3420", 0.6, null, { envMapIntensity: 0.5 });
+  const plane = (w: number, h: number, m: THREE.Material, p: readonly [number, number, number]) => mesh(new THREE.PlaneGeometry(w, h), m, p);
 
   // floor, ceiling and beams, the shelf walls
-  const F = plane(WIDTH, DEPTH, mats.floor(DEPTH)); F.rotation.x = -Math.PI / 2; F.position.set(0, 0, zc); g.add(F);
-  const C = plane(WIDTH, DEPTH, lam("#4A2C1A")); C.rotation.x = Math.PI / 2; C.position.set(0, HEIGHT, zc); g.add(C);
-  for (let i = 0; i < 5; i++) { const b = box(WIDTH, 0.16, 0.22, dark); b.position.set(0, HEIGHT - 0.1, FRONT + 0.8 + i * 1.5); g.add(b); }
+  const F = plane(WIDTH, DEPTH, std("#ffffff", 0.62, t.floor, { envMapIntensity: 0.4 }), [0, 0, zc]); F.rotation.x = -Math.PI / 2; g.add(F);
+  const C = plane(WIDTH, DEPTH, std("#2E1B10", 0.9), [0, HEIGHT, zc]); C.rotation.x = Math.PI / 2; g.add(C);
+  const beam = std("#3A2214", 0.8);
+  for (let i = 0; i < 5; i++) g.add(mesh(new THREE.BoxGeometry(WIDTH, 0.18, 0.24), beam, [0, HEIGHT - 0.1, FRONT + 0.8 + i * 1.5]));
   ([[-WIDTH / 2, Math.PI / 2], [WIDTH / 2, -Math.PI / 2]] as const).forEach(([x, r]) => {
-    const w = plane(DEPTH, HEIGHT, mats.shelf(DEPTH)); w.position.set(x, HEIGHT / 2, zc); w.rotation.y = r; g.add(w);
+    const w = plane(DEPTH, HEIGHT, std("#ffffff", 0.85, t.shelf(DEPTH)), [x, HEIGHT / 2, zc]); w.rotation.y = r; g.add(w);
   });
-  const back = plane(WIDTH, HEIGHT, mats.shelf(WIDTH)); back.position.set(0, HEIGHT / 2, FRONT + DEPTH); back.rotation.y = Math.PI; g.add(back);
-
-  // the front wall: shelves either side of the doorway, the lintel, the frame
+  const back = plane(WIDTH, HEIGHT, std("#ffffff", 0.85, t.shelf(WIDTH)), [0, HEIGHT / 2, FRONT + DEPTH]); back.rotation.y = Math.PI; g.add(back);
   const side = (WIDTH - DOOR_W) / 2;
-  [-1, 1].forEach((s) => { const p = plane(side, HEIGHT, mats.shelf(side)); p.position.set(s * (DOOR_W / 2 + side / 2), HEIGHT / 2, FRONT); g.add(p); });
-  const lintel = plane(DOOR_W, HEIGHT - DOOR_H, wood); lintel.position.set(0, DOOR_H + (HEIGHT - DOOR_H) / 2, FRONT); g.add(lintel);
-  [-1, 1].forEach((s) => { const post = box(0.14, DOOR_H, 0.2, wood); post.position.set(s * (DOOR_W / 2 + 0.07), DOOR_H / 2, FRONT + 0.05); g.add(post); });
-  const head = box(DOOR_W + 0.42, 0.16, 0.24, wood); head.position.set(0, DOOR_H + 0.08, FRONT + 0.06); g.add(head);
+  ([-1, 1] as const).forEach((s) => g.add(plane(side, HEIGHT, std("#ffffff", 0.85, t.shelf(side)), [s * (DOOR_W / 2 + side / 2), HEIGHT / 2, FRONT])));
+  g.add(plane(DOOR_W, HEIGHT - DOOR_H, wood, [0, DOOR_H + (HEIGHT - DOOR_H) / 2, FRONT]));
+  ([-1, 1] as const).forEach((s) => g.add(mesh(rounded(0.16, DOOR_H, 0.22, 0.03), wood, [s * (DOOR_W / 2 + 0.08), DOOR_H / 2, FRONT + 0.06])));
+  g.add(mesh(rounded(DOOR_W + 0.5, 0.18, 0.28, 0.04), wood, [0, DOOR_H + 0.09, FRONT + 0.07]));
 
-  // the fireplace
-  const fireX = FIRE_X;
-  const chim = box(FIRE_W, HEIGHT, 0.5, new THREE.MeshLambertMaterial({ map: brickTexture() })); chim.position.set(fireX, HEIGHT / 2, FRONT + 0.25); g.add(chim);
-  const mouth = box(1.0, 0.8, 0.3, glow("#1A0E08")); mouth.position.set(fireX, 0.48, FRONT + 0.38); g.add(mouth);
-  const hearth = box(FIRE_W + 0.3, 0.12, 0.5, lam("#4A2C1A")); hearth.position.set(fireX, 0.06, FRONT + 0.65); g.add(hearth);
-  const mantel = box(FIRE_W + 0.3, 0.12, 0.62, wood); mantel.position.set(fireX, 1.3, FRONT + 0.55); g.add(mantel);
-  ([[-0.18, 0.06], [0.16, 0.1]] as const).forEach(([dx, rot]) => {
-    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 10), wood); log.rotation.z = Math.PI / 2; log.rotation.y = rot; log.position.set(fireX + dx * 0.3, 0.2, FRONT + 0.48); g.add(log);
+  // the red carpet from the rug through the door, gold chevrons pointing in (C-37 12-04: the way to 갈피 잡으러 가기)
+  const runMap = t.chevron(3.6);
+  const runner = plane(0.6, 3.6, new THREE.MeshStandardMaterial({ map: runMap, emissiveMap: runMap, emissive: "#FFB860", emissiveIntensity: 0.55, roughness: 0.95 }), [0, 0.012, FRONT + 0.2]);
+  runner.rotation.x = -Math.PI / 2; g.add(runner);
+
+  // the fireplace: brick breast, stone surround, mantel, firebox glowing, logs, embers, flames
+  g.add(mesh(new THREE.BoxGeometry(1.7, HEIGHT, 0.5), new THREE.MeshStandardMaterial({ map: t.brick, bumpMap: t.brickBump, bumpScale: 2, roughness: 0.92 }), [FX, HEIGHT / 2, FRONT + 0.25]));
+  const stone = std("#D8CBB2", 0.75);
+  ([-1, 1] as const).forEach((s) => g.add(mesh(rounded(0.2, 1.24, 0.16, 0.02), stone, [FX + s * 0.66, 0.62, FRONT + 0.56])));
+  g.add(mesh(rounded(1.5, 0.2, 0.14, 0.02), stone, [FX, 1.16, FRONT + 0.56]));
+  g.add(mesh(rounded(1.95, 0.1, 0.46, 0.03), std("#4A2A18", 0.45, null, { envMapIntensity: 0.6 }), [FX, 1.31, FRONT + 0.6]));
+  g.add(mesh(new THREE.BoxGeometry(1.12, 0.96, 0.3), std("#0E0704", 1), [FX, 0.48, FRONT + 0.36]));
+  g.add(plane(1.1, 0.95, new THREE.MeshStandardMaterial({ map: t.brick, color: "#5A2A1A", roughness: 1, emissive: "#FF6A20", emissiveIntensity: 0.18, emissiveMap: t.brick }), [FX, 0.48, FRONT + 0.52]));
+  g.add(mesh(rounded(2.0, 0.1, 0.62, 0.03), stone, [FX, 0.05, FRONT + 0.78]));
+  const bark = std("#3E2616", 1);
+  ([[-0.2, 0.15, 0.1], [0.18, 0.15, -0.12], [0, 0.27, 0.3]] as const).forEach(([dx, y, ry]) => {
+    const l = mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.78, 12), bark, [FX + dx, y, FRONT + 0.68]); l.rotation.set(0, ry, Math.PI / 2); g.add(l);
   });
-  ([["#FF8A2B", 0.3, 0.5, -0.12], ["#FFB347", 0.24, 0.42, 0.12], ["#FFE08A", 0.14, 0.3, 0], ["#FF7A1F", 0.18, 0.36, 0.28], ["#FF9A3C", 0.16, 0.32, -0.3]] as const).forEach(([c, r, h, dx]) => {
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9 }));
-    fl.position.set(fireX + dx, 0.2 + h / 2, FRONT + 0.46); fl.userData.h = h; g.add(fl); parts.flames.push(fl);
-  });
-  [-0.65, 0.68].forEach((dx) => {
-    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), lam("#F3E6CC")); candle.position.set(fireX + dx, 1.47, FRONT + 0.6); g.add(candle);
-    const flame = ball(0.03, glow("#FFD27A")); flame.position.set(fireX + dx, 1.62, FRONT + 0.6); g.add(flame); parts.twinkle.push(flame);
-  });
-  ["#8E3A3A", "#44548F", "#4A7456"].forEach((c, i) => { const b = box(0.32, 0.06, 0.22, lam(c)); b.position.set(fireX - 0.35, 1.39 + i * 0.06, FRONT + 0.62); b.rotation.y = i * 0.2; g.add(b); });
-  const gbook = box(0.3, 0.42, 0.06, lam("#7A4A2E")); gbook.position.set(fireX - 0.02, 1.57, FRONT + 0.4); gbook.rotation.y = -0.15; g.add(gbook);
+  const ember = new THREE.SphereGeometry(1, 8, 6);
+  for (let i = 0; i < 26; i++) {
+    const e = mesh(ember, lit(3 + (i % 5) * 0.4, 0.9, 0.15), [FX + ((i * 0.37) % 1 - 0.5) * 0.8, 0.12 + ((i * 0.53) % 1) * 0.06, FRONT + 0.62 + ((i * 0.71) % 1) * 0.15]);
+    e.scale.setScalar(0.02 + ((i * 0.29) % 1) * 0.02); g.add(e);
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = FX + (i - 4) * 0.09;
+    const s = sprite(t.flame, new THREE.Color(1, 0.75, 0.45), 1, [x, 0.42, FRONT + 0.7 + (i % 3) * 0.03]);
+    g.add(s); flames.push({ sprite: s, x, w: 0.22 + ((i * 0.41) % 1) * 0.12, h: 0.42 + ((i * 0.67) % 1) * 0.3, ph: i * 1.3 });
+  }
+  g.add(sprite(t.glow, new THREE.Color(1, 0.5, 0.2), 1.1, [FX, 0.45, FRONT + 0.75], 0.3));
 
-  // the owl on the mantel (소식통)
-  const owl = new THREE.Group(); const fur = lam("#8A6440"), pale = lam("#E8D6B0");
-  const body = ball(0.13, fur); body.scale.set(1, 1.2, 0.9); owl.add(body);
-  const belly = ball(0.09, pale); belly.position.set(0, -0.02, 0.07); belly.scale.set(1, 1.2, 0.6); owl.add(belly);
-  const headM = ball(0.11, fur); headM.position.y = 0.18; owl.add(headM);
-  [-1, 1].forEach((s) => {
-    const eye = ball(0.035, pale); eye.position.set(s * 0.045, 0.2, 0.085); owl.add(eye);
-    const pupil = ball(0.016, glow("#2A1208")); pupil.position.set(s * 0.045, 0.2, 0.115); owl.add(pupil);
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 6), fur); ear.position.set(s * 0.07, 0.3, 0); owl.add(ear);
-  });
-  owl.scale.setScalar(1.5); owl.position.set(fireX + 0.38, 1.56, FRONT + 0.66); g.add(owl);
-
-  // the mailbox (우체통)
-  const mail = new THREE.Group();
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 10), dark); post.position.y = 0.37; mail.add(post);
-  const red = lam("#B3263A");
-  const mbox = box(0.42, 0.34, 0.3, red); mbox.position.y = 0.88; mail.add(mbox);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.42, 16, 1, false, 0, Math.PI), red); roof.rotation.z = Math.PI / 2; roof.position.y = 1.05; mail.add(roof);
-  const slot = box(0.22, 0.03, 0.01, glow("#2A1208")); slot.position.set(0, 0.95, 0.152); mail.add(slot);
-  const letter = box(0.2, 0.12, 0.005, lam("#FBF4E4")); letter.position.set(0.02, 1.0, 0.155); letter.rotation.z = 0.1; mail.add(letter);
-  mail.position.set(MAIL[0], 0, MAIL[1]); mail.rotation.y = 0.35; g.add(mail);
-
-  // the armchair, blanket and rug
-  const chair = new THREE.Group(); const velvet = lam("#6B2F3A");
-  const seat = box(0.9, 0.42, 0.85, velvet); seat.position.y = 0.21; chair.add(seat);
-  const backr = box(0.9, 0.85, 0.2, velvet); backr.position.set(0, 0.62, 0.35); chair.add(backr);
-  [-1, 1].forEach((s) => { const arm = box(0.16, 0.6, 0.85, velvet); arm.position.set(s * 0.45, 0.42, 0); chair.add(arm); });
-  chair.position.set(-1.95, 0, FRONT + 2.9); chair.rotation.y = -2.5; g.add(chair);
-  const blanket = box(0.6, 0.05, 0.5, lam("#D9C49A")); blanket.position.set(-1.9, 0.45, FRONT + 2.85); blanket.rotation.y = -2.2; g.add(blanket);
-  const rug = new THREE.Mesh(new THREE.CircleGeometry(0.8, 40), lam("#7E3B33")); rug.rotation.x = -Math.PI / 2; rug.position.set(-0.2, 0.012, FRONT + 1.9); g.add(rug);
-  const rim = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.69, 40), lam("#B8912F")); rim.rotation.x = -Math.PI / 2; rim.position.set(-0.2, 0.014, FRONT + 1.9); g.add(rim);
-
-  const tz = FRONT + 0.95;
+  // the mantel: garland and lights, candles on the right, the owl on two books, the wreath upper left, two stockings
+  g.add(garland(t, [new THREE.Vector3(FX - 0.98, 1.0, FRONT + 0.84), new THREE.Vector3(FX - 0.9, 1.38, FRONT + 0.82), new THREE.Vector3(FX, 1.4, FRONT + 0.84),
+    new THREE.Vector3(FX + 0.9, 1.38, FRONT + 0.82), new THREE.Vector3(FX + 0.98, 1.0, FRONT + 0.84)], winter ? 16 : 0, winter ? 14 : 0, glows));
+  ([[0.3, "#9E1E26", 0.78], [0.22, "#B3262E", 0.65], [0.16, "#9E1E26", 0.55], [0.36, "#EFE4CF", 0.3]] as const).forEach(([h, c, dx]) => g.add(candle(t, h, c, [FX + dx, 1.36, FRONT + 0.6], glows)));
+  g.add(mesh(rounded(0.46, 0.06, 0.3, 0.01), std("#2F4A6E", 0.7), [FX + 0.05, 1.39, FRONT + 0.62]));
+  g.add(mesh(rounded(0.42, 0.06, 0.28, 0.01), std("#7A2E2E", 0.7), [FX + 0.05, 1.45, FRONT + 0.62]));
+  const owl = buildOwl(t);
+  owl.group.scale.setScalar(2.1); owl.group.position.set(FX + 0.05, 1.48, FRONT + 0.62); owl.group.rotation.y = 0.25; g.add(owl.group);
+  ([[-1, 1.24, FRONT + 0.66], [1, 1.24, FRONT + 0.66]] as const).forEach(([s, y, z]) => g.add(stocking(t, [FX + s * 0.64, y, z], s > 0)));
   if (winter) {
-    // garland and lights over the door, the wreath
-    for (let i = 0; i <= 22; i++) {
-      const t = i / 22, x = -DOOR_W / 2 - 0.25 + t * (DOOR_W + 0.5), y = DOOR_H + 0.18 - Math.sin(t * Math.PI) * 0.22;
-      const leaf = ball(0.09, lam(i % 2 ? "#2F5E3A" : "#3D7148")); leaf.position.set(x, y, FRONT + 0.16); g.add(leaf);
-      if (i % 2 === 0) { const b = ball(0.03, glow("#FFD9A0")); b.position.set(x, y - 0.08, FRONT + 0.24); g.add(b); parts.twinkle.push(b); }
-    }
-    const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.07, 8, 24), lam("#2F5E3A")); wreath.position.set(fireX, 2.1, FRONT + 0.51); g.add(wreath);
-    const bow = ball(0.06, lam("#B3263A")); bow.position.set(fireX, 1.86, FRONT + 0.56); g.add(bow);
-    // the tree, hung with bookmarks
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.34, 14), lam("#8E3A3A")); pot.position.set(TREE_X, 0.17, tz); g.add(pot);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.4, 8), wood); trunk.position.set(TREE_X, 0.45, tz); g.add(trunk);
-    ([[0.66, 0.9, 0.95], [0.53, 0.8, 1.5], [0.39, 0.7, 2.0], [0.24, 0.55, 2.42]] as const).forEach(([r, h, y], i) => {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), lam(i % 2 ? "#2F5E3A" : "#356B43")); cone.position.set(TREE_X, y, tz); g.add(cone);
-    });
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), glow("#FFD35A")); star.position.set(TREE_X, 2.78, tz); g.add(star); parts.twinkle.push(star);
-    for (let i = 0; i < 38; i++) {
-      const y = 0.75 + (i / 38) * 1.75, rad = 0.63 * (1 - (y - 0.6) / 2.2) + 0.03, a = i * 2.39;
-      if (Math.sin(a) < -0.2) continue;
-      const p = new THREE.Vector3(TREE_X + Math.cos(a) * rad, y, tz + Math.sin(a) * rad);
-      if (i % 3 === 0) {
-        const bm = plane(0.07, 0.15, lam(i % 2 ? "#F3E3C3" : "#FBF7EE")); bm.position.copy(p); bm.position.z += 0.02;
-        bm.lookAt(TREE_X + Math.cos(a) * 3, y, tz + Math.sin(a) * 3); g.add(bm);
-        const top = plane(0.07, 0.04, lam(SPINES[i % SPINES.length])); top.position.copy(bm.position); top.position.y += 0.055; top.quaternion.copy(bm.quaternion); top.translateZ(0.002); g.add(top);
-      } else if (i % 3 === 1) {
-        const o = ball(0.05, lam(["#B3263A", "#D4A23A", "#EFE4CF"][i % 3])); o.position.copy(p); g.add(o);
-      } else {
-        const l = ball(0.025, glow("#FFE3A0")); l.position.copy(p); g.add(l); parts.twinkle.push(l);
-      }
-    }
-    ([["#B3263A", 0.3], ["#3A6684", 0.24], ["#D4A23A", 0.2]] as const).forEach(([c, s], i) => {
-      const gift = box(s, s * 0.8, s, lam(c)); gift.position.set(TREE_X - 0.45 + i * 0.36, s * 0.4, tz + 0.55 + (i % 2) * 0.2); gift.rotation.y = i * 0.5; g.add(gift);
-      const rib = box(s + 0.01, 0.03, 0.04, lam("#F3E6CC")); rib.position.copy(gift.position); rib.position.y += s * 0.4; rib.rotation.y = gift.rotation.y; g.add(rib);
-    });
-  } else {
-    // out of season: a wooden stand of bookmarks where the tree stands
-    const pole = box(0.08, 1.8, 0.08, wood); pole.position.set(TREE_X, 0.9, tz); g.add(pole);
-    const bar = box(0.9, 0.06, 0.06, wood); bar.position.set(TREE_X, 1.75, tz); g.add(bar);
-    for (let i = 0; i < 5; i++) {
-      const bm = plane(0.12, 0.3, lam("#FBF7EE")); bm.position.set(TREE_X - 0.36 + i * 0.18, 1.52, tz + 0.04); g.add(bm);
-      const top = plane(0.12, 0.08, lam(SPINES[i])); top.position.set(TREE_X - 0.36 + i * 0.18, 1.62, tz + 0.045); g.add(top);
-    }
+    const ring: THREE.Vector3[] = [];
+    for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2; ring.push(new THREE.Vector3(FX - 0.45 + Math.cos(a) * 0.24, 2.1 + Math.sin(a) * 0.24, FRONT + 0.56)); }
+    g.add(garland(t, ring, 10, 10, glows));
+    const b = bow(); b.position.set(FX - 0.45, 1.86, FRONT + 0.6); g.add(b);
+    // candles on the hearth
+    ([[0.34, -1.05, 0.98], [0.24, -0.92, 1.06], [0.16, -1.12, 1.1]] as const).forEach(([h, dx, z]) => g.add(candle(t, h, "#9E1E26", [FX + dx, 0.1, FRONT + z], glows)));
+    // garland and lights over the door, bows at its ends
+    const arch: THREE.Vector3[] = [];
+    for (let i = 0; i <= 12; i++) { const u = i / 12; arch.push(new THREE.Vector3(-DOOR_W / 2 - 0.3 + u * (DOOR_W + 0.6), DOOR_H + 0.25 - Math.sin(u * Math.PI) * 0.22 + (i === 0 || i === 12 ? -0.4 : 0), FRONT + 0.24)); }
+    g.add(garland(t, arch, 18, 12, glows));
+    ([-1, 1] as const).forEach((s) => { const d = bow(); d.position.set(s * (DOOR_W / 2 + 0.28), DOOR_H + 0.08, FRONT + 0.3); g.add(d); });
   }
 
-  // lights: the fire (flickers), the tree or stand, and the room
-  const fire = new THREE.PointLight("#FF9A4A", 7, 7, 1.4); fire.position.set(fireX, 0.7, FRONT + 1.1); g.add(fire);
-  const treeLight = new THREE.PointLight("#FFC98A", 2.5, 4, 1.4); treeLight.position.set(TREE_X - 0.4, 1.4, tz + 0.7); g.add(treeLight);
-  const room = new THREE.PointLight("#FFD58A", 2, 9, 1.2); room.position.set(0, 2.6, FRONT + 4.5); g.add(room);
-  return { group: g, lights: [fire, treeLight, room], flames: parts.flames, twinkle: parts.twinkle, snow: parts.snow, owl, fire };
+  // the mailbox (우체통) by the hearth
+  const mail = new THREE.Group(), red = std("#B3263A", 0.4, null, { envMapIntensity: 0.8 });
+  mail.add(mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.75, 14), std("#2E1A0E", 0.6), [0, 0.37, 0]));
+  mail.add(mesh(rounded(0.42, 0.34, 0.3, 0.04), red, [0, 0.88, 0]));
+  const roof = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.42, 24, 1, false, 0, Math.PI), red, [0, 1.05, 0]); roof.rotation.z = Math.PI / 2; mail.add(roof);
+  mail.add(mesh(new THREE.BoxGeometry(0.22, 0.03, 0.012), std("#C9A24A", 0.3, null, { metalness: 1 }), [0, 0.95, 0.152]));
+  mail.add(mesh(new THREE.SphereGeometry(0.045, 14, 10), std("#B01E28", 0.3), [0.12, 1.2, 0.05]));
+  mail.position.set(MAIL[0], 0, MAIL[1]); mail.rotation.y = 0.25; g.add(mail);
+  g.add(blobShadow(t, 0.7, 0.6, [MAIL[0], 0.006, MAIL[1]]));
+
+  // the rug and the armchair
+  const rug = mesh(new THREE.CircleGeometry(0.95, 56), std("#ffffff", 0.95, t.plaid("#6E2A26", "#C9A24A", "#2A1A10")), [-0.2, 0.008, FRONT + 1.9]); rug.rotation.x = -Math.PI / 2; g.add(rug);
+  const chair = new THREE.Group(), velvet = std("#5E2230", 0.9);
+  chair.add(mesh(rounded(0.95, 0.44, 0.9, 0.08), velvet, [0, 0.24, 0]));
+  chair.add(mesh(rounded(0.95, 0.95, 0.22, 0.09), velvet, [0, 0.66, 0.36]));
+  ([-1, 1] as const).forEach((s) => chair.add(mesh(rounded(0.18, 0.62, 0.9, 0.08), velvet, [s * 0.46, 0.44, 0])));
+  chair.add(mesh(rounded(0.6, 0.05, 0.55, 0.02), std("#ffffff", 1, t.plaid("#D9C49A", "#8E3A3A", "#3A2A1A")), [0.05, 0.5, 0.05]));
+  chair.position.set(-1.6, 0, FRONT + 3.0); chair.rotation.y = -2.4; g.add(chair);
+  g.add(blobShadow(t, 1.4, 1.4, [-1.6, 0.005, FRONT + 3.0]));
+
+  // the tree (winter) or a stand of bookmarks; the box of bookmarks (책갈피 구경) in front of it
+  if (winter) {
+    const tree = buildTree(t); tree.group.position.set(TX, 0.18, TZ); g.add(tree.group); glows.push(...tree.twinkle);
+    g.add(mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.36, 24), std("#8A6A3A", 0.6, null, { metalness: 0.5 }), [TX, 0.18, TZ]));
+    const skirt = mesh(new THREE.CircleGeometry(0.9, 48), std("#ffffff", 0.95, t.plaid("#E8DCC4", "#A8262E", "#2E5E38")), [TX, 0.006, TZ]); skirt.rotation.x = -Math.PI / 2; g.add(skirt);
+    ([[0.3, 0.24, 0.28, "#8E1C24", "#E8C46A", -0.55, 0.55, 0.3], [0.22, 0.3, 0.22, "#1F4A30", "#E8C46A", -0.2, 0.75, -0.2], [0.34, 0.16, 0.26, "#E9DFC9", "#A8202A", 0.25, 0.62, 0.5],
+      [0.18, 0.18, 0.18, "#C9A24A", "#7A1C22", 0.0, 0.95, 0.9], [0.26, 0.2, 0.2, "#2F4A6E", "#E9DFC9", -0.75, 0.85, -0.5]] as const).forEach(([w, h, d, p, r, dx, dz, ry]) => {
+      const gift = present(w, h, d, p, r); gift.position.set(TX + dx, 0, TZ + dz); gift.rotation.y = ry; g.add(gift);
+    });
+  } else {
+    const pole = mesh(new THREE.BoxGeometry(0.08, 1.8, 0.08), wood, [TX, 0.9, TZ]); g.add(pole);
+    g.add(mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), wood, [TX, 1.75, TZ]));
+    const paper = std("#FBF4E4", 0.8);
+    ["#A94C60", "#44548F", "#4A7456", "#B8912F", "#7E5595"].forEach((c, i) => {
+      g.add(mesh(new THREE.PlaneGeometry(0.12, 0.3), paper, [TX - 0.36 + i * 0.18, 1.52, TZ + 0.04]));
+      g.add(mesh(new THREE.PlaneGeometry(0.12, 0.08), std(c, 0.8), [TX - 0.36 + i * 0.18, 1.62, TZ + 0.045]));
+    });
+  }
+  const box = bookmarkBox(winter); box.position.set(BOX[0], 0, BOX[1]); box.rotation.y = 0.35; g.add(box);
+  g.add(blobShadow(t, 0.7, 0.6, [BOX[0], 0.007, BOX[1]]));
+
+  // lights: the fire (flickers, and lights the owl above it), the tree or stand, the room — every light in the scene is
+  // paid for on every pixel of the maze too (a fixed count, world.ts), so no more than these
+  const fire = new THREE.PointLight("#FF8A3A", 6, 8, 1.8); fire.position.set(FX, 0.6, FRONT + 1.1); g.add(fire);
+  const treeLight = new THREE.PointLight("#FFC07A", winter ? 2.5 : 1.2, 4, 1.8); treeLight.position.set(TX - 0.3, 1.4, TZ + 0.9); g.add(treeLight);
+  const room = new THREE.PointLight("#FFCF8A", 1.6, 9, 1.6); room.position.set(0, 2.7, FRONT + 4.6); g.add(room);
+  mergeStatic(g, [owl.group, mail, box]);   // the still things in a few draw calls; the owl moves, the buttons' things are outlined
+  const halos = batchGlows(g, glows, HOME_FOV);
+  return { group: g, lights: [fire, treeLight, room], flames, glows: halos, owl, fire, things: { owl: owl.group, mail, tree: box } };
 }

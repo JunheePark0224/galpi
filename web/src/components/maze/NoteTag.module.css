@@ -1,22 +1,52 @@
-/* DESIGN C-37: a paper tag on a string, hung on the mailbox, the owl or the tree (2026-12-03-winter-study mockup). */
-.tag {
-  display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none;
-  color: var(--ink); font: inherit; cursor: pointer;
+/* DESIGN C-37 (12-04, mockups/2026-12-04-in-world): the notes as parts of their things, a gold outline that breathes. */
+.note {
+  display: block; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer;
+  filter: drop-shadow(0 0 1.5px rgba(255, 213, 138, 0.7)) drop-shadow(0 0 4px rgba(255, 180, 90, 0.3));
+  animation: halo 2.6s ease-in-out infinite;
 }
-.tag::before { content: ""; width: 1.5px; height: 22px; background: rgba(250, 240, 220, 0.8); }
-.tag[data-up] { flex-direction: column-reverse; }
-.tag[data-up]::before { height: 16px; }
-.card {
-  position: relative; display: block; min-width: 92px; min-height: 44px; padding: 7px 10px 6px; border-radius: 4px 4px 6px 6px;
-  background: #FBF4E4; box-shadow: 0 6px 12px -6px rgba(20, 8, 2, 0.7);
-  text-align: center; font-size: 11px; line-height: 1.35; color: var(--ink-muted);
+@keyframes halo { 50% { filter: drop-shadow(0 0 1.5px rgba(255, 213, 138, 0.95)) drop-shadow(0 0 7px rgba(255, 180, 90, 0.55)); } }
+.note:active { transform: translateY(1px); }
+.note:focus-visible { outline: 3px solid var(--field-data); outline-offset: 3px; }
+
+/* 소식통: a small newspaper held out beside the owl, a red stamp when there is news */
+.paper {
+  position: relative; display: block; width: 84px; min-height: 48px; padding: 7px 8px; border-radius: 2px; transform: rotate(-4deg); transform-origin: 0 50%;
+  background: #F3EAD6; box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #D9C9A8; text-align: left;
 }
-.card::before {
-  content: ""; position: absolute; top: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
-  background: #E9DCC2; box-shadow: inset 0 0 0 1px #C9B48E;
+.paper b {
+  display: block; padding-bottom: 2px; margin-bottom: 3px; border-bottom: 1.5px solid var(--ink); white-space: nowrap;
+  font-family: var(--font-batang), serif; font-size: 12px;
 }
-.name { display: block; margin-top: 6px; font-family: var(--font-batang), serif; font-size: 13px; color: var(--ink); }
-.dot { position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: #C0392B; box-shadow: 0 0 0 2px #FBF4E4; }
-.tag:active .card { transform: translateY(1px); }
-.tag:focus-visible { outline: none; }
-.tag:focus-visible .card { outline: 3px solid var(--field-data); outline-offset: 2px; }
+.paper i { display: block; height: 2px; margin: 4px 0; background: #BFAE8E; }
+.paper i.short { width: 60%; }
+.stamp {
+  position: absolute; right: -10px; top: -10px; padding: 2px 5px; border-radius: 3px; transform: rotate(12deg);
+  font-style: normal; font-size: 10px; color: #FBEDE0; background: #B8322B; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); white-space: nowrap;
+}
+
+/* 우체통: a letter tied to the mailbox post */
+.env {
+  position: relative; display: block; width: 82px; min-height: 44px; padding: 16px 6px 10px; border-radius: 2px; transform: rotate(-6deg);
+  background: #FBF4E4; box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.6); text-align: center; white-space: nowrap;
+  font-family: var(--font-batang), serif; font-weight: 700; font-size: 12px;
+}
+.env::before {   /* the flap */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 13px;
+  background: linear-gradient(160deg, transparent 49%, #E2D3B4 50% 52%, transparent 53%), linear-gradient(200deg, transparent 49%, #E2D3B4 50% 52%, transparent 53%);
+}
+.env::after { content: ""; position: absolute; right: 4px; top: 3px; width: 10px; height: 12px; background: #B8322B; box-shadow: inset 0 0 0 1.5px #FBF4E4; }
+
+/* 책갈피 구경: a kraft tag on red twine, tied to the box of bookmarks */
+.gift { display: flex; flex-direction: column; align-items: center; transform: rotate(10deg); transform-origin: 78% 0; }
+.twine { width: 1.5px; height: 14px; background: #B8322B; }
+.kraft {
+  position: relative; padding: 13px 12px 8px; white-space: nowrap; color: #3A2416;
+  font-family: var(--font-batang), serif; font-weight: 700; font-size: 13px;
+  background: linear-gradient(#D2B386, #C4A272); box-shadow: inset 0 0 0 1px rgba(90, 60, 30, 0.35);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%, 0 10px);
+}
+.kraft::before {
+  content: ""; position: absolute; top: 3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: #3A2214; box-shadow: 0 0 0 1.5px #B8322B;
+}
+@media (prefers-reduced-motion: reduce) { .note { animation: none; } }

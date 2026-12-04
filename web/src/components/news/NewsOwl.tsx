@@ -45,7 +45,7 @@ export function NewsOwl({ look = "card" }: { look?: NoteLook } = {}) {
   return (
     <div className={look === "card" ? styles.post : undefined}>
       {look === "tag" ? (
-        <NoteTag label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} name={TITLE} line={LINE} dot={unseen} up onClick={openSheet} />
+        <NoteTag kind="news" label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} name={TITLE} dot={unseen} onClick={openSheet} />
       ) : (
         <button type="button" className={styles.owl} aria-label={unseen ? `${LABEL}, 새 소식 있음` : LABEL} onClick={openSheet}>
           <span className={styles.art}>

@@ -53,9 +53,31 @@ describe("WinterHome (S-01, PRD F-32, DESIGN C-37)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("the owl's tag carries the new-news dot, and says so", () => {
+  it("the owl's newspaper carries the red 새 소식 stamp, and says so", () => {
     setup();
-    expect(screen.getByTestId("news-dot")).toBeInTheDocument();
+    expect(screen.getByTestId("news-dot")).toHaveTextContent("새 소식");
     expect(screen.getByRole("button", { name: /새 소식 있음$/ })).toBeInTheDocument();
+  });
+
+  // C-37 12-04 (mockups/2026-12-04-in-world): each button is a part of its thing
+  it("each note looks like a part of its thing: the owl's newspaper, the letter on the post, the tag on the box", () => {
+    setup();
+    const kind = (name: RegExp) => screen.getByRole("button", { name }).dataset.kind;
+    expect(kind(/^갈피 소식통/)).toBe("news");
+    expect(kind(/^갈피 우체통/)).toBe("letter");
+    expect(kind(/^책갈피 구경/)).toBe("gift");
+    // the visible words are the names alone (the line is in the button's name)
+    expect(screen.queryByText("써 보고 느낀 점")).toBeNull();
+    expect(screen.getByText("갈피 우체통")).toBeInTheDocument();
+  });
+
+  it("the start is a wooden signpost standing on the floor by the carpet; the notes hang where their things are", () => {
+    const { pins } = setup();
+    const at = (pin: string) => pins.current?.querySelector<HTMLElement>(`[data-pin="${pin}"] > *`)?.dataset;
+    expect(at("door")).toMatchObject({ ax: "0.5", ay: "1" });   // the post's foot on its point
+    expect(at("owl")).toMatchObject({ ax: "0", ay: "0.5" });    // held out to the owl's right
+    expect(at("mail")).toMatchObject({ ax: "0.5", ay: "0.5" });
+    expect(at("tree")).toMatchObject({ ax: "0.78", ay: "0" });
+    expect(screen.getByRole("button", { name: START_LABEL }).closest("[data-post]")).not.toBeNull();
   });
 });
