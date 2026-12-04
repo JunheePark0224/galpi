@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Crossing } from "@/lib/maze/layout";
 import { MazeWorld, type Signs } from "./world";
-import type { Outlined } from "./study";
+import type { Outlined, PinName } from "./study";
+import { tapsThrough } from "./pick";
 import styles from "./Stage.module.css";
 
 /** The framed animals hung along the shelves (public/animals, the bookmark art). */
@@ -215,6 +216,50 @@ export default function Stage({ mode, path, signs, winter, onArrive, onReady, on
     };
     raf = requestAnimationFrame(follow);
     return () => cancelAnimationFrame(raf);
+  }, [homeShown, pins]);
+
+  // F-32 · C-37 (12-04 4th pass, user): a tap on a thing in the room presses its button — the same button, so the same
+  // sheet and the same event; a pointer cursor over it. The page lies over the canvas, so taps are read on the document.
+  useEffect(() => {
+    if (!homeShown || !pins) return;
+    const under = (e: MouseEvent): HTMLButtonElement | null => {
+      const w = world.current, host = pins.current, c = canvas.current;
+      if (!w || !host || !c || !tapsThrough(e.target as Element | null)) return null;
+      const r = c.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+      const name: PinName | null = w.pick(e.clientX - r.left, e.clientY - r.top);
+      const button = name ? host.querySelector<HTMLButtonElement>(`[data-pin="${name}"] button`) : null;
+      return button && !button.disabled ? button : null;
+    };
+    // a tap counts only if it also began on the open room: a tap that closes a sheet (on its backdrop, gone by the click)
+    // or a drag from the plaque's text is not a tap on the room
+    let armed = false, moved: PointerEvent | null = null, raf = 0;
+    const arm = (e: PointerEvent) => { armed = tapsThrough(e.target as Element | null); };
+    const press = (e: MouseEvent) => {
+      const button = armed ? under(e) : null;
+      armed = false;
+      if (!button) return;
+      document.body.style.cursor = "";
+      button.focus({ preventScroll: true });   // the sheet gives focus back to it on close, as when the button is pressed
+      button.click();
+    };
+    // the pointer cursor over a thing: one look per frame, however fast the mouse moves
+    const look = () => { raf = 0; if (moved) document.body.style.cursor = under(moved) ? "pointer" : ""; };
+    const hover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      moved = e;
+      if (!raf) raf = requestAnimationFrame(look);
+    };
+    document.addEventListener("pointerdown", arm, true);
+    document.addEventListener("click", press);
+    document.addEventListener("pointermove", hover);
+    return () => {
+      document.removeEventListener("pointerdown", arm, true);
+      document.removeEventListener("click", press);
+      document.removeEventListener("pointermove", hover);
+      cancelAnimationFrame(raf);
+      document.body.style.cursor = "";
+    };
   }, [homeShown, pins]);
 
   return (

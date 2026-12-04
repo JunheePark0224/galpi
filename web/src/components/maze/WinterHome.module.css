@@ -26,7 +26,8 @@
 /* every button rides on its thing: the Stage sets each pin's translate(x, y) every frame (C-37) */
 .pins { position: fixed; inset: 0; z-index: 1; max-width: var(--column); margin: 0 auto; pointer-events: none; overflow: hidden; }
 .pin { position: absolute; left: 0; top: 0; will-change: transform; }
-.at { pointer-events: auto; }   /* the Stage puts the pin's anchor point (data-ax, data-ay) on its thing */
+.at { pointer-events: none; }   /* the Stage puts the pin's anchor point (data-ax, data-ay) on its thing */
+.at button { pointer-events: auto; }   /* only the buttons take taps: the rest (the post, the paper around) lets them through to the room (12-04 4th pass) */
 
 /* the start: a wooden signpost by the red carpet, pointing to the door (12-04 user, mockups/2026-12-04-in-world) */
 .post {

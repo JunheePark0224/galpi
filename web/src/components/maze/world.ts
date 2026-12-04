@@ -9,6 +9,7 @@ import { floorTexture, frameTexture, shelfTexture, signTexture } from "./texture
 import { FRONT, HOME_AT, HOME_EYE, HOME_FOV, HOME_PITCH, PINS, buildStudy, type Outlined, type PinName, type StudyParts } from "./study";
 import { studyTextures, type StudyTextures } from "./studyTextures";
 import { goldShell, shellMaterial } from "./props";
+import { pickThing } from "./pick";
 import { buildEndRoom, type EndRoom } from "./endRoom";
 
 /**
@@ -81,6 +82,7 @@ export class MazeWorld {
   private fx: "home" | "room" | null = null;
   private studyShown = false;
   private busy = 0;
+  private readonly ray = new THREE.Raycaster();
   private gen = 0;          // a newer path cuts the walk in progress short (interrupt)
   private skipping = false; // 12-04: one tap ends the walk in progress at its end (skip)
   private lights: THREE.PointLight[] = [];
@@ -96,6 +98,7 @@ export class MazeWorld {
 
   constructor(private canvas: HTMLCanvasElement, private opts: WorldOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.ray.params.Points.threshold = 0;   // F-32 4th pass: halos are not things (pick)
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO));
     this.scene.background = this.bg;
     this.scene.fog = this.fog;
@@ -204,6 +207,15 @@ export class MazeWorld {
     });
     if (this.atHome) { cam.position.copy(pos); cam.rotation.copy(rot); cam.updateMatrixWorld(); }
     return out;
+  }
+
+  /** F-32 12-04 4th pass: the study's thing under a point (CSS px in the canvas) at home, as its button's pin; else null. */
+  pick(x: number, y: number): PinName | null {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    if (!this.atHome || !this.studyShown || this.busy || w === 0 || h === 0) return null;
+    this.camera.updateMatrixWorld();
+    this.ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), this.camera);
+    return pickThing(this.ray, this.study.group, this.study.hits);
   }
 
   /** C-37 12-04: outline in gold the things whose buttons are on screen (no 책갈피 구경 → no outline on its box). */

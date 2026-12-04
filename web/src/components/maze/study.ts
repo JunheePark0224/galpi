@@ -15,12 +15,13 @@ import { blobShadow, bookmarkBox, bow, buildOwl, buildTree, candle, garland, lit
 export const FRONT = 2.6;
 const DEPTH = 7.2, WIDTH = 6.4, HEIGHT = 3.3;
 const FX = -1.5, DOOR_W = 1.3, DOOR_H = 2.3, TX = 1.3, TZ = FRONT + 0.95;
-const MAIL: readonly [number, number] = [-0.6, FRONT + 1.45];
-const BOX: readonly [number, number] = [TX - 0.72, TZ + 0.72];
+const MAIL: readonly [number, number] = [-0.75, FRONT + 3.0];
+const BOX: readonly [number, number] = [0.3, FRONT + 3.0];
 
-/** Where the home's buttons are (DESIGN C-37 12-04): the signpost's foot, beside the owl, the mailbox post, the box's tag. */
+/** Where the home's buttons are (DESIGN C-37 12-04; 4th pass: the mailbox and the box out front either side of the carpet,
+ * the signpost alone by the door): the signpost's foot, beside the owl, the mailbox post, the box's tag. */
 export const PINS = {
-  door: new THREE.Vector3(0.36, 0, FRONT + 1.4),
+  door: new THREE.Vector3(0.95, 0, FRONT + 0.45),
   owl: new THREE.Vector3(FX + 0.5, 1.72, FRONT + 0.95),
   mail: new THREE.Vector3(MAIL[0], 0.52, MAIL[1] + 0.05),
   tree: new THREE.Vector3(BOX[0] - 0.16, 0.2, BOX[1] + 0.16),
@@ -47,6 +48,8 @@ export interface StudyParts {
   owl: Owl;
   fire: THREE.PointLight;
   things: Record<Outlined, THREE.Object3D>;
+  /** F-32 12-04 4th pass: what a tap on each thing presses (pick.ts) — the things, and unseen shapes over the doorway and the carpet. */
+  hits: ReadonlyMap<THREE.Object3D, PinName>;
 }
 
 export function buildStudy(t: StudyTextures, winter: boolean): StudyParts {
@@ -172,5 +175,10 @@ export function buildStudy(t: StudyTextures, winter: boolean): StudyParts {
   const room = new THREE.PointLight("#FFCF8A", 1.6, 9, 1.6); room.position.set(0, 2.7, FRONT + 4.6); g.add(room);
   mergeStatic(g, [owl.group, mail, box]);   // the still things in a few draw calls; the owl moves, the buttons' things are outlined
   const halos = batchGlows(g, glows, HOME_FOV);
-  return { group: g, lights: [fire, treeLight, room], flames, glows: halos, owl, fire, things: { owl: owl.group, mail, tree: box } };
+  // the doorway and the carpet are [갈피 잡으러 가기] too (12-04 4th pass): unseen shapes over them, added after the merge
+  const unseen = new THREE.MeshBasicMaterial({ visible: false });
+  const doorway = plane(DOOR_W, DOOR_H, unseen, [0, DOOR_H / 2, FRONT + 0.05]); g.add(doorway);
+  const carpet = plane(0.6, 3.6, unseen, [0, 0.02, FRONT + 0.2]); carpet.rotation.x = -Math.PI / 2; g.add(carpet);
+  const hits = new Map<THREE.Object3D, PinName>([[owl.group, "owl"], [mail, "mail"], [box, "tree"], [doorway, "door"], [carpet, "door"]]);
+  return { group: g, lights: [fire, treeLight, room], flames, glows: halos, owl, fire, things: { owl: owl.group, mail, tree: box }, hits };
 }
