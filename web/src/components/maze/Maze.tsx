@@ -15,6 +15,10 @@ const WAY_NAME = { left: "왼쪽 길", right: "오른쪽 길" } as const;
 /** The room's book: the same name and words as S-03's closed book (C-01). */
 export const OPEN_BOOK = "책 펼치기";
 export const OPEN_HINT = "눌러서 펼치기";
+/** C-36 (12-04 user): one tap while walking skips the walk — the scene-wide button's name, and its small hint. */
+export const SKIP_NAME = "걸음 건너뛰기";
+export const SKIP_HINT = "화면을 누르면 바로 가요";
+export const SKIP_HINT_AFTER_MS = 600;
 
 interface Props {
   /** The question at the crossing ahead; null once the path is over (the room). */
@@ -26,6 +30,8 @@ interface Props {
   onHoldCancel: (heldMs: number) => void;
   onBack: () => void;
   onOpen: () => void;
+  /** A tap while walking: the Stage ends the walk at once (12-04). */
+  onSkip: () => void;
   /** The crossings of `answers` (Flow gives the same object to the 3D Stage, which walks them). */
   path: readonly Crossing[];
   /** The Stage's last arrival: which path and when. */
@@ -56,7 +62,7 @@ function Way({ side, label, chosen, disabled, onChoose }: { side: "left" | "righ
  * F-03. While the walker walks the buttons rest, and wake TAP_GUARD_MS after the arrival (a double tap's tail never answers). Once the path is over (Flow: the
  * book step) the walker reaches the room, and the book on the desk opens S-04.
  */
-export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, onOpen, path, arrival }: Props) {
+export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, onOpen, onSkip, path, arrival }: Props) {
   const key = `${answers.map((a) => a.choice).join(",")}|${node ? node.id : "room"}`;
   // the buttons wake TAP_GUARD_MS after the walker arrives on this very path (an older arrival never counts)
   const here = arrival?.path === path ? arrival : null;
@@ -75,6 +81,15 @@ export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, 
     return () => clearTimeout(t);
   }, [here, key]);
 
+  // walking (not yet arrived on this path): one tap anywhere skips; its hint shows once the walk has gone on a little
+  const walking = here === null;
+  const [hintKey, setHintKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!walking) return;
+    const t = setTimeout(() => setHintKey(key), SKIP_HINT_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [walking, key]);
+
   const elapsed = () => Math.round(performance.now() - (here?.at ?? performance.now()));
   const choose = (choice: "A" | "B") => {
     if (arrived) onAnswer(choice, elapsed());
@@ -87,6 +102,11 @@ export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, 
         <h1 id="question-text" ref={heading} tabIndex={-1} className={styles.question}>{node ? node.question : ROOM_TITLE}</h1>
       </div>
       <div className={styles.gap} />
+      {walking && (
+        <button type="button" className={styles.skip} aria-label={SKIP_NAME} onClick={onSkip}>
+          {hintKey === key && <span className={styles.skipHint} aria-hidden="true">{SKIP_HINT}</span>}
+        </button>
+      )}
       <button type="button" className={styles.back} onClick={onBack}>
         <span aria-hidden="true">←</span> {BACK}
       </button>

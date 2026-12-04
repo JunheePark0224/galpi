@@ -32,6 +32,8 @@ export interface StageProps {
   onBroken: () => void;
   /** The home's buttons: children with `data-pin="door|owl|mail|tree"` are moved onto their things every frame. */
   pins?: RefObject<HTMLElement | null>;
+  /** Flow's handle to skip the walk in progress (C-36, 12-04): the Stage fills it while its world lives. */
+  skipRef?: RefObject<(() => void) | null>;
 }
 
 function fontOf(name: string, fallback: string): string {
@@ -44,7 +46,7 @@ function fontOf(name: string, fallback: string): string {
  * S-01 is drawn). It follows `mode` and `path`: home → maze walks through the door; one more crossing walks the answer;
  * any other change (back, home again) fades and stands there. A newer change cuts a walk short; a failure → onBroken.
  */
-export default function Stage({ mode, path, signs, winter, onArrive, onReady, onBroken, pins }: StageProps) {
+export default function Stage({ mode, path, signs, winter, onArrive, onReady, onBroken, pins, skipRef }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<MazeWorld | null>(null);
   const shown = useRef<{ mode: StageProps["mode"]; path: readonly Crossing[] } | null>(null);
@@ -58,6 +60,11 @@ export default function Stage({ mode, path, signs, winter, onArrive, onReady, on
   // the study is in view at its home place: only then do the home's buttons follow their things
   const [homeShown, setHomeShown] = useState(false);
   useEffect(() => { latest.current = { onArrive, onReady, onBroken, signs }; }, [onArrive, onReady, onBroken, signs]);
+  useEffect(() => {
+    if (!skipRef) return;
+    skipRef.current = () => world.current?.skip();
+    return () => { skipRef.current = null; };
+  }, [skipRef]);
 
   useEffect(() => {
     let live = true;

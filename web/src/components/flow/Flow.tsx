@@ -390,6 +390,7 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
   }
   const [winter] = useState(() => winterDecor(new Date()));
   const pins = useRef<HTMLDivElement>(null);
+  const skipWalk = useRef<(() => void) | null>(null);   // C-36 (12-04): the Stage fills it
   const first = maze && state.step === "home" ? nextQuestion([]) : null;
   const signsNode = state.step === "home" ? first : node;
   const signs = useMemo(() => (signsNode ? { left: signsNode.a.label, right: signsNode.b.label } : null), [signsNode]);
@@ -409,7 +410,7 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
     <MotionConfig reducedMotion="user">
       {onStage && (
         <Stage mode={state.step === "home" ? "home" : "maze"} path={mazePath} signs={signs} winter={winter}
-          onArrive={arrived} onReady={studyReady} onBroken={mazeBroke} pins={pins} />
+          onArrive={arrived} onReady={studyReady} onBroken={mazeBroke} pins={pins} skipRef={skipWalk} />
       )}
       {state.step === "home" && (maze && homeReady
         ? <WinterHome onStart={start} library={library} pins={pins} />
@@ -417,7 +418,7 @@ export function Flow({ library = null }: { library?: LibraryCount | null }) {
       {inMaze ? (
         // F-31: one maze for the whole path (it walks from crossing to crossing), then its room stands for S-03
         <Maze node={node} answers={state.answers} previous={node ? previousChoice(state, node) : undefined}
-          onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} onOpen={openFromRoom} path={mazePath} arrival={arrival} />
+          onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} onOpen={openFromRoom} onSkip={() => skipWalk.current?.()} path={mazePath} arrival={arrival} />
       ) : node && (
         // a new key per question shown (an answer or a step back): the tap guard and the hold start again
         <Question key={`${state.asked}-${state.answers.length}`} node={node} previous={previousChoice(state, node)} onAnswer={answer} onHoldCancel={holdCancelled} onBack={() => back()} />
