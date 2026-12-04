@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>갈림길 표지판 — 굵지 않게, 눈에 띄게 (12-04 2차)</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#E9E2D3; font-family:"Gowun Dodum",sans-serif; color:#2B2724; padding:20px 16px 40px; }
+  h1 { font-family:"Gowun Batang"; font-size:22px; margin:0 0 4px; }
+  p.lead { margin:0 0 18px; font-size:14px; color:#5E4936; }
+  .grid { display:grid; grid-template-columns:repeat(4, 380px); gap:16px; }
+  .col h2 { font-family:"Gowun Batang"; font-size:17px; margin:0 0 4px; }
+  .col p { font-size:13px; margin:0 0 10px; color:#5E4936; min-height:54px; }
+  .hall { background:linear-gradient(#5a3a26, #3a2418 60%, #b99a72); border-radius:12px; padding:18px 8px; display:flex; flex-direction:column; gap:18px; }
+  .pair { display:flex; justify-content:center; gap:6px; perspective:500px; }
+  canvas { width:180px; height:105px; }
+  .l { transform:rotateY(18deg); } .r { transform:rotateY(-18deg); }
+</style></head><body>
+<h1>갈림길 표지판 2차 — 굵은 글씨 없이 눈에 띄게</h1>
+<p class="lead">휴대폰에서 보이는 크기(폭 약 180px)로 줄여서 그렸어요. 세 쌍은 실제 질문지의 답입니다.</p>
+<div class="grid">
+  <div class="col"><h2>지금</h2><p>고운바탕 굵게 + 같은 잉크로 덧칠 → 글씨가 뭉개져 보임, "도전"이 혼자 남음</p><div class="hall" id="now"></div></div>
+  <div class="col"><h2>C안 — 고운바탕 보통 굵기</h2><p>덧칠 없이 보통 굵기 · 크게(62). 줄은 비슷한 길이로. 책 제목 같은 느낌은 그대로</p><div class="hall" id="c"></div></div>
+  <div class="col"><h2>D안 — 고운돋움</h2><p>획 굵기가 고른 돋움체라 작게 봐도 획이 안 사라짐 · 크게(60). 홈 버튼 설명과 같은 글씨</p><div class="hall" id="d"></div></div>
+  <div class="col"><h2>E안 — D + 테두리·색 길 표시</h2><p>D안에, 종이 가장자리에 붉은 갈색 테두리 · 위 길 표시를 붉은 갈색으로. 어두운 복도에서 표지판이 먼저 눈에 들어옴</p><div class="hall" id="e"></div></div>
+</div>
+<script>
+const PAIRS = [["평소 끌리는 쪽으로","오늘은 낯선 쪽으로 도전"],["가볍게 읽히는 얇은 책","든든하게 두꺼운 책"],["클로드","챗GPT"]];
+const B = '"Gowun Batang"', D = '"Gowun Dodum"';
+
+function greedy(g, words, max) {
+  const lines = []; let line = "";
+  for (const w of words) { const n = line ? line + " " + w : w; if (g.measureText(n).width > max && line) { lines.push(line); line = w; } else line = n; }
+  if (line) lines.push(line);
+  return lines.length > 2 ? [lines[0], lines.slice(1).join(" ")] : lines;
+}
+function balanced(g, words, max) {
+  if (g.measureText(words.join(" ")).width <= max || words.length < 2) return [words.join(" ")];
+  let best = null, bestW = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
+    const w = Math.max(g.measureText(a).width, g.measureText(b).width);
+    if (w < bestW - 0.5) { bestW = w; best = [a, b]; }
+  }
+  return best;
+}
+function shape(g) {
+  g.fillStyle = "#FBF7EE"; g.beginPath(); g.moveTo(0,0); g.lineTo(512,0); g.lineTo(512,270); g.lineTo(256,230); g.lineTo(0,270); g.closePath(); g.fill();
+}
+function sign(kind, text, sub) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 600;
+  const g = c.getContext("2d"); g.scale(2, 2); shape(g); g.textAlign = "center";
+  if (kind === "now") {
+    g.strokeStyle = "#A0593F"; g.setLineDash([10,8]); g.lineWidth = 3; g.beginPath(); g.moveTo(30,215); g.lineTo(482,215); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#5E4936"; g.font = `30px ${D}`; g.fillText(sub, 256, 52);
+    g.font = `bold 46px ${B}`; g.fillStyle = g.strokeStyle = "#1F1B18"; g.lineWidth = 1.6; g.lineJoin = "round";
+    const lines = greedy(g, text.split(" "), 440);
+    lines.forEach((l, i) => { const y = (lines.length > 1 ? 112 : 140) + i * 58; g.strokeText(l,256,y); g.fillText(l,256,y); });
+  } else {
+    if (kind === "e") {
+      g.strokeStyle = "#A0593F"; g.lineWidth = 8; g.beginPath(); g.moveTo(4,4); g.lineTo(508,4); g.lineTo(508,266); g.lineTo(256,227); g.lineTo(4,266); g.closePath(); g.stroke();
+    }
+    g.fillStyle = kind === "e" ? "#A0593F" : "#4A3A2C"; g.font = `34px ${D}`; g.fillText(sub, 256, 50);
+    g.strokeStyle = "#A0593F"; g.setLineDash([10,8]); g.lineWidth = 3; g.beginPath(); g.moveTo(30,218); g.lineTo(482,218); g.stroke(); g.setLineDash([]);
+    const font = kind === "c" ? `62px ${B}` : `60px ${D}`;
+    g.font = font; g.fillStyle = "#1A1612";
+    const lines = balanced(g, text.split(" "), 456);
+    const top = 64, bottom = 210, lh = 68;
+    const y0 = (top + bottom) / 2 - ((lines.length - 1) * lh) / 2 + 21;
+    lines.forEach((l, i) => g.fillText(l, 256, y0 + i * lh));
+  }
+  return c;
+}
+Promise.all([document.fonts.load(`bold 46px ${B}`, "가"), document.fonts.load(`62px ${B}`, "가"), document.fonts.load(`60px ${D}`, "가")]).then(() => document.fonts.ready).then(() => {
+  for (const id of ["now","c","d","e"]) {
+    const hall = document.getElementById(id);
+    for (const [l, r] of PAIRS) {
+      const row = document.createElement("div"); row.className = "pair";
+      const a = sign(id, l, "← 왼쪽 길"), b = sign(id, r, "오른쪽 길 →");
+      a.className = "l"; b.className = "r"; row.append(a, b); hall.append(row);
+    }
+  }
+});
+</script>
+</body></html>

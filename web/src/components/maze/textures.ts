@@ -70,63 +70,70 @@ export function floorTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** Split a label into at most two lines that fit `max` px. */
-export function wrapLines(words: string[], fits: (line: string) => boolean): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const w of words) {
-    const next = line ? `${line} ${w}` : w;
-    if (!fits(next) && line) {
-      lines.push(line);
-      line = w;
-    } else line = next;
+/**
+ * A sign's answer in one line if it fits `max` px, else two lines of about the same length (12-04 user: "오늘은 낯선 /
+ * 쪽으로 도전", never one word left alone). On a tie the longer line goes first.
+ */
+export function balanceLines(text: string, width: (line: string) => number, max: number): string[] {
+  const words = text.split(" ");
+  if (words.length < 2 || width(text) <= max) return [text];
+  let best: string[] = [text], bestW = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    const w = Math.max(...pair.map(width));
+    if (w <= bestW) { bestW = w; best = pair; }
   }
-  if (line) lines.push(line);
-  return lines.length > 2 ? [lines[0], lines.slice(1).join(" ")] : lines;
+  return best;
 }
 
 /** The signs' canvas is drawn at this multiple of its layout size: a phone (2–3× pixels) reads the answers sharp (12-03 user). */
 const SIGN_SCALE = 2;
 
+/** C-36 sign (12-04 user, mockups/2026-12-04-fork-signs-2 E안): not bold — a plain sans answer, a red-brown edge and way. */
+const SIGN = { edge: "#A0593F", ink: "#1A1612", answer: 60, way: 34, line: 68 } as const;
+
 /**
- * C-36 sign: a bookmark (swallowtail, stitched line) with "← 왼쪽 길" / "오른쪽 길 →" and the answer. The fonts come in
- * slices by character (unicode-range): a slice this answer needs may still be on its way — then the sign is drawn again
- * once it has come (`onLoad`: the scene redraws), never left in the fallback font (12-04).
+ * C-36 sign: a bookmark (swallowtail, stitched line, red-brown edge) with "← 왼쪽 길" / "오른쪽 길 →" and the answer. The
+ * fonts come in slices by character (unicode-range): a slice this answer needs may still be on its way — then the sign
+ * is drawn again once it has come (`onLoad`: the scene redraws), never left in the fallback font (12-04).
  */
 export function signTexture(text: string, sub: string, fonts: { batang: string; dodum: string }, onLoad: () => void): THREE.CanvasTexture {
   const [c, g] = canvas(512 * SIGN_SCALE, 300 * SIGN_SCALE);
+  const answerFont = `${SIGN.answer}px ${fonts.dodum}`, wayFont = `${SIGN.way}px ${fonts.dodum}`;
   const draw = () => {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, c.width, c.height);
     g.scale(SIGN_SCALE, SIGN_SCALE);   // drawn in the 512×300 layout below
+    const outline = () => {
+      g.beginPath();
+      g.moveTo(4, 4); g.lineTo(508, 4); g.lineTo(508, 266); g.lineTo(256, 227); g.lineTo(4, 266);
+      g.closePath();
+    };
     g.fillStyle = "#FBF7EE";
-    g.beginPath();
-    g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(512, 270); g.lineTo(256, 230); g.lineTo(0, 270);
-    g.closePath();
+    outline();
     g.fill();
-    g.strokeStyle = "#A0593F";
+    g.strokeStyle = SIGN.edge;
+    g.lineWidth = 8;
+    g.lineJoin = "round";
+    outline();
+    g.stroke();
     g.setLineDash([10, 8]);
     g.lineWidth = 3;
-    g.beginPath(); g.moveTo(30, 215); g.lineTo(482, 215); g.stroke();
-    g.textAlign = "center";
-    g.fillStyle = "#5E4936";
-    g.font = `30px ${fonts.dodum}`;
-    g.fillText(sub, 256, 52);
-    g.fillStyle = g.strokeStyle = "#1F1B18";
+    g.beginPath(); g.moveTo(30, 218); g.lineTo(482, 218); g.stroke();
     g.setLineDash([]);
-    g.lineWidth = 1.6;   // a stroke of the same ink: the serif's hairlines would thin to nothing once the sign is small
-    g.lineJoin = "round";
-    g.font = `bold 46px ${fonts.batang}`;
-    const lines = wrapLines(text.split(" "), (l) => g.measureText(l).width <= 440);
-    lines.forEach((l, i) => {
-      const y = (lines.length > 1 ? 112 : 140) + i * 58;
-      g.strokeText(l, 256, y);
-      g.fillText(l, 256, y);
-    });
+    g.textAlign = "center";
+    g.fillStyle = SIGN.edge;
+    g.font = wayFont;
+    g.fillText(sub, 256, 50);
+    g.fillStyle = SIGN.ink;
+    g.font = answerFont;
+    const lines = balanceLines(text, (l) => g.measureText(l).width, 456);
+    const y0 = (64 + 210) / 2 - ((lines.length - 1) * SIGN.line) / 2 + 21;
+    lines.forEach((l, i) => g.fillText(l, 256, y0 + i * SIGN.line));
   };
   draw();
   const t = texture(c);
-  const faces = [`bold 46px ${fonts.batang}`, `30px ${fonts.dodum}`] as const;
+  const faces = [answerFont, wayFont] as const;
   const fs = typeof document !== "undefined" ? document.fonts : undefined;
   if (fs && !(fs.check(faces[0], text) && fs.check(faces[1], sub))) {
     Promise.all([fs.load(faces[0], text), fs.load(faces[1], sub)]).then(() => {
