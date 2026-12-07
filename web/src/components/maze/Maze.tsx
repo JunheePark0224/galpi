@@ -4,6 +4,7 @@ import type { Answer, AnswerChoice, QNode } from "@/lib/paths";
 import type { Crossing } from "@/lib/maze/layout";
 import { HoldButton } from "@/components/flow/HoldButton";
 import { BACK, CHOSEN_BEFORE, HOLD_HINT, TAP_GUARD_MS, TAP_HINT, UNSURE } from "@/components/flow/Question";
+import { skipGuide } from "@/lib/flow/firstGuide";
 import styles from "./Maze.module.css";
 
 /** DESIGN C-36: said in the room at the end of the maze. */
@@ -81,12 +82,13 @@ export function Maze({ node, answers, previous, onAnswer, onHoldCancel, onBack, 
     return () => clearTimeout(t);
   }, [here, key]);
 
-  // walking (not yet arrived on this path): one tap anywhere skips; its hint shows once the walk has gone on a little
+  // walking (not yet arrived on this path): one tap anywhere skips; its hint shows once the walk has gone on a little —
+  // on the first walk only, once per browser (12-07 user: on every walk it got in the way)
   const walking = here === null;
   const [hintKey, setHintKey] = useState<string | null>(null);
   useEffect(() => {
-    if (!walking) return;
-    const t = setTimeout(() => setHintKey(key), SKIP_HINT_AFTER_MS);
+    if (!walking || skipGuide.hasSeen()) return;
+    const t = setTimeout(() => { skipGuide.markSeen(); setHintKey(key); }, SKIP_HINT_AFTER_MS);
     return () => clearTimeout(t);
   }, [walking, key]);
 
