@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QNode } from "@/lib/paths";
 import { TAP_GUARD_MS } from "@/components/flow/Question";
 import { crossings, type Crossing } from "@/lib/maze/layout";
+import { SKIP_GUIDE_KEY, skipGuide } from "@/lib/flow/firstGuide";
 
 import { Maze, OPEN_BOOK, OPEN_HINT, ROOM_TITLE, SKIP_HINT, SKIP_HINT_AFTER_MS, SKIP_NAME } from "./Maze";
 
@@ -19,7 +20,7 @@ const at = (path: readonly Crossing[]) => ({ arrival: { path, at: 0 }, path });
 const walking = (path: readonly Crossing[]) => ({ arrival: null, path });
 
 beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); window.localStorage.clear(); skipGuide.forgetForTests(); });
 
 describe("Maze (F-31 · DESIGN C-36)", () => {
   it("12-04: while walking one tap anywhere skips the walk (one scene-wide button); gone once arrived", () => {
@@ -37,6 +38,25 @@ describe("Maze (F-31 · DESIGN C-36)", () => {
     expect(screen.queryByText(SKIP_HINT)).toBeNull();
     act(() => { vi.advanceTimersByTime(SKIP_HINT_AFTER_MS); });
     expect(screen.getByText(SKIP_HINT)).toBeInTheDocument();
+  });
+
+  it("12-07 user: the skip's hint shows on the first walk only (once per browser), not on every walk", () => {
+    const h = handlers();
+    const { rerender } = render(<Maze node={node} answers={[]} {...walking(P0)} {...h} />);
+    act(() => { vi.advanceTimersByTime(SKIP_HINT_AFTER_MS); });
+    expect(screen.getByText(SKIP_HINT)).toBeInTheDocument();
+    rerender(<Maze node={node} answers={[]} {...at(P0)} {...h} />);
+    rerender(<Maze node={node} answers={[{ node: "start", choice: "A" }]} {...walking(P1)} {...h} />);
+    act(() => { vi.advanceTimersByTime(SKIP_HINT_AFTER_MS * 3); });
+    expect(screen.queryByText(SKIP_HINT)).toBeNull();
+    expect(window.localStorage.getItem(SKIP_GUIDE_KEY)).toBe("1");
+  });
+
+  it("12-07: a browser that has seen the hint never shows it", () => {
+    skipGuide.markSeen();
+    render(<Maze node={node} answers={[]} {...walking(P0)} {...handlers()} />);
+    act(() => { vi.advanceTimersByTime(SKIP_HINT_AFTER_MS * 3); });
+    expect(screen.queryByText(SKIP_HINT)).toBeNull();
   });
 
   it("12-04: the walk to the end room can be skipped too", () => {
