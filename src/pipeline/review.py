@@ -121,14 +121,15 @@ def chosen(date: str | None, week: str | None, rate: float = 0.0,
         docs = {p: json.loads(p.read_text(encoding="utf-8")) for p in {p for p, _ in picks}}
         return [(p, docs[p], [b["isbn"] for b in docs[p]["books"]] if everything else [b["isbn"] for q, b in picks if q == p])
                 for p in sorted(docs)]
-    out = []
-    for batch in (date, *also):
+    out, later = [], set()
+    for batch in reversed((date, *also)):   # a book two batches hold (sent on to the other 갈래, tagged there) is the later one's
         path = ADDITIONS / f"{batch}.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
         isbns = ([b["isbn"] for b in doc["books"]] if everything
                  else [b["isbn"] for b in doc["books"] if needs_look(b)] + trial_sample(doc, rate))
-        out.append((path, doc, isbns))
-    return out
+        out.append((path, doc, [i for i in isbns if i not in later]))
+        later |= {b["isbn"] for b in doc["books"]}
+    return out[::-1]
 
 
 def build_page(name: str, picked: list[tuple[Path, dict, list[str]]], vocab: dict) -> Path:

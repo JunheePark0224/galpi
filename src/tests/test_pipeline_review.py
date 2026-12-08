@@ -361,6 +361,22 @@ def test_also_applies_one_download_to_both_batches(files):
     assert review.main(["2026-10-05", "--apply", str(download)]) == 1            # without --also, book 5 is a stray
 
 
+def test_also_a_book_both_batches_hold_counts_in_the_later_one_only(files):
+    # 12-08: batch 1 sent a book to the other 갈래, batch 2 tagged it there — one card, the answer goes to batch 2
+    tmp, path = files
+    second = second_batch(tmp, isbns=("1", "6"))
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--no-sample"]) == 0
+    html = (tmp / "pages" / "2026-10-05.html").read_text(encoding="utf-8")
+    isbns = [b["isbn"] for b in json.loads(re.search(r"const BOOKS=(.*?), KW=", html, re.S).group(1))]
+    assert isbns.count("1") == 1
+    before = json.loads(path.read_text(encoding="utf-8"))["books"][0]
+    download = tmp / "dl.json"
+    download.write_text(json.dumps({"answers": {"1": ans(doc_of()["books"][0])}}), encoding="utf-8")
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--apply", str(download)]) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["books"][0] == before            # batch 1's copy untouched
+    assert json.loads(second.read_text(encoding="utf-8"))["books"][0]["reviewed"] is True
+
+
 def test_review_apply_refuses_strays_empty_downloads_and_a_missing_file(files, capsys):
     tmp, _ = files
     stray = tmp / "stray.json"
