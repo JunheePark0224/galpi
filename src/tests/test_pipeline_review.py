@@ -330,6 +330,53 @@ def test_review_apply_writes_the_file_and_one_agreement_row_and_applying_again_c
     assert json.loads(path.read_text(encoding="utf-8")) == saved and len(read_rows(tmp / "agreement.csv")) == 1
 
 
+def second_batch(tmp, isbns=("5", "6")):
+    """2026-10-05-2: the same day's later batch, with its own books."""
+    d = doc_of()
+    books = [{**b, "isbn": i} for b, i in zip(d["books"], isbns)]
+    path = tmp / "additions" / "2026-10-05-2.json"
+    path.write_text(json.dumps({**d, "batch_id": "2026-10-05-2", "books": books}, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_also_puts_a_later_batch_of_the_day_on_the_same_page(files):
+    # 12-08 user: one page for both batches of a day, one sitting
+    tmp, _ = files
+    second_batch(tmp)
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--no-sample"]) == 0
+    html = (tmp / "pages" / "2026-10-05.html").read_text(encoding="utf-8")
+    isbns = [b["isbn"] for b in json.loads(re.search(r"const BOOKS=(.*?), KW=", html, re.S).group(1))]
+    assert isbns == ["1", "3", "4", "5"]                       # each file's books to look at, the first batch first
+
+
+def test_also_applies_one_download_to_both_batches(files):
+    tmp, path = files
+    second = second_batch(tmp)
+    d = doc_of()
+    download = tmp / "dl.json"
+    download.write_text(json.dumps({"answers": {"1": ans(d["books"][0]), "5": ans(d["books"][0])}}), encoding="utf-8")
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--apply", str(download)]) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["books"][0]["reviewed"] is True
+    assert json.loads(second.read_text(encoding="utf-8"))["books"][0]["reviewed"] is True
+    assert review.main(["2026-10-05", "--apply", str(download)]) == 1            # without --also, book 5 is a stray
+
+
+def test_also_a_book_both_batches_hold_counts_in_the_later_one_only(files):
+    # 12-08: batch 1 sent a book to the other 갈래, batch 2 tagged it there — one card, the answer goes to batch 2
+    tmp, path = files
+    second = second_batch(tmp, isbns=("1", "6"))
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--no-sample"]) == 0
+    html = (tmp / "pages" / "2026-10-05.html").read_text(encoding="utf-8")
+    isbns = [b["isbn"] for b in json.loads(re.search(r"const BOOKS=(.*?), KW=", html, re.S).group(1))]
+    assert isbns.count("1") == 1
+    before = json.loads(path.read_text(encoding="utf-8"))["books"][0]
+    download = tmp / "dl.json"
+    download.write_text(json.dumps({"answers": {"1": ans(doc_of()["books"][0])}}), encoding="utf-8")
+    assert review.main(["2026-10-05", "--also", "2026-10-05-2", "--apply", str(download)]) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["books"][0] == before            # batch 1's copy untouched
+    assert json.loads(second.read_text(encoding="utf-8"))["books"][0]["reviewed"] is True
+
+
 def test_review_apply_refuses_strays_empty_downloads_and_a_missing_file(files, capsys):
     tmp, _ = files
     stray = tmp / "stray.json"

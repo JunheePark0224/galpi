@@ -83,8 +83,8 @@ def topic_lists(vocab: dict) -> dict[str, list[str]]:
 
 # Planned books for the ranked list behind a day: far more than a day takes, so a short slot leaves room for later ones.
 FULL_PLAN = 10_000
-# The walk asks at most this many times the slots a full day needs (100 books → 10 slots → at most 30 asked).
-WALK_FACTOR = 3
+# The walk asks at most this many times the slots a full day needs (100 books → 10 slots → at most 60 asked; 30 until 12-08, when each slot left about one new book).
+WALK_FACTOR = 6
 
 
 def gather(env: dict, wants, vocab: dict, known, count: int | None = None, asked: list | None = None,

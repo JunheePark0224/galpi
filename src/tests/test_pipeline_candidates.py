@@ -122,17 +122,19 @@ def paging_yes24(tmp_path, monkeypatch, search_pages: int, cat_pages: int = 0):
     return asked
 
 
-def test_list_items_reads_category_pages_1_to_5_and_search_pages_1_to_3_at_most(tmp_path, monkeypatch):
-    asked = paging_yes24(tmp_path, monkeypatch, search_pages=9, cat_pages=9)
+def test_list_items_reads_category_pages_1_to_10_and_search_pages_1_to_5_at_most(tmp_path, monkeypatch):
+    # 12-08 user: the first pages had run dry (100 → 96 → 75 → 34 candidates a batch) — read deeper
+    asked = paging_yes24(tmp_path, monkeypatch, search_pages=12, cat_pages=12)
     rule = {**RULE, "cats": ["C1"]}
     collect_candidates.list_items(ENV, rule, 1)
     assert sorted(asked) == [("bestseller", 1), ("bestseller", 2), ("bestsellerSteady", 1), ("bestsellerSteady", 2),
                              ("search", 1)]
     asked.clear()
     rows = collect_candidates.list_items(ENV, rule, collect_candidates.MAX_DEPTH)
-    assert sorted(set(asked)) == sorted({("bestseller", p) for p in range(3, 6)} | {("bestsellerSteady", p) for p in range(3, 6)}
-                                        | {("search", 2), ("search", 3)})  # pages 1-2 / 1 came from the cache
-    assert max(r["rank"] for r in rows if r["source"] == "search") <= 300
+    assert sorted(set(asked)) == sorted({("bestseller", p) for p in range(3, 11)} | {("bestsellerSteady", p) for p in range(3, 11)}
+                                        | {("search", p) for p in range(2, 6)})  # pages 1-2 / 1 came from the cache
+    assert max(r["rank"] for r in rows if r["source"] == "search") <= 500
+    assert max(r["rank"] for r in rows if r["source"] != "search") <= 1000
     with pytest.raises(ValueError):
         collect_candidates.list_items(ENV, rule, collect_candidates.MAX_DEPTH + 1)
 

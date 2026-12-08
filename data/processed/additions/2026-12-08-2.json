@@ -1,0 +1,2701 @@
+{
+ "date": "2026-12-08",
+ "batch_id": "2026-12-08-2",
+ "batch": "daily",
+ "reviewed": false,
+ "model": "claude-sonnet-5-5",
+ "second_model": "claude-sonnet-5-5",
+ "note": "Daily pipeline: pass A (model) tags, pass B (second_model) checks blind. Our tags only — no YES24 intro/TOC. auto=ai-agree: both passes agreed — or a third pass settled their split (`settled`) — accepted without human review (not in the agreement figures).",
+ "books": [
+  {
+   "isbn": "9791188569830",
+   "title": "저속노화를 위한 생물학",
+   "author": "한치환 저",
+   "pages": 208,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "0 해당 없음: 설명이 중심, 맺음말·어조 신호 약함",
+    "pull": "몰입 −: 생명 진화 흐름을 따라가는 설명이 끌고 감",
+    "gain": "알게 됨 +: 에너지 대사 원리를 설명하는 책",
+    "world": "현실 +: 비소설, 실제 생명체와 인체를 다룸"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "생명이 에너지를 얻고 쓰는 원리를 따라가면 노화를 늦출 수 있을지 알 수 있을까요?",
+   "evidence": "에너지 대사 원리 설명이 중심인 생물학 교양",
+   "confidence": 0.85,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 설명 중심, 끝맺음·어조 신호 약함",
+     "pull": "몰입 −: 생명 진화·에너지 대사 흐름으로 끌고 감",
+     "gain": "알게 됨 +: 생존 메커니즘·에너지 대사를 설명",
+     "world": "현실 +: 비소설, 실제 생명체와 인체를 다룸"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "생물학 원리를 설명하는 과학 교양서"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/148548040",
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "과학 교양",
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "one_liner": "생명이 에너지를 얻고 쓰는 원리를 따라가면 노화를 늦출 수 있을지 알 수 있을까요?",
+    "status": "picked"
+   },
+   "reviewed": true,
+   "sampled": true
+  },
+  {
+   "isbn": "9791199327771",
+   "title": "모든 동물은 섹스 후 우울해진다",
+   "author": "김나연 저",
+   "pages": 260,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 짝사랑·오답노트·묘비 등 쓸쓸한 제목과 낯뜨겁도록 솔직한 시선",
+    "pull": "몰입 −: 작가의 삶과 연애 이야기가 끌고 감, 문체 칭찬 없음",
+    "gain": "마음 −: 경험과 감정을 건네는 글, 지식 전달 아님",
+    "world": "현실 +: 제주·후암동 등 실제 장소와 일상"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "솔직한 연애와 가족 이야기로 서른 즈음의 마음을 들여다보고 싶나요?",
+   "evidence": "저자 자신의 연애·삶 경험이 뼈대인 글",
+   "confidence": 0.7,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 상실·죽음·가난한 사랑 등 아픔에 머무는 장면 제목",
+     "pull": "몰입 −: 솔직한 이야기·사연 자체가 입소문을 끌고 감",
+     "gain": "마음 −: 저자의 경험·감정을 건네는 글, 지식 설명 없음",
+     "world": "현실 +: 제주·후암동·모텔 등 실제 생활 공간"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "저자 자신의 경험·감정이 뼈대인 에세이"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/189500880",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791167242907",
+   "title": "끝나지 않은 낭만과 우울",
+   "author": "소재식 저",
+   "pages": 320,
+   "entry": "leaf",
+   "genre": "예술·여행",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 남조의 우울한 그림자·원혼·폐허 등 어두운 장면이 이어짐",
+    "pull": "몰입 −: 장소마다 얽힌 인물·사건 이야기가 끌고 감",
+    "gain": "",
+    "world": "현실 +: 중국 강남의 실제 도시와 역사 배경"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "남경 곳곳을 걸으며 역사와 사람의 사연을 되새겨 볼래요?",
+   "evidence": "강남 여행지를 보고 사유하는 글이라 예술·여행",
+   "confidence": 0.82,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 남조의 우울한 그림자·원혼·폐허 등 판단 실린 제목 다수",
+     "pull": "몰입 −: 장소마다 역사·인물 이야기로 끌고 감, 문체 칭찬 없음",
+     "gain": "",
+     "world": "현실 +: 남경·양주·상해 등 실제 중국 강남 여행"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "중국 강남 여행기와 사유를 담은 글이라 예술·여행에 맞"
+   },
+   "flags": [],
+   "issues": [
+    "근거가 책소개를 베낌 (AI-1 gain)",
+    "근거가 책소개를 베낌 (AI-2 gain)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/195383034",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788934982326",
+   "title": "생각에 관한 생각 프로젝트",
+   "author": "마이클 루이스 저/이창신 역",
+   "pages": 416,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 두 천재의 우정과 파트너십을 휴먼드라마로 다정하게 그림",
+    "pull": "몰입 −: 두 사람의 삶과 협업 이야기가 끌고 감",
+    "gain": "알게 됨 +: 행동경제학이 탄생한 과정과 사실을 전달",
+    "world": "현실 +: 비소설, 실제 학자들의 세계"
+   },
+   "missing": [],
+   "suggest": "과학 교양",
+   "one_liner_style": "question",
+   "one_liner": "두 심리학자의 우정이 낳은 새로운 사고의 탄생 과정을 따라가 볼래요?",
+   "evidence": "인문보다 심리학 연구 탄생사라 과학 교양",
+   "confidence": 0.6,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 두 사람 파트너십의 결말, 장 제목 '충돌'·'고립 효과'",
+     "pull": "몰입 −: 두 천재의 우정과 갈등 이야기가 끌고 감",
+     "gain": "마음 −: 인물의 이야기와 관계가 남는 것, 지식은 부수적",
+     "world": "현실 +: 실제 심리학자들의 학계가 무대인 비소설"
+    },
+    "missing": [],
+    "suggest": "과학 교양",
+    "why": "두 심리학자의 협업을 그린 논픽션, 인문보다 과학 교양"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/62795194",
+   "moved_from": "인문",
+   "third": {
+    "fits": false,
+    "suggest": "역사",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 우정의 끝과 충돌, 고립 등 상실의 흐름",
+     "pull": "몰입 −: 두 사람의 우정과 사연이 끌고 감",
+     "gain": "알게 됨: 사상의 탄생 과정을 설명",
+     "world": "현실: 실제 학자들과 학계가 무대"
+    },
+    "missing": []
+   },
+   "settled": {
+    "temp": -1,
+    "gain": 1
+   },
+   "a_was": {
+    "temp": 1
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788927813590",
+   "title": "젊음의 과학",
+   "author": "라라 헤메릭,아나스타샤 메이블 저/엄성수 역",
+   "pages": 255,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [
+    "저속노화",
+    "잠·회복",
+    "운동 습관"
+   ],
+   "keywords_regex": [
+    "달리기·근력",
+    "잠·회복",
+    "저속노화"
+   ],
+   "way": "실습",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "먹고 움직이고 자는 하루 루틴을 바꿔 노화 속도를 늦추는 방법을 알려줘요",
+   "evidence": "노화 늦추는 생활 루틴이 중심",
+   "confidence": 0.82,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "저속노화",
+     "잠·회복",
+     "운동 습관"
+    ],
+    "way": "실습",
+    "why": "식단·운동·수면 등 생활습관으로 노화를 늦추는 실천서",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/183714281",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791193842539",
+   "title": "100세 근력",
+   "author": "이금호 저",
+   "pages": 340,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [
+    "달리기·근력",
+    "유연성·체형 교정"
+   ],
+   "keywords_regex": [
+    "운동 습관",
+    "달리기·근력",
+    "유연성·체형 교정",
+    "저속노화"
+   ],
+   "way": "실습",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "중장년이 집·공원·헬스장에서 단계별로 따라 하며 근육을 지켜요.",
+   "evidence": "중장년 근력운동 76가지를 따라 하는 방법서",
+   "confidence": 0.82,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "달리기·근력",
+     "유연성·체형 교정",
+     "저속노화"
+    ],
+    "way": "실습",
+    "why": "중장년 근력운동 76가지를 따라 하는 건강·운동 책",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/163500163",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "건강·운동",
+    "keywords": [
+     "달리기·근력",
+     "유연성·체형 교정",
+     "저속노화"
+    ],
+    "way": "실습",
+    "one_liner": "중장년이 집·공원·헬스장에서 단계별로 따라 하며 근육을 지켜요.",
+    "status": "picked"
+   },
+   "reviewed": true,
+   "sampled": true
+  },
+  {
+   "isbn": "9791138484992",
+   "title": "역노화 혁명 : 상식을 뒤바꾸는 스트레스 프리 요법",
+   "author": "료토쿠지 겐지 저/김준 역/오쿠무라 고 감수",
+   "pages": 264,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [
+    "저속노화"
+   ],
+   "keywords_regex": [
+    "저속노화"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "스트레스를 줄여 노화를 늦추는 새로운 건강 관점과 실천법을 알려 줘요.",
+   "evidence": "노화 지연이 목적이고 실천법 제시",
+   "confidence": 0.6,
+   "fits": true,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "의학 요법·난치병 치료 이론서라 어느 칸에도 안 맞음",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits",
+    "keywords"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/140002077",
+   "third": {
+    "fits": false,
+    "suggest": "",
+    "suggest_keywords": [],
+    "keywords": [],
+    "way": "개념"
+   },
+   "settled": {},
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "건강·운동",
+    "keywords": [
+     "저속노화"
+    ],
+    "way": "개념",
+    "one_liner": "스트레스를 줄여 노화를 늦추는 새로운 건강 관점과 실천법을 알려 줘요.",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791171211654",
+   "title": "걷기가 노화 속도를 결정한다",
+   "author": "이가세 미치야 저/장지현 역/정순영 감수",
+   "pages": 212,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [
+    "저속노화"
+   ],
+   "keywords_regex": [
+    "달리기·근력",
+    "저속노화"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "걷기가 다리 힘과 혈관을 지켜 건강하게 나이 들도록 돕는 이유를 알려줘요",
+   "evidence": "걷기로 노화 늦추기가 목적, 연구 근거로 설명",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "저속노화",
+     "운동 습관"
+    ],
+    "way": "개념",
+    "why": "걷기로 노화를 늦추는 몸 돌봄이 중심이라 맞음",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "keywords"
+   ],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/142805016",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "건강·운동",
+    "keywords": [
+     "저속노화"
+    ],
+    "way": "개념",
+    "one_liner": "걷기가 다리 힘과 혈관을 지켜 건강하게 나이 들도록 돕는 이유를 알려줘요",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791169851497",
+   "title": "노화는 나이가 아니라 습관이 결정한다",
+   "author": "마이클 브루스 저/김하린 역",
+   "pages": 428,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [
+    "잠·회복",
+    "저속노화"
+   ],
+   "keywords_regex": [
+    "잠·회복",
+    "저속노화"
+   ],
+   "way": "실습",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "수면·수분·호흡 세 가지 기본 루틴을 점검하고 바로잡아 젊음을 지키는 방법을 얻어요",
+   "evidence": "수면·수분·호흡 평가와 실천 계획 중심",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "저속노화",
+     "잠·회복"
+    ],
+    "way": "실습",
+    "why": "수면·수분·호흡 습관으로 노화를 늦추는 실천서",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/149105340",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "건강·운동",
+    "keywords": [
+     "잠·회복",
+     "저속노화"
+    ],
+    "way": "실습",
+    "one_liner": "수면·수분·호흡 세 가지 기본 루틴을 점검하고 바로잡아 젊음을 지키는 방법을 얻어요",
+    "status": "picked"
+   },
+   "reviewed": true,
+   "sampled": true
+  },
+  {
+   "isbn": "9788901299396",
+   "title": "오늘도 마음의 소리",
+   "author": "조석 저",
+   "pages": 244,
+   "entry": "target",
+   "topic": "건강·운동",
+   "field": "습관·자기계발",
+   "keywords": [],
+   "keywords_regex": [
+    "달리기·근력",
+    "저속노화"
+   ],
+   "way": "사례",
+   "keyword_candidate": null,
+   "suggest": "에세이",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "웹툰 작가로 20년을 버틴 일과 사람, 생각을 담담하게 들려줘요.",
+   "evidence": "운동법 아닌 작가 본인의 경험·생각 에세이",
+   "confidence": 0.9,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "사례",
+    "why": "웹툰 작가의 20년 삶을 쓴 에세이, 운동법 아님",
+    "suggest": "에세이",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/175478138",
+   "requeued_to": {
+    "entry": "leaf",
+    "slot": "에세이"
+   },
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788901299969",
+   "title": "불안하게 태어난 사람들",
+   "author": "대니얼 키팅 저/정지인 역",
+   "pages": 312,
+   "entry": "target",
+   "topic": "마음 돌보기",
+   "field": "마음·관계",
+   "keywords": [
+    "불안·걱정",
+    "번아웃·스트레스"
+   ],
+   "keywords_regex": [
+    "불안·걱정",
+    "번아웃·스트레스",
+    "우울"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "과학 교양",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "불안이 어린 시절 환경과 사회 불평등 속에서 몸에 새겨지는 과정을 알아봐요.",
+   "evidence": "불안의 생물학적 원인을 연구로 설명, 돌봄법 아님",
+   "confidence": 0.7,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "불안의 원인을 발달과학으로 설명하는 교양서라 🍃 과학 ",
+    "suggest": "과학 교양",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits",
+    "keywords"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/190238188",
+   "requeued_to": {
+    "entry": "leaf",
+    "slot": "과학 교양"
+   },
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788953141247",
+   "title": "우울한 마음을 안아드립니다",
+   "author": "마음여행 저",
+   "pages": 324,
+   "entry": "target",
+   "topic": "마음 돌보기",
+   "field": "마음·관계",
+   "keywords": [
+    "우울",
+    "불안·걱정"
+   ],
+   "keywords_regex": [
+    "불안·걱정",
+    "자존감",
+    "감정 다루기",
+    "우울"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "정신 질환을 신앙의 문제로만 보던 마음을 의학과 함께 이해하게 해 줘요",
+   "evidence": "그리스도인 대상 신앙·교리 관점 지침서, 종교서라 제외",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "그리스도인 대상 신앙 관점 정신질환 지침서라 종교서",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits",
+    "keywords"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/105641829",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791167742179",
+   "title": "납작한 말들",
+   "author": "오찬호 저",
+   "pages": 288,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 책 전체에서 차별·조롱의 말을 비판함",
+    "pull": "몰입 −: 일상 말·사례로 끌고 감, 문체 칭찬 없음",
+    "gain": "알게 됨 +: 말이 차별을 굳히는 원리를 짚어 줌",
+    "world": "현실 +: 비소설, 한국 사회가 무대"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "일상에서 오가는 단정적인 말이 차별을 어떻게 키우는지 돌아볼래요?",
+   "evidence": "오늘의 사회 문제를 말로 분석한 사회학 책",
+   "confidence": 0.88,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 목차 여러 부에 조롱·폭력·차별 같은 비판의 말이 이어짐",
+     "pull": "몰입 −: 일상 속 말 사례와 사회 현상으로 끌고 감",
+     "gain": "마음 −: 말과 생각을 돌아보게 성찰을 건넴",
+     "world": "현실 +: 비소설, 지금 한국 사회가 무대"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "지금 사회의 소통·차별 문제를 다룬 사회학 책"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/148756546",
+   "third": {
+    "fits": true,
+    "suggest": "",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 목차 전반에 조롱·폭력·차별 비판의 말이 이어짐",
+     "pull": "몰입 −: 일상 발언 사례를 하나씩 짚으며 끌고 감",
+     "gain": "마음 −: 말과 생각을 되돌아보게 하는 성찰을 건넴",
+     "world": "현실 +: 비소설, 오늘 한국 사회가 무대"
+    },
+    "missing": []
+   },
+   "settled": {
+    "gain": -1
+   },
+   "a_was": {
+    "gain": 1
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791196552565",
+   "title": "인공지능은 왜 정치적일 수밖에 없는가",
+   "author": "마크 코켈버그 저/배현석 역",
+   "pages": 320,
+   "entry": "leaf",
+   "genre": "인문",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 차별·조종·전체주의 위험을 진단하는 시선이 전체에 걸침",
+    "pull": "0 해당 없음: 문체 칭찬도 사례로 끄는 흐름도 소개에 없음",
+    "gain": "알게 됨: 정치철학 개념으로 AI의 영향을 설명",
+    "world": "현실: 비소설, 오늘의 사회가 무대"
+   },
+   "missing": [],
+   "suggest": "인문",
+   "one_liner_style": "question",
+   "one_liner": "인공지능이 자유와 민주주의에 미치는 영향을 정치철학으로 짚어 볼래요?",
+   "evidence": "정치철학 이론으로 AI를 해석, 사회 개선 목적 약함",
+   "confidence": 0.55,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 목차 전반에 위협·감시·차별·전체주의 진단",
+     "pull": "몰입 −: 정치철학 쟁점을 따라가는 흐름, 문체 칭찬 없음",
+     "gain": "알게 됨 +: 철학 개념으로 위험과 가능성을 진단하고 설명",
+     "world": "현실 +: 비소설, 오늘의 AI와 정치 문제"
+    },
+    "missing": [],
+    "suggest": "인문",
+    "why": "AI를 정치철학으로 읽는 틀이 중심이라 인문이 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/120483591",
+   "moved_from": "사회·시사",
+   "third": {
+    "fits": false,
+    "suggest": "인문",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 장마다 조작·감시·편향·전체주의 위협을 진단",
+     "pull": "−: 오늘의 쟁점 논의와 사례 흐름이 끌고 감",
+     "gain": "알게 됨: 정치철학 틀로 개념과 위험을 설명",
+     "world": "현실: 비소설이라 현실"
+    },
+    "missing": []
+   },
+   "settled": {
+    "pull": -1
+   },
+   "a_was": {
+    "pull": 0
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788963722122",
+   "title": "우리는 플라스틱 없이 살기로 했다",
+   "author": "산드라 크라우트바슐 저",
+   "pages": 320,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": 1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 유쾌한 가족 실험, 완벽하지 않아도 된다고 다정히 권함",
+    "pull": "몰입 −: 한 가족의 1년 실험 경험담이 끌고 감",
+    "gain": "알게 됨: 플라스틱 성분·건강 영향 등 알게 된 것을 전함",
+    "world": "현실 +: 실제 가족의 일상이 배경인 비소설"
+   },
+   "missing": [],
+   "suggest": "에세이",
+   "one_liner_style": "question",
+   "one_liner": "플라스틱을 줄이며 사는 한 가족의 1년을 따라가 볼래요?",
+   "evidence": "저자 가족의 실험 경험이 뼈대라 에세이",
+   "confidence": 0.7,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 유쾌한 반란, 완벽하려 말라는 다정한 권유",
+     "pull": "몰입 −: 한 가족의 1년 실험 경험담이 끌고 감",
+     "gain": "마음 −: 알게 됨보다 가족의 변화·실천 이야기가 중심",
+     "world": "현실 +: 비소설, 실제 가족의 일상"
+    },
+    "missing": [],
+    "suggest": "에세이",
+    "why": "저자 가족의 1년 경험이 뼈대라 에세이가 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/32079372",
+   "moved_from": "사회·시사",
+   "third": {
+    "fits": false,
+    "suggest": "에세이",
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 유쾌한 가족 이야기, 에필로그 '고맙습니다'·완벽하지 않아도 ",
+     "pull": "몰입 −: 한 가족의 1년 실험 경험담이 시간 순으로 끌고 감",
+     "gain": "마음 −: 실천 경험을 들려주며 생각과 태도를 바꿔 보게 함",
+     "world": "현실 +: 실제 가족의 일상을 다룬 비소설"
+    },
+    "missing": []
+   },
+   "settled": {
+    "gain": -1
+   },
+   "a_was": {
+    "gain": 1
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791173325878",
+   "title": "가족이라는 사치",
+   "author": "진미정 저",
+   "pages": 236,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "해당 없음 0: 진단·설명이 중심, 맺음말 신호 약함",
+    "pull": "몰입 −: 통계·사례·시대 흐름으로 끌고 감",
+    "gain": "알게 됨 +: 가족 현상과 통계를 설명하는 책",
+    "world": "현실 +: 비소설, 지금의 한국 사회"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "저출생과 고령화 속에서 달라지는 가족의 모습을 통계와 사례로 살펴봐요, 어떠세요?",
+   "evidence": "지금 사회의 가족 변화를 통계로 진단",
+   "confidence": 0.88,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 설명 중심, 끝맺음 '진짜 희망'은 흐릿하고 어조는 진단",
+     "pull": "몰입 −: 통계·사례·시대 흐름으로 끌고 감",
+     "gain": "알게 됨 +: 가족 현상을 통계와 함께 진단·설명",
+     "world": "현실 +: 비소설, 오늘의 한국 가족"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "저출생·양극화 등 오늘의 가족 문제를 다룸"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/183702956",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791171172092",
+   "title": "6번째 대멸종 시그널, 식량 전쟁",
+   "author": "남재철 저",
+   "pages": 202,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 경고·최악·참사 등 판단 실린 말이 목차 곳곳에 이어짐",
+    "pull": "몰입 −: 기후·식량 위기 사례와 흐름으로 끌고 감",
+    "gain": "알게 됨 +: 기후와 식량 위기의 원리·현황을 설명",
+    "world": "현실 +: 비소설이라 현실 세계를 다룸"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "기후 변화가 밥상과 농업을 흔드는 이유를 알고 싶으신가요?",
+   "evidence": "기후가 부른 식량 위기를 다루는 사회 문제 책",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 경고·위기·최악·참사가 전 부에 이어짐",
+     "pull": "몰입 −: 위기 시나리오와 사례·흐름으로 끌고 감",
+     "gain": "알게 됨 +: 기후·식량 위기를 설명하는 강의",
+     "world": "현실 +: 비소설, 실제 기후와 식량 문제"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "기후 위기와 식량 문제를 다룬 사회 이슈서"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/123446256",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788940649909",
+   "title": "인구절벽 너머의 미래",
+   "author": "이현출 저",
+   "pages": 264,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 파장을 냉철하게 진단, 거리를 둔 시선",
+    "pull": "몰입 −: 인구 통계·사례·세계 흐름으로 끌고 감",
+    "gain": "알게 됨 +: 인구 구조 변화를 설명·분석하는 책",
+    "world": "현실 +: 비소설, 한국·일본·중국의 실제 사회"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "저출생과 고령화가 정치·경제·안보를 어떻게 바꾸는지 살펴보고 싶나요?",
+   "evidence": "지금 사회의 인구 문제를 분석하는 책",
+   "confidence": 0.82,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 파장을 냉철하게 진단, 거리 두는 시선",
+     "pull": "몰입 −: 데이터·사례·세계 흐름으로 끌고 감",
+     "gain": "알게 됨 +: 인구 구조의 원리·현황을 설명",
+     "world": "현실 +: 한국·일본·중국 등 실제 사회를 다룬 비소설"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "오늘의 인구 문제를 다루는 사회·시사서"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/153648624",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791171170036",
+   "title": "영장류, 사이보그 그리고 여자",
+   "author": "도나 J. 해러웨이 저/황희선,임옥희 공역",
+   "pages": 528,
+   "entry": "leaf",
+   "genre": "인문",
+   "axes": {
+    "temp": 0,
+    "pull": 0,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "0 해당 없음: 이론 논문 모음, 끝맺음·어조가 뚜렷하지 않음",
+    "pull": "0 해당 없음: 문체 칭찬도 사례로 끄는 힘도 뚜렷하지 않음",
+    "gain": "알게 됨: 학문 이론·개념을 논증하는 글 모음",
+    "world": "현실: 비소설, 과학·사회를 다루는 글"
+   },
+   "missing": [],
+   "suggest": "인문",
+   "one_liner_style": "question",
+   "one_liner": "과학과 몸, 젠더를 둘러싼 이분법을 짚으며 사이보그라는 사유를 따라가 볼래요?",
+   "evidence": "학술 논문 모음, 생각·개념 중심의 사유서",
+   "confidence": 0.6,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": 0,
+     "pull": 0,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 이론 글 모음이라 끝맺음·어조 신호가 약함",
+     "pull": "해당 없음 0: 문체 칭찬도 끌고 가는 흐름도 소개에 없음",
+     "gain": "알게 됨: 과학·젠더 이론을 분석하는 글 모음",
+     "world": "현실: 비소설, 실제 과학·사회가 대상"
+    },
+    "missing": [],
+    "suggest": "인문",
+    "why": "사회 문제 해결보다 이론적 사유가 중심이라 인문"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/122588369",
+   "moved_from": "사회·시사",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788920046872",
+   "title": "행복계약을 맺은 사람들",
+   "author": "강상준 저",
+   "pages": 240,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": 1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "끝맺음 +: 마지막 부가 나눔·마을 만들기 가능성으로 닫힘",
+    "pull": "몰입 −: 세 모녀 사건 등 사회 사례가 끌고 감",
+    "gain": "알게 됨 +: 구조 설명, 알아야 한다는 주장",
+    "world": "현실 +: 비소설, 한국 사회가 무대"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "내 행복이 사회 구조와 이어져 있음을 알고, 시민으로서 무엇을 할지 생각해 볼래요?",
+   "evidence": "한국 사회의 복지·불행 문제를 다룸",
+   "confidence": 0.82,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "끝맺음 +: 제3부가 '행복할 수 있습니다'·나눔의 마을로 닫힘",
+     "pull": "몰입 −: 세 모녀 사건 등 사례와 질문 흐름이 끌고 감",
+     "gain": "알게 됨 +: 개인 행복과 사회구조의 관계를 알아야 한다고 주장",
+     "world": "현실 +: 비소설, 대한민국 사회가 무대"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "지금 사회 문제와 복지를 다루는 책"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/119883325",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788954684330",
+   "title": "나의 사이클롭스",
+   "author": "야마시로 아사코 저/김선영 역",
+   "pages": 344,
+   "entry": "leaf",
+   "genre": "호러·괴담",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": -1
+   },
+   "signals": {
+    "temp": "어조 −: 무섭고 애달픈 기담, 비극 제목 '별과 곰의 비극'",
+    "pull": "몰입 −: 소설 형식, 괴이한 일을 만나는 연작 전개",
+    "gain": "마음 −: 소설 형식, 지식 전달이 목적이 아님",
+    "world": "딴 세상 −: 괴이·갓파 등 초자연이 실제로 등장"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "길 잃는 여행 작가와 함께 기이한 마을을 거닐며 섬뜩하고 애달픈 이야기를 만나볼래요?",
+   "evidence": "연작 기담집, 괴이와 갓파가 중심이라 호러·괴담에 맞음",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": -1
+    },
+    "signals": {
+     "temp": "어조 −: 슬프고 기괴한 기담, 애달프게 머무는 시선",
+     "pull": "몰입 −: 괴이한 일을 연달아 만나는 연작 전개",
+     "gain": "마음 −: 소설 형식, 지식이 목적이라는 말 없음",
+     "world": "딴 세상 −: 갓파·괴이한 존재가 실제 등장"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "괴이·기담이 중심인 연작 소설이라 호러·괴담에 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/106207388",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791164848270",
+   "title": "최소한의 세금공부",
+   "author": "조문교 저",
+   "pages": 304,
+   "entry": "target",
+   "topic": "돈 관리·투자",
+   "field": "돈·경제",
+   "keywords": [
+    "재테크 기초"
+   ],
+   "keywords_regex": [
+    "재테크 기초",
+    "주식",
+    "ETF·펀드",
+    "부동산·청약",
+    "연금·노후"
+   ],
+   "way": "개념",
+   "keyword_candidate": "세금·절세",
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "월급·재테크·부동산·은퇴·상속까지 새는 세금을 줄이는 상식을 알려줘요",
+   "evidence": "생애 단계별 세금·절세 상식, 내 돈 지키기 중심",
+   "confidence": 0.62,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "재테크 기초",
+     "부동산·청약",
+     "연금·노후"
+    ],
+    "way": "개념",
+    "why": "내 돈을 지키는 절세 상식이라 돈 관리 칸에 맞음",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "keywords"
+   ],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/162002871",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "돈 관리·투자",
+    "keywords": [
+     "재테크 기초"
+    ],
+    "way": "개념",
+    "one_liner": "월급·재테크·부동산·은퇴·상속까지 새는 세금을 줄이는 상식을 알려줘요",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791192044514",
+   "title": "돈은 사람의 마음을 어떻게 움직이는가",
+   "author": "최성락 저",
+   "pages": 284,
+   "entry": "target",
+   "topic": "돈 관리·투자",
+   "field": "돈·경제",
+   "keywords": [
+    "돈의 심리"
+   ],
+   "keywords_regex": [
+    "행동경제학",
+    "경제사·자본주의"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "돈 관리·투자",
+   "suggest_keywords": [
+    "돈의 심리",
+    "주식"
+   ],
+   "one_liner_style": "summary",
+   "one_liner": "돈과 부자를 둘러싼 사람들의 심리를 연구 결과로 이해하고 투자 판단의 눈을 길러요",
+   "evidence": "경제 원리가 아니라 돈에 대한 심리·투자 행동이 중심",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "경제 원리가 아니라 돈에 대한 심리·부자 사고가 중심",
+    "suggest": "돈 관리·투자",
+    "suggest_keywords": [
+     "돈의 심리"
+    ]
+   },
+   "flags": [
+    "keywords"
+   ],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/134020936",
+   "moved_from": "경제 상식",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "돈 관리·투자",
+    "keywords": [
+     "돈의 심리"
+    ],
+    "way": "개념",
+    "one_liner": "돈과 부자를 둘러싼 사람들의 심리를 연구 결과로 이해하고 투자 판단의 눈을 길러요",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791168322165",
+   "title": "돈의 대폭발",
+   "author": "손진석 저",
+   "pages": 344,
+   "entry": "target",
+   "topic": "경제 상식",
+   "field": "돈·경제",
+   "keywords": [
+    "금리·환율",
+    "시사·경제 이슈"
+   ],
+   "keywords_regex": [
+    "금리·환율",
+    "경제사·자본주의"
+   ],
+   "way": "개념",
+   "keyword_candidate": "통화량",
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "통화량이 폭발한 시대에 돈이 어디로 흐르는지 읽고 달라진 경제 공식을 알게 돼요.",
+   "evidence": "통화량·글로벌 돈 흐름 해설이 중심",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "시사·경제 이슈",
+     "금리·환율"
+    ],
+    "way": "개념",
+    "why": "통화량 흐름으로 경제가 돌아가는 원리를 설명",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/158685214",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788965022879",
+   "title": "영업의 神신 100법칙",
+   "author": "하야카와 마사루 저/이지현 역",
+   "pages": 232,
+   "entry": "target",
+   "topic": "마케팅·브랜딩",
+   "field": "일·커리어",
+   "keywords": [
+    "고객 이해"
+   ],
+   "keywords_regex": [
+    "발표",
+    "설득·협상"
+   ],
+   "way": "실습",
+   "keyword_candidate": null,
+   "suggest": "마케팅·브랜딩",
+   "suggest_keywords": [
+    "고객 이해"
+   ],
+   "one_liner_style": "summary",
+   "one_liner": "고객을 만나 약속을 잡고 거절을 넘어 계약까지 가는 영업 요령을 알려줘요",
+   "evidence": "고객에게 상품을 파는 영업 기술이 중심",
+   "confidence": 0.88,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [
+     "설득·협상"
+    ],
+    "way": "실습",
+    "why": "고객에게 파는 영업 기술이라 마케팅·브랜딩이 맞음",
+    "suggest": "마케팅·브랜딩",
+    "suggest_keywords": [
+     "고객 이해"
+    ]
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/72145607",
+   "moved_from": "대화·관계",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791189303297",
+   "title": "연애 신학",
+   "author": "권율 저",
+   "pages": 224,
+   "entry": "target",
+   "topic": "대화·관계",
+   "field": "마음·관계",
+   "keywords": [],
+   "keywords_regex": [
+    "갈등·무례 대처"
+   ],
+   "way": "개념",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "사랑을 감정이 아닌 결단과 언약으로 보고 연애와 결혼을 신앙의 눈으로 풀어내요",
+   "evidence": "기독교 교리로 연애·결혼을 가르침, 종교서",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "기독교 신앙 기반 연애·결혼 교리서라 종교서로 제외",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/91285630",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791165923204",
+   "title": "한 권으로 끝내는 직장인 필수 IT 지식",
+   "author": "정명림,김효섭,박준영,이수현,박지은,이지성 공저",
+   "pages": 472,
+   "entry": "target",
+   "topic": "취업·커리어",
+   "field": "일·커리어",
+   "keywords": [],
+   "keywords_regex": [
+    "직장 생활"
+   ],
+   "way": "개념",
+   "keyword_candidate": "IT 지식",
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "IT 경영전략부터 보안·AI까지 현업 용어를 한 번에 정리해 소통의 부담을 줄여요",
+   "evidence": "IT 기초 용어 해설서, 맞는 칸 없음",
+   "confidence": 0.6,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "keywords": [],
+    "way": "개념",
+    "why": "IT 기초 용어·기술 개념서라 취업·커리어 주제가 아님",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "fits"
+   ],
+   "issues": [],
+   "status": "dropped",
+   "link": "https://www.yes24.com/product/goods/146529227",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791196404161",
+   "title": "정위 스님의 가벼운 밥상",
+   "author": "정위,이나래 저",
+   "pages": 212,
+   "entry": "target",
+   "topic": "요리·살림",
+   "field": "습관·자기계발",
+   "keywords": [
+    "집밥"
+   ],
+   "keywords_regex": [
+    "집밥",
+    "살림 기술"
+   ],
+   "way": "사례",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "스님의 채식 밥상과 꽃꽂이, 바느질 같은 소박한 살림살이를 계절 따라 엿볼 수 있어요.",
+   "evidence": "채식 레시피와 살림 일상이 계절별 뼈대",
+   "confidence": 0.6,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "집밥"
+    ],
+    "way": "사례",
+    "why": "채식 레시피와 살림 일상이 중심이라 요리·살림에 맞음",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [
+    "keywords"
+   ],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/82424371",
+   "rules_version": "v3.23",
+   "draft": {
+    "topic": "요리·살림",
+    "keywords": [
+     "집밥",
+     "살림 기술"
+    ],
+    "way": "사례",
+    "one_liner": "스님의 채식 밥상과 꽃꽂이, 바느질 같은 소박한 살림살이를 계절 따라 엿볼 수 있어요.",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9788932020914",
+   "title": "당신들의 천국",
+   "author": "이청준 저",
+   "pages": 563,
+   "entry": "leaf",
+   "genre": "한국 소설",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 영웅을 해체하고 권력·세계를 회의하는 비판적 시선",
+    "pull": "몰입 −: 두 인물의 대립이 이끄는 이야기, 문체 칭찬 없음",
+    "gain": "마음 −: 지식 전달이 아닌 회의·성찰을 건네는 소설",
+    "world": "현실 +: 섬 요양 마을이 무대, 딴 세상 신호 없음"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "선의로 세운 낙원에도 울타리가 있다면, 그곳은 정말 낙원일까요?",
+   "evidence": "한국 작가의 문학 소설, 권력 비판 어조",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 권력·영웅을 끊임없이 비판하고 회의하는 시선",
+     "pull": "몰입 −: 소설 형식, 인물 간 대립과 논쟁이 끌고 감",
+     "gain": "마음 −: 소설은 형식상 마음, 질문·회의를 건넴",
+     "world": "현실 +: 섬(소록도)의 인물들, 딴 세상 신호 없음"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "내용 장르 없는 한국 작가의 문학 소설"
+   },
+   "flags": [],
+   "issues": [
+    "근거 약함(겹치는 단어 1개)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/7837839",
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "한국 소설",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "one_liner": "모두를 위한 낙원이 정말 모두의 것인지 따라가 볼래요?",
+    "status": "reserve"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9788932045573",
+   "title": "텅 빈 마음 가진 채로",
+   "author": "김화진 저",
+   "pages": 328,
+   "entry": "leaf",
+   "genre": "한국 소설",
+   "axes": {
+    "temp": 1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 연약한 마음을 다정히 매만져 주는 시선",
+    "pull": "",
+    "gain": "마음 −: 소설이라 형식이 마음, 성찰과 감정을 건넴",
+    "world": "현실 +: 딴 세상 신호 없이 일상의 관계가 배경"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "머뭇거리던 내 마음을 다정하게 어루만지는 이야기, 읽어 볼래요?",
+   "evidence": "한국 작가 소설집, 일상 속 마음의 결을 다정히 그림",
+   "confidence": 0.7,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 연약한 마음을 다정히 매만져 줌, 손을 내미는 마음",
+     "pull": "소설 형식 신호 몰입: 문체 직접 칭찬 없음",
+     "gain": "소설 형식 신호 마음: 지식 목적 없음, 마음의 파문",
+     "world": "현실: 딴 세상 신호 없음, 일상 관계 이야기"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "한국 작가의 문학 소설집, 내용 장르 없음"
+   },
+   "flags": [],
+   "issues": [
+    "근거가 책소개를 베낌 (AI-1 pull)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/193157713",
+   "third": {
+    "fits": true,
+    "suggest": "",
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 연약한 마음의 한때를 다정히 매만져 줌",
+     "pull": "문장 +: 마음속 파문을 찬찬히 들여다보는 작가, 시선과 문체 강조",
+     "gain": "마음 −: 소설은 형식이 마음 신호, 지식 목적 없음",
+     "world": "현실 +: 딴 세상 신호 없는 일상 속 관계 이야기"
+    },
+    "missing": []
+   },
+   "settled": {
+    "pull": 1
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791173322341",
+   "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+   "author": "백영옥 저",
+   "pages": 340,
+   "entry": "leaf",
+   "genre": "로맨스",
+   "axes": {
+    "temp": 1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "",
+    "pull": "",
+    "gain": "마음 −: 소설 형식, 지식 목적 없이 연애 이야기",
+    "world": "현실 +: 인천공항·도쿄 등 실제 지명, 딴 세상 신호 없음"
+   },
+   "missing": [],
+   "suggest": "로맨스",
+   "one_liner_style": "question",
+   "one_liner": "실연한 사람들이 아침 일곱 시에 모이는 곳, 다시 사랑할 수 있을까요?",
+   "evidence": "실연 모임과 연애소설, 사랑이 중심 줄기",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "끝맺음 +: 마지막 부 '슬픔이여, 안녕'이 슬픔을 떠나보내는 도착점",
+     "pull": "",
+     "gain": "마음 −: 소설 형식, 실연 이야기가 남기는 감정",
+     "world": "현실 +: 인천공항·도쿄 등 실제 지명, 딴 세상 신호 없음"
+    },
+    "missing": [],
+    "suggest": "로맨스",
+    "why": "실연과 연애가 이야기의 중심 줄기라 로맨스"
+   },
+   "flags": [],
+   "issues": [
+    "근거 약함(겹치는 단어 1개)",
+    "근거가 책소개를 베낌 (AI-1 temp)",
+    "근거가 책소개를 베낌 (AI-1 pull)",
+    "근거가 책소개를 베낌 (AI-2 pull)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/147561420",
+   "moved_from": "한국 소설",
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "로맨스",
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "one_liner": "이별 뒤 아침마다 모이는 사람들 곁에서 마음을 천천히 다독여 볼래요?",
+    "status": "reserve"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791197021640",
+   "title": "엘리베이터에 낀 그 남자는 어떻게 되었나",
+   "author": "김영하 저",
+   "pages": 276,
+   "entry": "leaf",
+   "genre": "한국 소설",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "장면 −: 밑바닥 젊은이의 거친 삶, 카프카적 유머로 몰아침",
+    "pull": "",
+    "gain": "마음 −: 소설집 형식, 캐릭터의 삶이 남기는 것",
+    "world": "딴 세상 −: 목차 '흡혈귀 사진관'에 흡혈귀가 등장하는 듯"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "기발한 상상과 거친 청춘의 삶 사이를 오가는 소설집을 읽어 볼래요?",
+   "evidence": "한국 작가 단편집, 문학 소설 중심이라 한국 소설",
+   "confidence": 0.6,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": -1
+    },
+    "signals": {
+     "temp": "장면 −: 사회 밑바닥 젊은이의 거친 삶을 날것으로 담음",
+     "pull": "몰입 −: 소설 형식 신호, 몰아치는 서사 전개",
+     "gain": "마음 −: 소설집, 지식 목적 없이 인물 이야기",
+     "world": ""
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "한국 작가의 문학 단편집이라 한국 소설에 맞음"
+   },
+   "flags": [
+    "fits"
+   ],
+   "issues": [
+    "근거가 책소개를 베낌 (AI-1 pull)",
+    "근거가 책소개를 베낌 (AI-2 world)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/91279593",
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "한국 소설",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": -1
+    },
+    "one_liner": "기발한 상상과 거친 청춘의 삶 사이를 오가는 소설집을 읽어 볼래요?",
+    "status": "review"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9788936437381",
+   "title": "안녕 주정뱅이",
+   "author": "권여선 저",
+   "pages": 276,
+   "entry": "leaf",
+   "genre": "한국 소설",
+   "axes": {
+    "temp": -1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 쓸쓸하고 서늘한 정조, 잔혹한 농담, 비극을 견디는 이들",
+    "pull": "문장 +: 소개가 선명하고 서늘한 문장을 직접 앞세움",
+    "gain": "마음 −: 소설 형식, 지식이 아니라 삶의 장면을 건넴",
+    "world": "현실 +: 딴 세상 신호 없는 현실 배경 소설집"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "삶의 쓸쓸한 장면들을 선명한 문장으로 따라가 볼래요?",
+   "evidence": "쓸쓸하고 서늘한 정조, 문장 칭찬, 현실 배경",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 쓸쓸하고 서늘한 정조, 비극을 견디는 삶의 장면",
+     "pull": "문장 +: 소개가 선명하고 서늘한 문장을 직접 칭찬",
+     "gain": "마음 −: 소설 형식, 삶의 비의를 그려 마음에 남김",
+     "world": "현실 +: 딴 세상 신호 없음, 지난 삶의 장면"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "내용 장르 없는 한국 작가의 문학 소설집"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/27645980",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791199900790",
+   "title": "가산동 김 과장의 반도체 고시",
+   "author": "김수형 저",
+   "pages": 324,
+   "entry": "leaf",
+   "genre": "한국 소설",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 씁쓸·통렬한 희비극, 목차 '화려한 지옥'·'쳇바퀴, 사축'",
+    "pull": "몰입 −: 소설 형식 신호, 숨도 안 쉬고 읽힌다는 전개 서사",
+    "gain": "마음 −: 소설이라 형식 신호, 비교·박탈감의 인물 이야기",
+    "world": "현실 +: 직장·신도시 아파트 등 실제 현실 배경"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "남과 비교하다 흔들려 본 적 있나요? 자리를 바꾸려는 한 직장인을 따라가 볼래요?",
+   "evidence": "한국 작가의 현실 직장 문학 소설",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 씁쓸·통렬한 희비극, 목차 '화려한 지옥'·'사축'",
+     "pull": "몰입 −: 인물의 삶과 전개가 끌고 감, 숨도 안 쉬고 읽음",
+     "gain": "마음 −: 소설 형식, 비교·박탈감 같은 감정이 남음",
+     "world": "현실 +: 가산동·반도체 대기업 직장인 배경"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "한국 작가의 직장인 문학 소설, 내용 장르 없음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/200747594",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788972918431",
+   "title": "돌파의 시간",
+   "author": "커털린 커리코 저/조은영 역",
+   "pages": 388,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": 1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "끝맺음 +: 포기하지 않은 끝에 백신과 일상 회복으로 닫힘",
+    "pull": "몰입 −: 아웃사이더 과학자의 삶 이야기가 끌고 감",
+    "gain": "마음 −: 회고록이라 저자의 삶과 끈기가 남음",
+    "world": "현실 +: 실제 코로나19와 연구 현장이 무대인 비소설"
+   },
+   "missing": [],
+   "suggest": "에세이",
+   "one_liner_style": "question",
+   "one_liner": "포기하지 않고 연구를 이어 간 한 과학자의 길을 따라가 볼래요?",
+   "evidence": "저자 자신의 삶을 쓴 회고록이라 에세이",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "끝맺음 +: 포기하지 않고 나아가 일상을 되찾아준 노력으로 닫힘",
+     "pull": "몰입 −: 아웃사이더 과학자의 삶과 성취 이야기가 끌고 감",
+     "gain": "마음 −: 저자의 삶과 끈기를 들려주는 회고가 중심",
+     "world": "현실 +: 실제 코로나19 시기와 연구 현장이 무대인 비소설"
+    },
+    "missing": [],
+    "suggest": "에세이",
+    "why": "과학 설명보다 저자 자신의 삶을 쓴 회고록이다"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/128818119",
+   "moved_from": "과학 교양",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791188260164",
+   "title": "NEW 재미있는 물리 여행",
+   "author": "루이스 캐럴 엡스타인 저/강남화 외 역",
+   "pages": 616,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "0 해당 없음: 설명·문제 풀이 중심, 끝맺음·어조 신호 없음",
+    "pull": "몰입 −: 기발한 문제와 질문·해답이 계속 읽게 끎, 문체 칭찬 없음",
+    "gain": "알게 됨 +: 물리학 전반의 이해를 쌓는 설명·문제 풀이",
+    "world": "현실 +: 비소설, 실제 물리 세계를 다룸"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "기발한 문제를 하나씩 풀며 물리 전반의 감을 익혀 볼래요?",
+   "evidence": "물리 원리를 문제로 풀어 주는 교양서",
+   "confidence": 0.9,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "0 해당 없음: 설명·문제 풀이 중심, 끝맺음·어조 신호 없음",
+     "pull": "몰입 −: 기발한 문제와 질문·해답으로 이어 가며 끌고 감",
+     "gain": "알게 됨 +: 물리학 전반의 이해를 높이는 문제 풀이",
+     "world": "현실 +: 비소설, 물리 현상을 다룸"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "물리 원리를 문제로 풀어 가는 과학 교양서"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/43950169",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788955617085",
+   "title": "침팬지 폴리틱스",
+   "author": "프란스 드 발 저/황상익,장대익 공역",
+   "pages": 344,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "0 해당 없음: 설명 중심, 끝맺음 '정치의 기원'은 방향 없음",
+    "pull": "몰입 −: 침팬지들의 권력 교체·투쟁 사례와 흐름이 끌고 감",
+    "gain": "알게 됨 +: 영장류 관찰로 정치의 기원을 설명",
+    "world": "현실 +: 실제 동물원 침팬지를 다룬 비소설"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "침팬지 무리의 권력 다툼에서 정치의 뿌리를 찾아볼래요?",
+   "evidence": "영장류 관찰로 정치의 기원을 설명하는 과학 교양",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 관찰·해석 중심, 끝맺음·어조 신호 약함",
+     "pull": "몰입 −: 침팬지 개체들의 권력 투쟁 사례가 끌고 감",
+     "gain": "알게 됨 +: 영장류 관찰로 정치의 기원을 설명",
+     "world": "현실 +: 비소설, 실제 동물원 침팬지 집단"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "영장류 연구로 정치 행동을 설명하는 과학 교양"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/59003542",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788983712325",
+   "title": "STRESS 스트레스",
+   "author": "로버트 새폴스키 저/이재담,이지윤 공역",
+   "pages": 760,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "해당 없음 0: 설명 중심, 끝맺음·어조 신호가 약함",
+    "pull": "몰입 −: 신체 기관별 연구와 사례의 흐름으로 끌고 감",
+    "gain": "알게 됨 +: 스트레스가 몸에 미치는 원리를 설명",
+    "world": "현실 +: 비소설이라 실제 세상"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "뇌와 심장, 면역까지 몸이 긴장에 반응하는 원리가 궁금하신가요?",
+   "evidence": "뇌·심장 등 몸 작동 원리를 설명하는 과학 교양",
+   "confidence": 0.9,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 설명 중심, 끝맺음·어조 신호 약함",
+     "pull": "몰입 −: 신체 계통별 연구 사례와 흐름으로 끌고 감",
+     "gain": "알게 됨 +: 스트레스의 원인·질병을 설명하는 책",
+     "world": "현실 +: 비소설, 실제 인간의 몸과 사회"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "스트레스를 신경·내분비 연구로 설명하는 과학 교양"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/3203807",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791165212773",
+   "title": "사이코패스 뇌과학자",
+   "author": "제임스 팰런 저/김미선 역",
+   "pages": 320,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "해당 없음 0: 설명·탐구 중심, 끝맺음·어조 방향 약함",
+    "pull": "몰입 −: 저자 자신의 뇌 스캔 발견과 삶의 이야기가 끌고 감",
+    "gain": "알게 됨 +: 뇌·유전·환경 요인을 설명하는 장이 중심",
+    "world": "현실 +: 비소설, 실제 과학자와 연구 이야기"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "뇌 스캔과 유전 연구로 사이코패스가 어떻게 생기는지 따라가 볼래요?",
+   "evidence": "뇌·유전 원리를 저자 경험으로 설명하는 과학 교양",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 설명·탐구 중심, 끝맺음·어조 방향이 뚜렷하지 않음",
+     "pull": "몰입 −: 저자 자신의 뇌 스캔 발견과 삶의 사례가 끌고 감",
+     "gain": "알게 됨 +: 뇌·유전·환경 요인을 연구로 설명",
+     "world": "현실 +: 비소설, 실제 인물과 연구 현장"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "뇌과학 연구로 사이코패스를 설명하는 과학 교양"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/92853837",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788972916802",
+   "title": "호킹의 빅 퀘스천에 대한 간결한 대답",
+   "author": "스티븐 호킹 저/배지은 역",
+   "pages": 298,
+   "entry": "leaf",
+   "genre": "과학 교양",
+   "axes": {
+    "temp": 0,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "해당 없음 0: 설명·논증이 중심, 맺음말 방향 불분명",
+    "pull": "몰입 −: 큰 질문 열 개를 차례로 풀어 가는 흐름",
+    "gain": "알게 됨 +: 우주·블랙홀·시간여행 등 원리를 설명",
+    "world": "현실 +: 비소설, 실제 우주와 인류를 다룸"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "우주의 기원부터 인공지능까지, 큰 질문 열 가지에 과학으로 답을 찾아볼까요?",
+   "evidence": "우주·물리 질문을 과학으로 풀어 설명",
+   "confidence": 0.85,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 설명 중심, 끝맺음·어조 방향이 뚜렷하지 않음",
+     "pull": "몰입 −: 10가지 큰 질문에 차례로 답하는 흐름이 끌고 감",
+     "gain": "알게 됨 +: 우주·블랙홀·시간여행 등 질문에 답을 설명",
+     "world": "현실 +: 비소설, 실제 우주와 인류를 다룸"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "우주·물리 질문을 답하는 과학 교양서"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/68374901",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791185400167",
+   "title": "세계만화학원",
+   "author": "오쓰카 에이지 저/선정우 역",
+   "pages": 412,
+   "entry": "leaf",
+   "genre": "예술·여행",
+   "axes": {
+    "temp": 0,
+    "pull": 0,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "0 해당 없음: 연출 기법 설명이 중심, 끝맺음·어조 신호 약함",
+    "pull": "몰입 −: 칸 연출·시나리오 사례와 강의 흐름으로 끌고 감",
+    "gain": "알게 됨 +: 연출 원리와 구성법을 설명해 알려 주는 책",
+    "world": "현실 +: 비소설, 실제 만화 창작 현장과 영화 기법"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "칸 하나, 앵글 하나로 독자를 붙잡는 만화 연출의 비밀을 배워 볼래요?",
+   "evidence": "만화 창작론 강의. 글 중심의 창작 이론서라 예술·여행에 맞음",
+   "confidence": 0.7,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 0,
+     "pull": 0,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 연출 기법 설명 중심, 끝맺음·어조 신호 약함",
+     "pull": "해당 없음 0: 소개에 문체 칭찬도 끄는 흐름도 없음",
+     "gain": "알게 됨: 연출·시나리오 구성 원리를 설명",
+     "world": "현실: 비소설, 실제 만화 창작 세계"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "만화 창작론은 읽는 글이라 예술 창작론에 맞음"
+   },
+   "flags": [
+    "fits"
+   ],
+   "issues": [
+    "질문형인데 ?로 끝나지 않음",
+    "근거 김(34자)"
+   ],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/19388093",
+   "third": {
+    "fits": true,
+    "suggest": "",
+    "axes": {
+     "temp": 0,
+     "pull": 0,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "해당 없음 0: 연출 기법 설명 중심, 끝맺음·어조 신호 약함",
+     "pull": "해당 없음 0: 소개에 문체 칭찬도 끄는 흐름도 없음",
+     "gain": "알게 됨: 연출·구성 노하우를 설명하는 강의",
+     "world": "현실: 비소설, 실제 만화 창작자와 강의"
+    },
+    "missing": []
+   },
+   "settled": {
+    "pull": 0
+   },
+   "a_was": {
+    "pull": -1
+   },
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "예술·여행",
+    "axes": {
+     "temp": 0,
+     "pull": 0,
+     "gain": 1,
+     "world": 1
+    },
+    "one_liner": "칸 나누기와 앵글, 라스트신 연출로 몰입을 만드는 만화 창작의 원리를 배워요",
+    "status": "reserve"
+   },
+   "reviewed": true
+  },
+  {
+   "isbn": "9791172100902",
+   "title": "무조건 팔리는 온라인 마케팅 기술 100",
+   "author": "마정산 저",
+   "pages": 320,
+   "entry": "target",
+   "topic": "마케팅·브랜딩",
+   "field": "일·커리어",
+   "keywords": [
+    "콘텐츠 마케팅",
+    "고객 이해"
+   ],
+   "keywords_regex": [
+    "고객 이해"
+   ],
+   "way": "실습",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "숏폼과 SNS 광고로 고객을 모으고 매출을 올리는 온라인 판매 요령을 익혀요",
+   "evidence": "온라인 광고·숏폼·팬덤으로 판매를 늘리는 방법서",
+   "confidence": 0.88,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "콘텐츠 마케팅",
+     "고객 이해"
+    ],
+    "way": "실습",
+    "why": "온라인 마케팅·숏폼 판매 기술 100가지를 알려 주는 ",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/142637646",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791194793434",
+   "title": "작은 브랜드는 이렇게 팝니다",
+   "author": "채주석 저",
+   "pages": 352,
+   "entry": "target",
+   "topic": "마케팅·브랜딩",
+   "field": "일·커리어",
+   "keywords": [
+    "브랜딩"
+   ],
+   "keywords_regex": [
+    "브랜딩"
+   ],
+   "way": "사례",
+   "keyword_candidate": null,
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "작은 브랜드가 취향과 철학으로 팬을 만든 과정을 보고 내 브랜드 방향을 잡아요",
+   "evidence": "스몰 브랜드 35곳 분석, 브랜드 만들기 중심",
+   "confidence": 0.88,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "브랜딩"
+    ],
+    "way": "사례",
+    "why": "스몰 브랜드 35곳으로 브랜딩·마케팅을 알리는 책",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/176551786",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788925573502",
+   "title": "컨셉 언어 수업",
+   "author": "호소다 다카히로 저/지소연 역",
+   "pages": 288,
+   "entry": "target",
+   "topic": "마케팅·브랜딩",
+   "field": "일·커리어",
+   "keywords": [
+    "브랜딩"
+   ],
+   "keywords_regex": [
+    "브랜딩"
+   ],
+   "way": "사례",
+   "keyword_candidate": "컨셉 기획",
+   "suggest": "",
+   "suggest_keywords": [],
+   "one_liner_style": "summary",
+   "one_liner": "역사 속 비전과 브랜드, 상품을 이끈 한마디를 살펴 컨셉을 짓는 감각을 키워요",
+   "evidence": "브랜드·조직·상품을 만든 말의 사례가 뼈대",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "keywords": [
+     "브랜딩"
+    ],
+    "way": "사례",
+    "why": "컨셉·말로 브랜드·상품을 만드는 법, 마케팅·브랜딩에 ",
+    "suggest": "",
+    "suggest_keywords": []
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/148023520",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791168127616",
+   "title": "보통의 언어들",
+   "author": "김이나 저",
+   "pages": 264,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": 1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 지쳤다고 말해도 된다며 독자에게 위로를 건넴",
+    "pull": "문장 +: 일상 단어를 하나씩 풀어 쓰는 구성이 끌고 감",
+    "gain": "마음 −: 감정·관계를 돌아보고 위로받게 하는 책",
+    "world": "현실 +: 비소설이라 일상 관계·감정의 현실 세계"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "관계와 감정이 어렵게 느껴질 때, 익숙한 단어로 마음을 돌아보고 싶나요?",
+   "evidence": "일상 단어로 풀어낸 저자의 생각과 위로",
+   "confidence": 0.72,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 위로·공감으로 다정하게 곁에 있음, 무해한 생각을 건넴",
+     "pull": "문장 +: 일상 단어를 풀어 쓴 언어 탐색이 중심(작사가의 글)",
+     "gain": "마음 −: 감정·관계를 성찰하며 위로를 건네는 책",
+     "world": "현실 +: 비소설, 일상의 관계와 감정이 무대"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "저자의 생각·삶의 태도를 풀어낸 에세이"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/122541830",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9791162145401",
+   "title": "당신이 정말로 잘됐으면 하는 마음에",
+   "author": "태오 저",
+   "pages": 268,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": 1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 독자 곁에서 다독이고 응원하는 편지 같은 말투",
+    "pull": "문장 +: 다독이는 문장을 앞세워 소개, 짧은 글 모음",
+    "gain": "마음 −: 위로·성찰을 건넴, 정보 설명 아님",
+    "world": "현실 +: 비소설, 일상과 사람·사랑 이야기"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "지친 하루 끝에 곁에서 건네는 짧은 글로 마음을 쉬어 가고 싶나요?",
+   "evidence": "다독이는 짧은 글 모음, 저자의 위로 어조",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 지친 독자를 다독이고 응원하는 다정한 시선",
+     "pull": "문장 +: 소개가 다독이는 문장을 앞세움, 짧은 글 모음",
+     "gain": "마음 −: 위로와 감정을 건네는 글, 지식 전달 아님",
+     "world": "현실 +: 일상·사람·사랑을 다루는 비소설"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "저자의 감정·생각을 담은 위로 산문이라 에세이에 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/145401967",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788954670920",
+   "title": "모월모일",
+   "author": "박연준 저",
+   "pages": 208,
+   "entry": "leaf",
+   "genre": "에세이",
+   "axes": {
+    "temp": 1,
+    "pull": 1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 평범한 하루를 사랑하기로 한 다정한 시선",
+    "pull": "문장 +: 시인의 산문집이라는 소개, 일상 글의 결",
+    "gain": "마음 −: 일상을 느끼고 되새기게 하는 글",
+    "world": "현실 +: 비소설, 카페·택시·사계절 일상"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "평범한 하루하루를 새로 보고 싶은 날, 이 산문과 함께해 볼래요?",
+   "evidence": "시인 저자의 일상 산문, 에세이에 맞음",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": 1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 평범한 하루를 사랑하기로 한 다정한 시선",
+     "pull": "문장 +: 시인의 산문집이라 글맛이 중심, 시 형식 신호는 약함",
+     "gain": "마음 −: 일상의 감상을 건네는 글, 지식 전달 아님",
+     "world": "현실 +: 비소설, 팬데믹 일상과 카페·여름비 같은 생활"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "저자의 일상·생각을 담은 산문집이라 에세이에 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/89469141",
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  },
+  {
+   "isbn": "9788962626605",
+   "title": "먼저 온 미래",
+   "author": "장강명 저",
+   "pages": 368,
+   "entry": "leaf",
+   "genre": "사회·시사",
+   "axes": {
+    "temp": -1,
+    "pull": -1,
+    "gain": 1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 −: 일자리 '죽음의 집' 등 AI 위협을 경고하는 시선",
+    "pull": "몰입 −: 프로기사 30명 인터뷰와 사례로 끌고 감",
+    "gain": "알게 됨: 알파고 이후 변화를 취재해 알려 주는 르포",
+    "world": "현실: 실제 바둑계와 기사들이 무대인 비소설"
+   },
+   "missing": [],
+   "suggest": "사회·시사",
+   "one_liner_style": "question",
+   "one_liner": "알파고 이후 바둑계에서 벌어진 일을 따라가며 우리 일터의 앞날을 가늠해 볼까요?",
+   "evidence": "기사 취재로 AI가 일터에 미칠 영향 다룬 르포",
+   "confidence": 0.8,
+   "fits": false,
+   "second": {
+    "fits": false,
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 −: 일자리 '죽음의 집' 등 AI의 위협을 경고하는 시선",
+     "pull": "몰입 −: 프로기사 30명 인터뷰와 사례로 끌고 감",
+     "gain": "알게 됨 +: 알파고 이후 변화를 취재해 전망을 알려 줌",
+     "world": "현실 +: 실제 바둑계를 다룬 비소설 르포"
+    },
+    "missing": [],
+    "suggest": "사회·시사",
+    "why": "인터뷰 취재로 AI 시대 사회 문제를 다룬 르포라 사회"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/148032297",
+   "moved_from": "인문",
+   "rules_version": "v3.23",
+   "draft": {
+    "genre": "사회·시사",
+    "axes": {
+     "temp": -1,
+     "pull": -1,
+     "gain": 1,
+     "world": 1
+    },
+    "one_liner": "알파고 이후 바둑계에서 벌어진 일을 따라가며 우리 일터의 앞날을 가늠해 볼까요?",
+    "status": "picked"
+   },
+   "reviewed": true,
+   "sampled": true
+  },
+  {
+   "isbn": "9791164053629",
+   "title": "죽음의 수용소 이후",
+   "author": "빅터 프랭클 저/유영미 역",
+   "pages": 200,
+   "entry": "leaf",
+   "genre": "인문",
+   "axes": {
+    "temp": 1,
+    "pull": -1,
+    "gain": -1,
+    "world": 1
+   },
+   "signals": {
+    "temp": "어조 +: 고통을 이해하되 의미를 찾고 태도를 선택하라는 격려",
+    "pull": "0 해당 없음: 문체 칭찬도 사례 흐름 설명도 없음",
+    "gain": "마음 −: 삶의 의미와 태도의 선택을 성찰하게 함",
+    "world": "현실 +: 비소설이라 현실, 강제수용소 체험 이후의 삶"
+   },
+   "missing": [],
+   "suggest": "",
+   "one_liner_style": "question",
+   "one_liner": "고통 속에서도 삶의 의미와 내 태도를 스스로 선택하는 힘을 생각해 볼래요?",
+   "evidence": "삶의 태도·의미를 다룬 강의라 인문",
+   "confidence": 0.8,
+   "fits": true,
+   "second": {
+    "fits": true,
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 삶의 의미를 찾고 태도를 선택할 수 있다고 건네는 시선",
+     "pull": "몰입 −: 수용소 체험과 삶의 이야기가 끌고 감, 문체 칭찬 없음",
+     "gain": "마음 −: 의미·자유·책임을 성찰하게 하는 인생 강의",
+     "world": "현실 +: 비소설, 실제 수용소와 전쟁을 겪은 사람의 강의"
+    },
+    "missing": [],
+    "suggest": "",
+    "why": "삶의 의미와 태도를 다룬 철학 강의라 인문에 맞음"
+   },
+   "flags": [],
+   "issues": [],
+   "status": "picked",
+   "link": "https://www.yes24.com/product/goods/192029745",
+   "third": {
+    "fits": true,
+    "suggest": "",
+    "axes": {
+     "temp": 1,
+     "pull": -1,
+     "gain": -1,
+     "world": 1
+    },
+    "signals": {
+     "temp": "어조 +: 삶의 의미를 발견할 수 있다고 건네는 강의",
+     "pull": "몰입 −: 육성을 듣는 듯한 인생 강의의 흐름이 끌고 감",
+     "gain": "마음 −: 의미·태도·책임을 성찰하게 함",
+     "world": "현실: 비소설, 수용소 체험과 시대를 다룸"
+    },
+    "missing": []
+   },
+   "settled": {
+    "pull": -1
+   },
+   "a_was": {
+    "pull": 0
+   },
+   "auto": "ai-agree",
+   "rules_version": "v3.23"
+  }
+ ]
+}

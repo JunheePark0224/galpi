@@ -81,7 +81,7 @@ def pages_of(d: dict) -> int:
 
 def find(env: dict, want: Want, rule: dict, known: Known) -> list[Candidate]:
     """Up to want.n usable candidates for one slot, in D1 rank order. The lists are read one depth at a time
-    (collect_candidates.CAT_PAGES / SEARCH_PAGES, at most category pages 1-5 and search pages 1-3): a deeper depth is read
+    (collect_candidates.CAT_PAGES / SEARCH_PAGES, at most category pages 1-10 and search pages 1-5): a deeper depth is read
     only when the shallower ones did not give want.n usable books and some list still has pages left (has_more), and
     never past a list's end. Within a depth the order is D1's (interleave), books already seen at a shallower depth are
     skipped. Detail calls stay at most DETAIL_TRIES × want.n over all depths."""
