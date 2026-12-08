@@ -20,6 +20,8 @@ export default defineConfig({
     // other routes in the page when they need an answer.
     env: {
       TRACK_STORE: "off", BOOKS_SOURCE: "sample", NEXT_PUBLIC_AMPLITUDE_API_KEY: "",
+      // 12-08: Playwright drives the browser (navigator.webdriver), which the site skips; E2E reads the events it posts.
+      NEXT_PUBLIC_TRACK_AUTOMATED: "on",
       YES24_API_KEY: "", KAKAO_REST_KEY: "",
       // F-26: no 갈피 우체통 notice email ever leaves an E2E run.
       RESEND_API_KEY: "", FEEDBACK_NOTIFY_TO: "",

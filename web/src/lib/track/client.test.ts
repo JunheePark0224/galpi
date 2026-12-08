@@ -32,6 +32,19 @@ describe("track", () => {
     expect(data.common.anon_id).toBeDefined();
   });
 
+  it("12-08: a browser a program drives (deploy screenshots, test scripts) sends nothing, to either copy", () => {
+    const send = vi.fn().mockReturnValue(true);
+    Object.defineProperty(navigator, "sendBeacon", { value: send, configurable: true });
+    Object.defineProperty(navigator, "webdriver", { value: true, configurable: true });
+    try {
+      track("site_visited", NO_CAMPAIGN);
+      expect(send).not.toHaveBeenCalled();
+      expect(sendToAmplitude).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(navigator, "webdriver");
+    }
+  });
+
   it("never throws when sending fails", () => {
     Object.defineProperty(navigator, "sendBeacon", { value: () => { throw new Error("offline"); }, configurable: true });
     expect(() => track("site_visited", NO_CAMPAIGN)).not.toThrow();

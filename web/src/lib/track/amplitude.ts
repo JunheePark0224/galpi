@@ -1,4 +1,5 @@
 import type { Provider } from "@/lib/auth/next";
+import { isAutomated } from "./automated";
 import { ensureAnonId } from "./common";
 import { forAmplitude } from "./props";
 import type { CommonProps, EventName } from "./schema";
@@ -111,7 +112,7 @@ export function afterAmplitudeRead(fn: () => void): void {
  * deviceId is the Galpi anonymous id, so Supabase events.common.anon_id and Amplitude's device_id are the same person.
  */
 export function startAmplitude(): void {
-  if (started) return;
+  if (started || isAutomated()) return;   // 12-08: no Amplitude (autocapture, replay) for a browser a program drives
   const key = apiKey();
   if (!key) {
     if (!warned) {

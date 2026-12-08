@@ -197,6 +197,8 @@
 | `Server` | 서버 라우트가 `saveEvent()`로 `events`에 직접 쓰기 (Amplitude는 HTTP API, device_id = anon_id) | **예약만**. 지금 없음. 쓰게 되면 공통 속성을 요청에서 받아 같은 모양으로 채운다 |
 | `Autocapture` | Amplitude가 스스로 모으는 이벤트 (`[Amplitude] …` 이름) | Supabase에 없음. 이 택소노미의 지표 정의에는 쓰지 않는다 (3-3) |
 
+**기록하지 않는 방문 (v3.2, 12-08 사용자)**: 사람이 아닌 방문은 두 곳 모두 보내지 않는다 — ① 프로그램이 조종하는 브라우저(`navigator.webdriver`: 배포 미리보기 그림을 찍는 브라우저, 확인·스크린샷 스크립트) — `track()`·`trackStored()`가 보내지 않고 Amplitude도 시작하지 않음(`automated.ts`). E2E만 `NEXT_PUBLIC_TRACK_AUTOMATED=on`으로 빌드해 화면이 보내는 이벤트를 검사한다(저장은 `TRACK_STORE=off`). ② 로컬 개발 서버(`next dev`) — `/api/track`·`/api/feedback`이 저장하지 않음(`storeOff.ts`, 일부러 저장해 보려면 `TRACK_STORE=on`). 계기: 12-04 하루 54명 중 약 49명이 배포 직후 미리보기 브라우저(배포마다 같은 초에 데스크톱 둘)와 확인 스크립트였다. 그 전 기록은 지우지 않고, 확인 SQL에서 거른다.
+
 **속성 단위 예외 — `Supabase only` / `Amplitude only`** (v0.2). Integration은 이벤트 단위(`SDK`)지만, 같은 이벤트의 **속성 하나만 한쪽에만 보낼 수 있다.** csv에서는 그 속성 줄의 Note에 `Supabase only` 또는 `Amplitude only`로 적는다(Integration 열은 `SDK` 그대로).
 
 | 속성 | 표시 | 뜻 |
@@ -1447,6 +1449,7 @@ export const COMMON_KEYS = ["anon_id", "user_id", "session_id", "round", "entry"
 | v2.9 | 2026-11-03 | Claude (사용자 결정) | 뒤표지 A/B `back_cover_pick` 1차 종료(PRD F-27, `report/README.md` 11-03 판정 — 차이를 가려내지 못해 A 유지): E-45 `experiment_exposed` 상태 live → removed, `schema.ts`에서 뺌. 모두 A를 본다. B 화면은 기록용으로 `?ab=b`로만 열리고 E-45를 보내지 않는다(b 카드의 E-09·E-10은 그대로). 모으는 정보는 줄기만 해 처리방침은 그대로 |
 | v3.1 | 2026-11-05 | Claude (사용자 시안 A-1) | 책갈피 구경(PRD F-30·S-13, DESIGN C-35): E-48 `maker_shelf_opened`(속성 없음, click) · E-49 `maker_bookmark_viewed`(`book_id`, view) 추가, E-18 `yes24_link_clicked` `source`에 "maker_shelf"(그때 `pick_type` null), E-02 `entry_selected` `source`에 "maker_shelf"([나도 책갈피 모으러 가기]), 분류 `홈`에 S-13. 동사 opened·viewed는 이미 허용. 모으는 정보 새로 없음(운영자 책갈피를 보여 줄 뿐) |
 | v3.0 | 2026-11-03 | Claude (사용자 시안 C-1) | 뒤표지 [다시 뽑기](PRD F-27·F-10, DESIGN C-29): E-19 `redraw_clicked`에 `source`(String, "end" · "back_cover") 추가 — S-08 마무리와 S-11 뒤표지를 가른다. 궁금해요 0권이면 뒤표지의 [다시 뽑기]가 S-08 대신. 모으는 정보의 종류는 그대로라 처리방침은 그대로 |
+| v3.2 | 2026-12-08 | Claude (사용자 요청) | **기록하지 않는 방문**(2-7): 프로그램이 조종하는 브라우저(`navigator.webdriver` — 배포 미리보기·확인 스크립트)는 Supabase·Amplitude 모두 보내지 않고, 로컬 개발 서버는 저장하지 않는다(`TRACK_STORE=on`일 때만). E2E는 `NEXT_PUBLIC_TRACK_AUTOMATED=on`. 이벤트·속성 변경 없음, 모으는 정보는 줄기만 함 — `/privacy` 변경 없음 |
 
 ---
 

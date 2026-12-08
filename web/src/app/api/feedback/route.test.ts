@@ -82,6 +82,15 @@ describe("POST /api/feedback (PRD F-26, E-31)", () => {
     expect(afters).toHaveLength(0);
   });
 
+  it("12-08: on the local dev server the store is off too: 202 { stored: false }, no notice", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("TRACK_STORE", "");
+    vi.mocked(saveEvent).mockResolvedValue(false);
+    const res = await POST(req({ text: LETTER, common }));
+    expect(res.status).toBe(202);
+    expect(afters).toHaveLength(0);
+  });
+
   it("answers 503, not 202, in production when the store is simply not configured — never thanks for a letter nobody kept", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("TRACK_STORE", "");
