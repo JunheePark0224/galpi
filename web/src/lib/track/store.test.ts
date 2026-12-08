@@ -41,6 +41,21 @@ describe("saveEvent", () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it("12-08: the local dev server (next dev) stores nothing, even with real keys in .env.local", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("TRACK_STORE", "");
+    const { saveEvent } = await loadStore();
+    await expect(saveEvent(event)).resolves.toBe(false);
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it("12-08: TRACK_STORE=on lets the dev server store, on purpose (checking the store itself)", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("TRACK_STORE", "on");
+    const { saveEvent } = await loadStore();
+    await expect(saveEvent(event)).resolves.toBe(true);
+  });
+
   it("returns false when Supabase is not configured", async () => {
     vi.stubEnv("TRACK_STORE", "");
     vi.stubEnv("SUPABASE_URL", "");

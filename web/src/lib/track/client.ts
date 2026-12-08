@@ -1,4 +1,5 @@
 import { sendToAmplitude } from "./amplitude";
+import { isAutomated } from "./automated";
 import { commonProps, nextRound } from "./common";
 import { isOwnRouteEvent, ROUND_ENDING_EVENTS, type CommonProps, type EventName, type OwnRouteEvent, type PropsOf } from "./schema";
 
@@ -26,6 +27,7 @@ function sendToSupabase(name: EventName, props: Record<string, unknown>): Common
  */
 export function track<N extends Exclude<EventName, OwnRouteEvent>>(name: N, props: PropsOf<N>): void {
   if (isOwnRouteEvent(name)) return;   // also at run time: E-31 has one way in, and its letter never takes this path
+  if (isAutomated()) return;   // 12-08: not a person (deploy screenshots, scripts)
   const own = props as Record<string, unknown>;
   const common = sendToSupabase(name, own);
   try {
@@ -41,7 +43,7 @@ export function track<N extends Exclude<EventName, OwnRouteEvent>>(name: N, prop
  * with the same common props the route stored. Supabase-only props (the letter) are dropped on the way, as for track().
  */
 export function trackStored<N extends OwnRouteEvent>(name: N, props: PropsOf<N>, common: CommonProps): void {
-  if (!isOwnRouteEvent(name)) return;   // every other event goes through track(), Supabase first
+  if (!isOwnRouteEvent(name) || isAutomated()) return;   // every other event goes through track(), Supabase first
   try {
     sendToAmplitude(name, props as Record<string, unknown>, common);
   } catch {

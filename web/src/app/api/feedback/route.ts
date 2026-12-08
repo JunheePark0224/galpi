@@ -6,6 +6,7 @@ import { cleanJson, TooDeepError } from "@/lib/server/sanitize";
 import { parseProps } from "@/lib/track/props";
 import { recordEvent } from "@/lib/track/record";
 import { parseCommon } from "@/lib/track/schema";
+import { trackStoreOff } from "@/lib/track/storeOff";
 
 /** 500 characters even if every one were escaped in JSON (\uXXXX = 6 bytes), plus the common block. */
 const MAX_BYTES = 4_000;
@@ -46,7 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "store failed" }, { status: 500 });
   }
   if (!stored) {
-    if (process.env.TRACK_STORE === "off") return Response.json({ stored: false }, { status: 202 });
+    if (trackStoreOff()) return Response.json({ stored: false }, { status: 202 });
     console.error("feedback failed", "store not configured");
     return Response.json({ error: "store unavailable" }, { status: 503 });
   }
