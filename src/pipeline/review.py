@@ -112,19 +112,23 @@ def render(entries: list[dict], vocab: dict, key: str) -> str:
 
 
 def chosen(date: str | None, week: str | None, rate: float = 0.0,
-           everything: bool = False) -> list[tuple[Path, dict, list[str]]]:
+           everything: bool = False, also: tuple[str, ...] = ()) -> list[tuple[Path, dict, list[str]]]:
     """(file, doc, ISBNs) for a day (the books to look at + a `rate` share of its agreed books) or a weekly sample.
-    `everything` (for --apply): every book of those files, so a download can be applied again."""
+    `everything` (for --apply): every book of those files, so a download can be applied again. `also`: later batches of
+    the day (`<day>-N`) on the same page and download (12-08 user: one sitting)."""
     if week:
         picks = sample_books(daily_docs(), week, load_config().sample_rate)
         docs = {p: json.loads(p.read_text(encoding="utf-8")) for p in {p for p, _ in picks}}
         return [(p, docs[p], [b["isbn"] for b in docs[p]["books"]] if everything else [b["isbn"] for q, b in picks if q == p])
                 for p in sorted(docs)]
-    path = ADDITIONS / f"{date}.json"
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    isbns = ([b["isbn"] for b in doc["books"]] if everything
-             else [b["isbn"] for b in doc["books"] if needs_look(b)] + trial_sample(doc, rate))
-    return [(path, doc, isbns)]
+    out = []
+    for batch in (date, *also):
+        path = ADDITIONS / f"{batch}.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        isbns = ([b["isbn"] for b in doc["books"]] if everything
+                 else [b["isbn"] for b in doc["books"] if needs_look(b)] + trial_sample(doc, rate))
+        out.append((path, doc, isbns))
+    return out
 
 
 def build_page(name: str, picked: list[tuple[Path, dict, list[str]]], vocab: dict) -> Path:
@@ -202,6 +206,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--apply", type=Path, metavar="DOWNLOAD")
     ap.add_argument("--resort", action="store_true", help="sort the day's unanswered books again by today's rules (writes the file)")
     ap.add_argument("--no-sample", action="store_true", help="do not add the trial sample of AI-agreed books to a day's page")
+    ap.add_argument("--also", action="append", default=[], metavar="BATCH",
+                    help="a later batch of the day (YYYY-MM-DD-N) on the same page and download; give it again with --apply")
     args = ap.parse_args(argv)
     if bool(args.date) == bool(args.sample):
         ap.error("give a date or --sample WEEK")
@@ -215,7 +221,9 @@ def main(argv: list[str] | None = None) -> int:
         path.write_text(json.dumps(resorted(json.loads(path.read_text(encoding="utf-8")), load_config().auto_merge, rate),
                                    ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="")
     try:
-        picked = chosen(args.date, args.sample, rate, everything=bool(args.apply))
+        if args.also and args.sample:
+            ap.error("--also goes with a date")
+        picked = chosen(args.date, args.sample, rate, everything=bool(args.apply), also=tuple(args.also))
     except FileNotFoundError:
         print(f"ERROR: no additions file for {name}", file=sys.stderr)
         return 1
