@@ -493,3 +493,8 @@ def test_short_slots_hand_their_share_to_the_next_ones(monkeypatch):
     seen: list = []
     assert len(run_daily.gather({}, wants, {}, Known(), count=100, asked=seen, max_slots=2)) == 12   # the walk is bounded
     assert asked == [("A", 10), ("B", 10)] and len(seen) == 2
+
+
+def test_the_walk_tries_up_to_60_slots_for_a_day_of_100():
+    # 12-08 user: 30 slots ended the day at 34 of 100 — each slot left about one new book
+    assert run_daily.WALK_FACTOR * -(-100 // run_daily.PER_SLOT) == 60

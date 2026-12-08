@@ -121,9 +121,10 @@ def cached_get(env: dict, path: str, cache: Path) -> dict:
 PAGE_SIZE = 100
 # depth 1 is D1's reach (category pages 1-2, search page 1); the daily pipeline goes one depth deeper only when a slot's
 # earlier pages did not give enough usable candidates and a list still has pages left (pipeline/candidates.find, 10-05).
-# Index = depth - 1. The deepest read is category pages 1-5 and search pages 1-3.
-CAT_PAGES = (2, 3, 4, 5)
-SEARCH_PAGES = (1, 2, 3, 3)
+# Index = depth - 1. The deepest read is category pages 1-10 and search pages 1-5 (12-08 user: pages 1-5 / 1-3 had run
+# dry — 100 → 96 → 75 → 34 candidates a batch since 11-19).
+CAT_PAGES = (2, 3, 4, 5, 7, 10)
+SEARCH_PAGES = (1, 2, 3, 3, 4, 5)
 MAX_DEPTH = len(CAT_PAGES)
 _MORE: dict[str, bool] = {}  # a list (its first page's cache file) → it may go on past the last page read
 
