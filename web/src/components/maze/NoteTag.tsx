@@ -15,8 +15,8 @@ interface Props {
 
 /**
  * DESIGN C-37 (12-04): the home's notes as parts of their things in the winter study — a small newspaper the owl holds
- * out (소식통), a letter tied to the mailbox post (우체통), a kraft tag on the box of bookmarks (책갈피 구경). Each breathes a
- * gold outline, as their things do in the room. Only the look: each note keeps its name, sheet and events.
+ * out (소식통), a letter tied to the mailbox post (우체통), a kraft tag on the box of bookmarks (책갈피 구경). 12-10 (mockups/2026-12-10-calm-home):
+ * no gold outline or glow — the paper's shape says it can be pressed, a little dimmed into the room's light. Only the look: each note keeps its name, sheet and events.
  */
 export function NoteTag({ label, name, kind, dot = false, onClick }: Props) {
   return (

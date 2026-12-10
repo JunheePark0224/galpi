@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 /**
  * C-37 · C-36 (12-04 3차): the study and the end room are hundreds of small still things (garland leaves, tree lights,
  * books) — one draw call each was too many for phones and for the outline's extra passes. Every still mesh under `root`
- * (not inside `keep`: the things that move or are outlined) is merged with the others that look the same into one mesh.
+ * (not inside `keep`: the things that move or are tapped) is merged with the others that look the same into one mesh.
  * Returns how many meshes were merged away.
  */
 export function mergeStatic(root: THREE.Object3D, keep: readonly THREE.Object3D[] = []): number {

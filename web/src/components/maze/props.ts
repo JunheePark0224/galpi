@@ -240,36 +240,3 @@ export function buildReindeer(t: StudyTextures): Reindeer {
   g.add(mesh(new THREE.SphereGeometry(0.07, 12, 8), light, [-0.5, 1.12, 0]));
   return { group: g, nose };
 }
-
-/**
- * C-37 12-04 (mockups/2026-12-04-in-world): the gold line around a thing that is a button — each of its meshes gets a
- * copy pushed out along its normals and drawn from behind (an inverted hull), in a soft gold under the bloom's threshold (12-04: brighter broke into a glare).
- * A few small draws, where a screen-space outline pass drew the whole room twice more each frame. One material for all
- * shells: its opacity breathes.
- */
-export function goldShell(thing: THREE.Object3D, material: THREE.Material): THREE.Mesh[] {
-  const shells: THREE.Mesh[] = [];
-  const meshes: THREE.Mesh[] = [];
-  thing.traverse((o) => { if (o instanceof THREE.Mesh && !o.userData.shell) meshes.push(o); });
-  meshes.forEach((m) => {
-    const s = new THREE.Mesh(m.geometry, material);
-    s.userData.shell = true;
-    s.renderOrder = -1;
-    m.add(s);
-    shells.push(s);
-  });
-  return shells;
-}
-
-/** The shells' gold: `width` (m) is how far the line stands out, before each thing's own scale. */
-export function shellMaterial(width: number): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.76, 0.36), side: THREE.BackSide, transparent: true, opacity: 0.3, depthWrite: false });
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.shellWidth = { value: width };
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float shellWidth;")
-      .replace("#include <begin_vertex>", "vec3 transformed = vec3( position ) + normalize( normal ) * shellWidth;");
-  };
-  m.customProgramCacheKey = () => "gold-shell";
-  return m;
-}

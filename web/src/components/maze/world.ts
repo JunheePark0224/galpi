@@ -6,9 +6,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { floorTexture, frameTexture, shelfTexture, signTexture } from "./textures";
-import { FRONT, HOME_AT, HOME_EYE, HOME_FOV, HOME_PITCH, PINS, buildStudy, type Outlined, type PinName, type StudyParts } from "./study";
+import { FRONT, HOME_AT, HOME_EYE, HOME_FOV, HOME_PITCH, PINS, buildStudy, type PinName, type StudyParts } from "./study";
 import { studyTextures, type StudyTextures } from "./studyTextures";
-import { goldShell, shellMaterial } from "./props";
 import { pickThing } from "./pick";
 import { buildEndRoom, type EndRoom } from "./endRoom";
 
@@ -51,9 +50,6 @@ const MOON = 2.4;
 const ROOM_BG = new THREE.Color("#0A1020");
 /** Bloom (strength, radius, threshold) and exposure, as tuned in mockups/2026-12-04-winter-real. */
 const FX = { home: { bloom: [0.42, 0.45, 0.86], exposure: 0.92, env: 0.12 }, room: { bloom: [0.5, 0.5, 0.84], exposure: 1.0, env: 0.2 } } as const;
-/** C-37 12-04 (mockups/2026-12-04-in-world): the gold line around the things that are buttons — its width (m, before the
- *  thing's scale) and its breath (s), as the notes' CSS halo. */
-const SHELL = { width: 0.007, period: 2.6 } as const;
 
 export class MazeWorld {
   private renderer: THREE.WebGLRenderer;
@@ -76,8 +72,6 @@ export class MazeWorld {
   private env: THREE.Texture;
   private composer: EffectComposer | null = null;
   private bloom: UnrealBloomPass | null = null;
-  private shell = shellMaterial(SHELL.width);
-  private shells: Record<Outlined, THREE.Mesh[]>;
   /** Draw through the bloom (the study and the end room); the corridors are drawn plain. */
   private fx: "home" | "room" | null = null;
   private studyShown = false;
@@ -122,9 +116,6 @@ export class MazeWorld {
     this.kit = studyTextures();
     this.study = buildStudy(this.kit, opts.winter);
     this.study.lights.forEach((l) => { l.userData.on = l.intensity; });
-    const t = this.study.things;
-    this.shells = { owl: goldShell(t.owl, this.shell), mail: goldShell(t.mail, this.shell), tree: goldShell(t.tree, this.shell) };
-    this.setOutlined([]);
     this.scene.add(this.study.group);
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
@@ -216,12 +207,6 @@ export class MazeWorld {
     this.camera.updateMatrixWorld();
     this.ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), this.camera);
     return pickThing(this.ray, this.study.group, this.study.hits);
-  }
-
-  /** C-37 12-04: outline in gold the things whose buttons are on screen (no 책갈피 구경 → no outline on its box). */
-  setOutlined(names: readonly Outlined[]): void {
-    (Object.keys(this.shells) as Outlined[]).forEach((n) => this.shells[n].forEach((s) => { s.visible = names.includes(n); }));
-    this.dirty = true;
   }
 
   /** End any walk now (a newer path is coming): its promise resolves at once. */
@@ -318,7 +303,6 @@ export class MazeWorld {
     [this.shelf, this.floor, this.env, ...this.kit.made].forEach((t) => t.dispose());
     this.composer?.passes.forEach((p) => p.dispose());
     this.composer?.dispose();
-    this.shell.dispose();
     [this.ceiling, this.wood, this.rug].forEach((m) => m.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();   // free the GPU context now (mobile Safari caps them), not at garbage collection
@@ -589,7 +573,6 @@ export class MazeWorld {
     st.owl.eyes.forEach((e) => { e.scale.y = blink; });
     st.owl.head.rotation.z = Math.sin(s * 0.7) * 0.12;
     st.owl.head.rotation.y = Math.sin(s * 0.43) * 0.25;
-    this.shell.opacity = 0.3 + 0.15 * Math.sin((s * 2 * Math.PI) / SHELL.period);
   }
 
   private loop(now: number): void {

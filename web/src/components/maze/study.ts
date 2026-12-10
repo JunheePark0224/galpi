@@ -27,8 +27,6 @@ export const PINS = {
   tree: new THREE.Vector3(BOX[0] - 0.16, 0.2, BOX[1] + 0.16),
 } as const;
 export type PinName = keyof typeof PINS;
-/** The things that are buttons: outlined in gold while their button is there (C-37 12-04). */
-export type Outlined = Exclude<PinName, "door">;
 
 /** The camera at home: in the room, facing the door, a little toward the fireplace. */
 export const HOME_AT: readonly [number, number] = [-0.4, FRONT + 5.2];
@@ -47,7 +45,6 @@ export interface StudyParts {
   glows: Glow[];
   owl: Owl;
   fire: THREE.PointLight;
-  things: Record<Outlined, THREE.Object3D>;
   /** F-32 12-04 4th pass: what a tap on each thing presses (pick.ts) — the things, and unseen shapes over the doorway and the carpet. */
   hits: ReadonlyMap<THREE.Object3D, PinName>;
 }
@@ -173,12 +170,12 @@ export function buildStudy(t: StudyTextures, winter: boolean): StudyParts {
   const fire = new THREE.PointLight("#FF8A3A", 6, 8, 1.8); fire.position.set(FX, 0.6, FRONT + 1.1); g.add(fire);
   const treeLight = new THREE.PointLight("#FFC07A", winter ? 2.5 : 1.2, 4, 1.8); treeLight.position.set(TX - 0.3, 1.4, TZ + 0.9); g.add(treeLight);
   const room = new THREE.PointLight("#FFCF8A", 1.6, 9, 1.6); room.position.set(0, 2.7, FRONT + 4.6); g.add(room);
-  mergeStatic(g, [owl.group, mail, box]);   // the still things in a few draw calls; the owl moves, the buttons' things are outlined
+  mergeStatic(g, [owl.group, mail, box]);   // the still things in a few draw calls; the owl moves, the buttons' things are tapped (hits)
   const halos = batchGlows(g, glows, HOME_FOV);
   // the doorway and the carpet are [갈피 잡으러 가기] too (12-04 4th pass): unseen shapes over them, added after the merge
   const unseen = new THREE.MeshBasicMaterial({ visible: false });
   const doorway = plane(DOOR_W, DOOR_H, unseen, [0, DOOR_H / 2, FRONT + 0.05]); g.add(doorway);
   const carpet = plane(0.6, 3.6, unseen, [0, 0.02, FRONT + 0.2]); carpet.rotation.x = -Math.PI / 2; g.add(carpet);
   const hits = new Map<THREE.Object3D, PinName>([[owl.group, "owl"], [mail, "mail"], [box, "tree"], [doorway, "door"], [carpet, "door"]]);
-  return { group: g, lights: [fire, treeLight, room], flames, glows: halos, owl, fire, things: { owl: owl.group, mail, tree: box }, hits };
+  return { group: g, lights: [fire, treeLight, room], flames, glows: halos, owl, fire, hits };
 }
