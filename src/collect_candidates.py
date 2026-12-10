@@ -267,6 +267,11 @@ def interleave(cands: list[dict]) -> list[dict]:
     return order
 
 
+def detail_cached(isbn: str) -> bool:
+    """True when detail(isbn) reads the cache — no YES24 call."""
+    return (RAW / "detail" / f"{isbn}.json").exists()
+
+
 def detail(env: dict, isbn: str) -> dict:
     path = "/goods/itemDetail?" + urllib.parse.urlencode({"searchType": "ISBN13", "query": isbn, "detail": "Y"})
     resp = cached_get(env, path, RAW / "detail" / f"{isbn}.json")

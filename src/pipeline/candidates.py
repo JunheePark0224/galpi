@@ -15,8 +15,8 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from collect_candidates import (MAX_DEPTH, MAX_PER_AUTHOR, candidates_for, detail, first_author, has_more, interleave,
-                                norm_title, usable)
+from collect_candidates import (MAX_DEPTH, MAX_PER_AUTHOR, candidates_for, detail, detail_cached, first_author, has_more,
+                                interleave, norm_title, usable)
 from compare_apis import load_env
 from pick_pilot import clean
 
@@ -84,7 +84,8 @@ def find(env: dict, want: Want, rule: dict, known: Known) -> list[Candidate]:
     (collect_candidates.CAT_PAGES / SEARCH_PAGES, at most category pages 1-10 and search pages 1-5): a deeper depth is read
     only when the shallower ones did not give want.n usable books and some list still has pages left (has_more), and
     never past a list's end. Within a depth the order is D1's (interleave), books already seen at a shallower depth are
-    skipped. Detail calls stay at most DETAIL_TRIES × want.n over all depths."""
+    skipped. Detail calls stay at most DETAIL_TRIES × want.n over all depths; a detail read from the cache is not a call
+    and does not count (12-10)."""
     out: list[Candidate] = []
     authors = Counter(known.authors)
     seen: set[str] = set()
@@ -105,7 +106,7 @@ def find(env: dict, want: Want, rule: dict, known: Known) -> list[Candidate]:
             who = author_key(c["author"])
             if who and authors[who] >= MAX_PER_AUTHOR:
                 continue
-            tries += 1
+            tries += not detail_cached(c["isbn"])  # a cached read is no call (12-10: stale rejects ate the budget)
             d = detail(env, c["isbn"])
             if not usable(d) or pages_of(d) <= 0:  # no page count: normalizeBook rejects the book, every day
                 continue
