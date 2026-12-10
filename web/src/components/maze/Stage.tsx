@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Crossing } from "@/lib/maze/layout";
 import { MazeWorld, type Signs } from "./world";
-import type { Outlined, PinName } from "./study";
+import type { PinName } from "./study";
 import { tapsThrough } from "./pick";
 import styles from "./Stage.module.css";
 
@@ -164,7 +164,7 @@ export default function Stage({ mode, path, signs, winter, onArrive, onReady, on
   // the home's buttons ride on their things
   useEffect(() => {
     if (!homeShown || !pins) return;
-    let raf = 0, asked = -1, lit = "";
+    let raf = 0, asked = -1;
     const follow = () => {
       const w = world.current, host = pins.current;
       if (w && host) {
@@ -180,11 +180,6 @@ export default function Stage({ mode, path, signs, winter, onArrive, onReady, on
           const f = (p[1] - top) / (height - top), lift = anchor(inner)[1] * (inner?.offsetHeight ?? 0);
           if (f < 1) need = Math.max(need, (plaque + PLAQUE_GAP + lift - f * height) / (1 - f));
         });
-        // C-37 12-04: the things whose buttons are here are outlined in gold (no 책갈피 구경 → no outline on its box)
-        const shown = Array.from(host.querySelectorAll<HTMLElement>("[data-pin]"))
-          .filter((el) => el.dataset.pin !== "door" && el.querySelector("button"))
-          .map((el) => el.dataset.pin as Outlined);
-        if (shown.join() !== lit) { lit = shown.join(); w.setOutlined(shown); }
         need = Math.round(need);
         if (Math.abs(need - asked) > 2) { asked = need; w.setHomeTop(need); }
         // the tags stay above the footer's band (C-37: the footer is on its own strip at the bottom)
