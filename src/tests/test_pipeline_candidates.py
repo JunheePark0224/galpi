@@ -1,4 +1,5 @@
 """Pipeline: candidates from a fake YES24 cache (src/pipeline/candidates.py) — no key, no network."""
+import json
 import sys
 import urllib.parse
 from pathlib import Path
@@ -162,3 +163,16 @@ def test_find_keeps_detail_calls_bounded_over_all_depths(tmp_path, monkeypatch):
     monkeypatch.setattr("pipeline.candidates.detail", lambda env, isbn: calls.append(isbn) or {})  # never usable
     assert find(ENV, Want("target", "돈 관리·투자", 4, "주식"), RULE, Known(frozenset(), frozenset(), {})) == []
     assert len(calls) == 3 * 4                                           # DETAIL_TRIES × wanted
+
+
+def test_a_book_already_read_unusable_does_not_use_up_the_detail_calls(tmp_path, monkeypatch):
+    # 12-10: the top of every list was books an earlier day had read and found unusable (no TOC, no stars) — re-read from
+    # the cache, they used up DETAIL_TRIES × wanted before a fresh book was asked, so 35 slots gave 9 books
+    paging_yes24(tmp_path, monkeypatch, search_pages=3)
+    (tmp_path / "detail").mkdir(parents=True, exist_ok=True)
+    for i in range(50):
+        isbn = f"97911{1:02d}{i:04d}"
+        stale = {**yes24_item(isbn, "x"), "contentDetail": {"bookIntroduction": "가" * 120}}  # no TOC → not usable
+        (tmp_path / "detail" / f"{isbn}.json").write_text(json.dumps({"data": {"items": [stale]}}), encoding="utf-8")
+    out = find(ENV, Want("target", "돈 관리·투자", 4, "주식"), RULE, Known(frozenset(), frozenset(), {}))
+    assert [c.isbn for c in out] == [f"97911{1:02d}{i:04d}" for i in range(50, 54)]

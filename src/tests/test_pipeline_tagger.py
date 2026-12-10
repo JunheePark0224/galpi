@@ -472,7 +472,7 @@ def test_the_v3_1_rules_reach_both_prompts():
 
 def test_the_dictionary_is_v3_23():
     from pipeline.rules_version import rules_version
-    assert rules_version() == "v3.23"   # 11-24: research monographs for specialists stay out like textbooks
+    assert rules_version() == "v3.24"   # 12-10: praise of the author's style is not this book's sentence signal
 
 
 def test_the_v3_23_rule_reaches_both_prompts():
